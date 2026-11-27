@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>깃발 사람 계산기 | 양자 3차시 가상실험실</title>
+  <style>
+    :root { color-scheme: dark; font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif; --ink: #f4f1ea; --dim: #9d988d; --line: rgba(244, 241, 234, .12); --gold: #e2bd72; --flag: #f0c75e; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; background: #05060a; color: var(--ink); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .app { height: 100vh; min-height: 620px; display: grid; grid-template-columns: minmax(0, 1fr) 370px; }
+
+    .stage { position: relative; min-width: 0; overflow: hidden; background: radial-gradient(ellipse 70% 45% at 50% 82%, #1d1a14 0%, #0a0a0d 60%, #05060a 100%); }
+    #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .title { position: absolute; left: 28px; top: 22px; pointer-events: none; }
+    .title small { color: var(--gold); font-size: .78rem; font-weight: 800; }
+    .title h1 { margin: .25rem 0 0; font-size: clamp(1.3rem, 2vw, 1.8rem); font-weight: 900; letter-spacing: -.04em; }
+    .sound { position: absolute; right: 24px; top: 24px; z-index: 2; display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(12, 13, 18, .7); color: var(--dim); font-size: .8rem; font-weight: 800; }
+    .sound svg { width: 12px; height: 12px; fill: currentColor; }
+
+    /* 장면 고르기 */
+    .steps { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); display: flex; margin: 0; padding: 0; list-style: none; z-index: 2; }
+    .steps li { display: flex; align-items: center; }
+    .steps li + li::before { content: ""; width: 14px; height: 1px; background: rgba(244, 241, 234, .2); }
+    .steps button { display: flex; align-items: center; gap: .4rem; padding: .35rem .45rem; border: 0; background: none; color: rgba(244, 241, 234, .4); font-size: .84rem; font-weight: 800; white-space: nowrap; }
+    .steps b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; font-size: .72rem; }
+    .steps button:hover { color: rgba(244, 241, 234, .8); }
+    .steps button[aria-current="true"] { color: var(--gold); }
+    .steps button[aria-current="true"] b { background: var(--gold); border-color: var(--gold); color: #0b0b10; }
+    @media (max-width: 1800px) { .steps button:not([aria-current="true"]) span { display: none; } }
+
+    /* SVG 글자 */
+    .person { transition: opacity .5s; }
+    .person.click { cursor: pointer; }
+    .person.click:hover .body { filter: brightness(1.2); }
+    .person.gone { opacity: .25; }
+    .halo { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 10; opacity: 0; transition: opacity .4s; transform-box: fill-box; transform-origin: center; animation: turn 5s linear infinite; }
+    .spin .halo { opacity: .75; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    .digit { font-size: 52px; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: #05060a; stroke-width: 6px; }
+    .tag { font-size: 19px; font-weight: 800; fill: var(--ink); text-anchor: middle; }
+    .tag.sub { font-size: 15px; font-weight: 700; fill: var(--dim); }
+    .shout { font-size: 30px; font-weight: 900; fill: var(--ink); text-anchor: middle; letter-spacing: -.02em; }
+    .wire { fill: none; stroke: rgba(244, 241, 234, .2); stroke-width: 2; stroke-dasharray: 3 6; }
+    .cap { font-size: 17px; font-weight: 700; fill: var(--dim); text-anchor: middle; }
+    .head { font-size: 34px; font-weight: 900; fill: var(--ink); text-anchor: middle; letter-spacing: -.03em; }
+    .gname { font-size: 30px; font-weight: 900; text-anchor: middle; }
+    .gate-col { cursor: pointer; }
+    .gate-col:hover .gate-hit { fill: rgba(244, 241, 234, .04); }
+    .sum { font-size: 52px; font-weight: 900; text-anchor: middle; font-variant-numeric: tabular-nums; }
+
+    /* 아래 조작 막대 */
+    .dock { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 20px; border: 1px solid var(--line); border-radius: 999px; background: rgba(12, 13, 18, .82); backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0, 0, 0, .5); white-space: nowrap; z-index: 3; }
+    .dock .hint { color: var(--dim); font-size: .86rem; font-weight: 700; }
+    .seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .07); }
+    .seg button { padding: .55rem .95rem; border: 0; border-radius: 999px; background: none; color: var(--dim); font-size: .88rem; font-weight: 800; }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #0b0b10; }
+    .act { padding: .7rem 1.3rem; border: 0; border-radius: 999px; background: linear-gradient(180deg, #f1d9a4, #c29b52); color: #0b0b10; font-weight: 900; font-size: .92rem; box-shadow: 0 0 22px rgba(226, 189, 114, .35); }
+    .act:disabled { opacity: .4; cursor: default; box-shadow: none; }
+    .ghost { padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--dim); font-weight: 800; font-size: .86rem; }
+    .ghost:hover { color: var(--ink); }
+    .range { display: grid; gap: 4px; width: 260px; }
+    .range label { display: flex; justify-content: space-between; color: var(--dim); font-size: .8rem; font-weight: 700; }
+    .range label b { color: var(--ink); }
+    .range input { width: 100%; margin: 0; accent-color: var(--gold); }
+
+    /* 진짜 전자계산기 */
+    .calc { position: absolute; left: 36px; top: 112px; width: 268px; padding: 20px 18px 18px; border-radius: 26px; background: linear-gradient(160deg, #34363c, #1b1c20 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 0 rgba(0, 0, 0, .4), 0 30px 60px rgba(0, 0, 0, .6); z-index: 2; }
+    .calc .brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: #8d8f96; font-size: .7rem; font-weight: 800; }
+    .calc .solar { width: 74px; height: 18px; border-radius: 3px; background: repeating-linear-gradient(90deg, #2a1d14 0 17px, #120c08 17px 18px); box-shadow: inset 0 0 0 1px #000; }
+    .lcd { height: 92px; padding: 10px 14px; border-radius: 8px; background: linear-gradient(180deg, #b9c3a1, #a5b08c); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .45), 0 0 0 3px #111; color: #1d2418; text-align: right; font-family: "Consolas", "D2Coding", monospace; overflow: hidden; }
+    .lcd small { display: block; height: 1.3em; font-size: .9rem; font-weight: 700; opacity: .7; white-space: nowrap; }
+    .lcd strong { display: block; font-size: 2.5rem; font-weight: 700; line-height: 1.1; letter-spacing: .02em; white-space: nowrap; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+    .keys button { height: 46px; border: 0; border-radius: 11px; background: linear-gradient(180deg, #4b4d54, #393b41); color: #f1efe9; font-size: 1.2rem; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 3px 0 #141518, 0 5px 8px rgba(0, 0, 0, .4); transition: transform .06s; }
+    .keys button:active, .keys button.press { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 1px 0 #141518; }
+    .keys .op { background: linear-gradient(180deg, #d8b673, #b8924a); color: #17130b; }
+    .keys .op.on { outline: 2px solid #f6e2b4; }
+    .keys .eq { background: linear-gradient(180deg, #e6c98d, #c49d55); color: #17130b; }
+    .keys .clr { background: linear-gradient(180deg, #8b4a40, #6c362f); }
+    .calc .limit { margin-top: 12px; color: #8d8f96; font-size: .72rem; font-weight: 700; text-align: center; }
+
+    /* 진짜 기계 사진 */
+    .machines { position: absolute; inset: 96px 28px 100px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .machines figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+    .machines img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 6px; }
+    .machines figcaption { padding-top: 14px; }
+    .machines h3 { margin: 0; font-size: 1.25rem; font-weight: 900; letter-spacing: -.03em; }
+    .machines h3 span { color: var(--gold); }
+    .machines p { margin: .45rem 0 0; color: var(--dim); font-size: .92rem; line-height: 1.6; word-break: keep-all; }
+
+    /* 오른쪽 설명 */
+    .panel { display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow-y: auto; padding: 74px 26px 26px; border-left: 1px solid var(--line); background: linear-gradient(180deg, #0b0c11, #06070b); }
+    .panel h2 { margin: 0; font-size: 1.1rem; font-weight: 900; letter-spacing: -.02em; }
+    .panel h3 { margin: 0; font-size: .9rem; font-weight: 900; }
+    .panel h3 em { font-style: normal; color: var(--gold); }
+    .panel p { margin: .5rem 0 0; color: var(--dim); font-size: .9rem; line-height: 1.6; word-break: keep-all; }
+    .panel p b { color: var(--ink); }
+    .readout { font-size: 2.4rem; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .readout small { display: block; color: var(--dim); font-size: .8rem; font-weight: 700; letter-spacing: 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th { padding: 6px 4px; color: var(--dim); font-size: .76rem; font-weight: 800; text-align: center; border-bottom: 1px solid var(--line); }
+    td { padding: 7px 4px; text-align: center; font-size: .98rem; font-weight: 800; border-bottom: 1px solid rgba(244, 241, 234, .06); transition: background .3s, opacity .3s; }
+    tr.on td { background: rgba(226, 189, 114, .16); }
+    tr.off td { opacity: .25; }
+    td.b1 { color: var(--flag); }
+    .sec { padding-top: 14px; border-top: 1px solid var(--line); }
+    .count { display: flex; gap: 24px; }
+    .count small { display: block; color: var(--dim); font-size: .76rem; font-weight: 700; }
+    .count strong { font-size: 1.9rem; font-weight: 900; }
+    .bin { font-family: "Consolas", "D2Coding", monospace; font-size: 1.05rem; font-weight: 700; color: var(--ink); letter-spacing: .08em; }
+    .bin i { font-style: normal; color: var(--flag); }
+    ol.algo { margin: .5rem 0 0; padding-left: 1.3rem; color: var(--dim); font-size: .86rem; line-height: 1.55; word-break: keep-all; }
+    ol.algo li { padding: 3px 0; transition: color .3s; }
+    ol.algo li.now { color: var(--ink); font-weight: 800; }
+    ol.algo li.now::marker { color: var(--gold); }
+
+    @media (max-width: 900px) {
+      .app { height: auto; grid-template-columns: 1fr; grid-template-rows: minmax(640px, 80vh) auto; }
+      .panel { padding-top: 24px; border-left: 0; border-top: 1px solid var(--line); }
+      .steps { top: 84px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="stage" id="stage" aria-label="깃발 사람 계산기 무대">
+      <svg id="scene" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="machines" id="machines" hidden>
+        <figure>
+          <img src="../image/classical_silicon_bit_transistor.jpg" alt="반도체 칩 속 트랜지스터 하나가 전자의 흐름을 켜고 끄는 모습">
+          <figcaption>
+            <h3>깃발 든 친구 한 명 = <span>트랜지스터</span> 하나</h3>
+            <p>트랜지스터는 전기를 흘리면 1, 막으면 0이 되는 아주 작은 스위치예요. 트랜지스터 몇 개를 이으면 게이트 하나가 돼요. 손톱만 한 스마트폰 칩 안에 약 200억 개가 들어 있고, 1초에 수십억 번 깃발을 바꿔요.</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="../image/quantum_superconducting_vs_iontrap.jpg" alt="왼쪽은 금빛 초저온 냉동기에 매달린 초전도 양자컴퓨터, 오른쪽은 진공 통 안에 이온을 가둔 이온트랩 양자컴퓨터">
+          <figcaption>
+            <h3>깃발 흔드는 친구 한 명 = <span>큐비트</span> 하나</h3>
+            <p>큐비트는 아주 예민해서 조금만 흔들려도 중첩이 깨져 버려요. 그래서 왼쪽처럼 우주보다 차가운 냉동기(영하 273도 가까이)에 넣거나, 오른쪽처럼 공기를 모두 뺀 진공 통에 원자를 띄워 지켜야 해요. 큐비트는 수십~수백 개인데 기계는 방 하나만큼 커요.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <button class="sound" id="sound" type="button" aria-pressed="true"></button>
+      <div class="title"><small>양자 3차시 가상실험실</small><h1>깃발 사람 계산기</h1></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="dock" id="dock"></div>
+    </section>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <script type="module">
+    import { audio, setLevels, sfx, soundButton } from '../oled/lab-sound.js';
+    const $ = id => document.getElementById(id);
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = $('scene'), dock = $('dock'), panel = $('panel'), stage = $('stage');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const updown = v => v ? '올려' : '내려';
+    const COMBOS = [[0, 0], [0, 1], [1, 0], [1, 1]];
+    const FLAG = '#f0c75e', LOW = '#77736b';
+    const SHIRT = { in1: '#e9e5dc', in2: '#8f74c9', AND: '#c4473f', OR: '#4a86c8', XOR: '#3f9a62', NOT: '#9a9488', CNOT: '#d07a3a', plain: '#c9c2b2' };
+
+    // ---------- 계산 규칙 (게이트) ----------
+    const AND = (a, b) => a & b, OR = (a, b) => a | b, XOR = (a, b) => a ^ b, NOT = a => 1 - a;
+    // 강의 그림의 두 자리 덧셈 회로 (XOR·AND 짝 3개 + OR 1개)
+    function adder2(a, b) {
+      const [a1, a2, b1, b2] = [a & 1, a >> 1, b & 1, b >> 1];
+      const s1 = XOR(a1, b1), c1 = AND(a1, b1), x2 = XOR(a2, b2), c2 = AND(a2, b2);
+      const s2 = XOR(x2, c1), c3 = AND(x2, c1), s3 = OR(c2, c3);
+      return { a1, a2, b1, b2, s1, c1, x2, c2, s2, c3, s3 };
+    }
+    // 양자 덧셈: 토폴리(A·B 모두 1이면 C 뒤집기) → CNOT(A가 1이면 B 뒤집기)
+    const quantumAdd = ([a, b, c]) => { c ^= a & b; b ^= a; return [a, b, c]; };
+    const quantumUndo = ([a, b, c]) => { b ^= a; c ^= a & b; return [a, b, c]; };
+    const blen = v => v > 0 ? v.toString(2).length : 1;
+
+    // ---------- 계산기 알고리즘: 단계마다 깃발 줄의 값 ----------
+    // 반환: { w, rows: [[키, 이름]], init: {키: 값}, steps: [{ vals: {키: [값, 보이는 칸]}, col, carry, say }], answer, value }
+    function plan(op, a, b) {
+      const steps = [];
+      if (op === '+') {
+        const w = Math.max(blen(a + b), blen(a), blen(b), 4);
+        let r = 0, c = 0;
+        for (let i = 0; i < w; i++) {
+          const x = (a >> i) & 1, y = (b >> i) & 1, s = x ^ y ^ c, nc = (x & y) | (c & (x ^ y));
+          r |= s << i;
+          steps.push({ vals: { R: [r, (2 << i) - 1] }, col: i, carry: nc ? i + 1 : -1,
+            say: `${2 ** i}의 자리: ${x} + ${y}${c ? ' + 올림 1' : ''} = ${(x + y + c).toString(2)} → 깃발 ${s ? '올림' : '내림'}${nc ? ', 1을 다음 자리로 올려요' : ''}` });
+          c = nc;
+        }
+        return { w, rows: [['A', 'A'], ['B', 'B'], ['R', '답']], init: { A: a, B: b }, steps, value: a + b, answer: String(a + b) };
+      }
+      if (op === '-') {
+        const w = 9, M = 511, n1 = ~b & M, n2 = (n1 + 1) & M, r = (a + n2) & M, v = r >> 8 ? r - 512 : r;
+        steps.push({ vals: { N: [n1] }, say: 'B의 깃발을 모두 반대로 바꿔요 (NOT 게이트).' });
+        steps.push({ vals: { N: [n2] }, say: '반대로 바꾼 수에 1을 더해요. 이렇게 하면 빼기를 더하기로 바꿀 수 있어요.' });
+        steps.push({ vals: { R: [r] }, say: 'A와 더해요. 9칸을 넘쳐 나간 깃발은 버려요.' });
+        steps.push({ vals: {}, col: 8, say: r >> 8 ? `맨 앞 부호 깃발이 올라가 있어요 → 음수라는 뜻이에요. 답은 ${v}.` : `맨 앞 부호 깃발이 내려가 있어요 → 0 이상인 수예요. 답은 ${v}.` });
+        return { w, sign: true, rows: [['A', 'A'], ['B', 'B'], ['N', '뒤집고 +1'], ['R', '답']], init: { A: a, B: b }, steps, value: v, answer: String(v) };
+      }
+      if (op === '*') {
+        const w = Math.max(blen(a * b), blen(a), blen(b), 4);
+        let r = 0;
+        for (let j = 0; j < blen(b); j++) {
+          const on = (b >> j) & 1, s = on ? a << j : 0;
+          r += s;
+          steps.push({ vals: { S: [s], R: [r] }, col: j,
+            say: on ? `B의 ${2 ** j}의 자리 깃발이 올라가 있어요 → A를 ${j ? `${j}칸 왼쪽으로 밀어서` : '그대로'} 더해요.` : `B의 ${2 ** j}의 자리 깃발이 내려가 있어요 → 더하지 않아요.` });
+        }
+        return { w, rows: [['A', 'A'], ['B', 'B'], ['S', '밀어 놓은 A'], ['R', '모은 합']], init: { A: a, B: b, R: 0 }, steps, value: a * b, answer: String(a * b) };
+      }
+      // 나누기: 손으로 하는 나눗셈과 같은 방법 (자리 하나씩 내려 붙이고, 뺄 수 있으면 빼기)
+      const w = Math.max(blen(a), blen(b), 4);
+      let m = 0, q = 0;
+      for (let i = blen(a) - 1; i >= 0; i--) {
+        m = (m << 1) | ((a >> i) & 1);
+        const before = m, ok = m >= b;
+        if (ok) { m -= b; q |= 1 << i; }
+        steps.push({ vals: { M: [m], Q: [q, (2 ** w - 1) & ~((1 << i) - 1)] }, col: i,
+          say: `A의 ${2 ** i}의 자리를 내려 붙여요 → ${before}. ${ok ? `${b}보다 크거나 같으니 빼고, 몫의 이 자리 깃발을 올려요.` : `${b}보다 작으니 몫의 이 자리 깃발은 내려요.`}` });
+      }
+      return { w, rows: [['A', 'A'], ['B', 'B'], ['M', '남은 수'], ['Q', '몫']], init: { A: a, B: b, M: 0 }, steps, value: [q, m], answer: m ? `${q} … ${m}` : String(q) };
+    }
+
+    // 스스로 점검
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const r = adder2(a, b); console.assert(r.s3 * 4 + r.s2 * 2 + r.s1 === a + b, '두 자리 덧셈 회로 오류'); }
+    for (const [a, b] of COMBOS) { const [qa, qs, qc] = quantumAdd([a, b, 0]); console.assert(qa === a && qc * 2 + qs === a + b && quantumUndo([qa, qs, qc]).join() === [a, b, 0].join(), '양자 덧셈 오류'); }
+    for (let a = 0; a < 256; a += 13) for (let b = 1; b < 256; b += 17) {
+      const last = (op, k) => plan(op, a, b).steps.reduce((acc, s) => ({ ...acc, ...s.vals }), {})[k][0];
+      console.assert(last('+', 'R') === a + b && plan('-', a, b).value === a - b && last('*', 'R') === a * b, '계산기 오류', a, b);
+      const [q, m] = plan('/', a, b).value; console.assert(q === Math.floor(a / b) && m === a % b, '나누기 오류', a, b);
+    }
+
+    // ---------- SVG 도우미 ----------
+    function el(tag, attrs = {}, parent) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function text(parent, x, y, str, cls, attrs = {}) { const t = el('text', { x, y, class: cls, ...attrs }, parent); t.textContent = str; return t; }
+
+    const defs = el('defs', {}, svg);
+    el('path', { d: 'M0 0 L8 4 L0 8 Z', fill: 'rgba(244,241,234,.55)' }, el('marker', { id: 'arr', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 8, markerHeight: 8, orient: 'auto' }, defs));
+    const floor = el('g', {}, svg);
+    for (let i = 0; i < 7; i++) el('line', { x1: 0, x2: 1200, y1: 640 + i * i * 3, y2: 640 + i * i * 3, stroke: 'rgba(226,189,114,.05)' }, floor);
+    let layer = el('g', {}, svg);
+
+    // ---------- 사람 ----------
+    // 깃발 하나: 1 = 올림, 0 = 내림, 'spin' = 쉬지 않고 흔듦(중첩), 'off' = 내림 + 숫자 없음
+    let people = [];
+    const ARM = { up: -160, down: -14 };
+    function person(x, y, { label = '', sub = '', shirt = SHIRT.plain, s = 1, onClick, digit = true, digitSide = false } = {}) {
+      const g = el('g', { transform: `translate(${x} ${y}) scale(${s})`, class: 'person' }, layer);
+      el('ellipse', { cx: 0, cy: 3, rx: 38, ry: 7, fill: 'rgba(0,0,0,.6)' }, g);
+      el('circle', { cx: 0, cy: -100, r: 84, class: 'halo' }, g);
+      const body = el('g', { class: 'body' }, g);
+      for (const lx of [-14, 2]) el('rect', { x: lx, y: -66, width: 12, height: 64, rx: 5, fill: '#2a2d36' }, body);
+      for (const fx of [-9, 9]) el('ellipse', { cx: fx, cy: -2, rx: 10, ry: 5, fill: '#ece8df' }, body);
+      el('path', { d: 'M-19 -78 H19 L21 -52 H3 L0 -62 L-3 -52 H-21 Z', fill: '#23262e' }, body);
+      el('line', { x1: -19, y1: -110, x2: -25, y2: -70, stroke: shirt, 'stroke-width': 9, 'stroke-linecap': 'round' }, body);
+      el('circle', { cx: -25, cy: -66, r: 5.5, fill: '#e7bf98' }, body);
+      el('path', { d: 'M-22 -116 Q0 -125 22 -116 L19 -74 H-19 Z', fill: shirt }, body);
+      el('path', { d: 'M-8 -119 Q0 -112 8 -119', fill: 'none', stroke: 'rgba(0,0,0,.25)', 'stroke-width': 2 }, body);
+      el('rect', { x: -5, y: -127, width: 10, height: 10, fill: '#d6a67d' }, body);
+      el('circle', { cx: 0, cy: -139, r: 15, fill: '#e7bf98' }, body);
+      el('path', { d: 'M-15.6 -137 Q-17 -158 0 -156 Q17 -158 15.6 -137 Q13 -148 2 -147 Q-9 -149 -15.6 -137Z', fill: '#16110d' }, body);
+      // 깃발 든 오른팔. 깃발천은 몸 안쪽에 달아서 들어 올리면 바깥쪽으로 펄럭임
+      const arm = el('g', {}, g);
+      el('line', { x1: 0, y1: 0, x2: 0, y2: 40, stroke: shirt, 'stroke-width': 9, 'stroke-linecap': 'round' }, arm);
+      el('circle', { cx: 0, cy: 45, r: 5.5, fill: '#e7bf98' }, arm);
+      el('line', { x1: 0, y1: 38, x2: 0, y2: 104, stroke: '#b59f72', 'stroke-width': 3, 'stroke-linecap': 'round' }, arm);
+      el('path', { d: 'M0 66 Q-22 60 -44 68 L-44 102 Q-22 95 0 102 Z', fill: FLAG, stroke: 'rgba(0,0,0,.3)' }, arm);
+      const dg = digit ? (digitSide ? text(g, -50, -112, '', 'digit', { 'text-anchor': 'end' }) : text(g, 0, -192, '', 'digit')) : null;
+      if (label) text(layer, x, y + 26, label, 'tag');
+      if (sub) text(layer, x, y + 46, sub, 'tag sub');
+      const p = { g, arm, dg, a: ARM.down, state: 'off', phase: Math.random() * 6, at: [x, y, s],
+        set(st) {
+          p.state = st; g.classList.toggle('spin', st === 'spin');
+          if (dg) { dg.textContent = st === 'spin' ? '?' : st === 'off' ? '' : String(st); dg.setAttribute('fill', st === 1 ? FLAG : st === 0 ? '#8a857b' : '#f4f1ea'); }
+        },
+        gone(v) { g.classList.toggle('gone', v); } };
+      if (onClick) {
+        g.classList.add('click'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${label} 깃발 바꾸기`);
+        g.addEventListener('click', () => { audio(); onClick(); });
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } });
+      }
+      people.push(p);
+      return p;
+    }
+
+    // 허리에서 허리로 잇는 '신호 전달' 줄. straight면 강의 그림처럼 곧은 화살표
+    function wire(p1, p2, { lift = 130, straight = false } = {}) {
+      const [x1, y1, s1] = p1.at, [x2, y2, s2] = p2.at;
+      const ya = y1 - 95 * s1, yb = y2 - 95 * s2;
+      const d = straight ? `M${x1 + 34 * s1} ${ya} L${x2 - 56 * s2} ${yb}` : `M${x1} ${ya} C${x1} ${ya - lift} ${x2} ${yb - lift} ${x2} ${yb}`;
+      const path = el('path', { d, class: 'wire', ...(straight ? { 'marker-end': 'url(#arr)' } : {}) });
+      layer.insertBefore(path, layer.firstChild);
+      return path;
+    }
+    function pulse(path, color = FLAG, ms = 650) {
+      const dot = el('circle', { r: 8, fill: color, style: `filter: drop-shadow(0 0 8px ${color})` }, layer);
+      const len = path.getTotalLength(), t0 = performance.now();
+      return new Promise(res => {
+        const step = now => {
+          const k = Math.min(1, (now - t0) / ms), pt = path.getPointAtLength(len * k);
+          dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+          if (k < 1) requestAnimationFrame(step); else { dot.remove(); res(); }
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    const colorOf = st => st === 'spin' ? '#f4f1ea' : st === 1 ? FLAG : LOW;
+
+    // 게이트 기호 (전자 회로에서 쓰는 모양). 가운데 (x, y)
+    function gateSymbol(parent, name, x, y, k = 1) {
+      const g = el('g', { transform: `translate(${x} ${y}) scale(${k})` }, parent);
+      const col = SHIRT[name], lines = [], vals = [];
+      const ln = (x1, y1, x2, y2) => lines.push(el('line', { x1, y1, x2, y2, 'stroke-width': 4, 'stroke-linecap': 'round' }, g));
+      const val = (vx, vy, anchor) => vals.push(text(g, vx, vy + 7, '', 'tag', { 'text-anchor': anchor, 'font-size': 22 }));
+      if (name === 'CNOT') {
+        ln(-95, -26, 0, -26); ln(-95, 26, 0, 26); ln(0, -26, 95, -26); ln(0, 26, 95, 26);
+        el('line', { x1: 0, y1: -26, x2: 0, y2: 40, stroke: col, 'stroke-width': 3 }, g);
+        el('circle', { cx: 0, cy: -26, r: 8, fill: col }, g);
+        el('circle', { cx: 0, cy: 26, r: 15, fill: '#14151a', stroke: col, 'stroke-width': 3 }, g);
+        el('line', { x1: -15, y1: 26, x2: 15, y2: 26, stroke: col, 'stroke-width': 3 }, g);
+        val(-104, -26, 'end'); val(-104, 26, 'end'); val(104, -26, 'start'); val(104, 26, 'start');
+      } else {
+        if (name === 'NOT') ln(-95, 0, -30, 0); else { ln(-95, -22, -30, -22); ln(-95, 22, -30, 22); }
+        ln(40, 0, 95, 0);
+        const D = { AND: 'M-40 -42 H2 A42 42 0 0 1 2 42 H-40 Z', OR: 'M-46 -42 Q8 -42 44 0 Q8 42 -46 42 Q-28 0 -46 -42 Z', XOR: 'M-38 -42 Q14 -42 46 0 Q14 42 -38 42 Q-20 0 -38 -42 Z', NOT: 'M-34 -36 L30 0 L-34 36 Z' };
+        el('path', { d: D[name], fill: '#14151a', stroke: col, 'stroke-width': 3.5 }, g);
+        if (name === 'XOR') el('path', { d: 'M-52 -42 Q-34 0 -52 42', fill: 'none', stroke: col, 'stroke-width': 3.5 }, g);
+        if (name === 'NOT') el('circle', { cx: 37, cy: 0, r: 7, fill: '#14151a', stroke: col, 'stroke-width': 3.5 }, g);
+        if (name === 'NOT') val(-104, 0, 'end'); else { val(-104, -22, 'end'); val(-104, 22, 'end'); }
+        val(104, 0, 'start');
+      }
+      return { set(v) { v.forEach((b, i) => { lines[i].setAttribute('stroke', b === 1 ? FLAG : 'rgba(244,241,234,.25)'); vals[i].textContent = b; vals[i].setAttribute('fill', b === 1 ? FLAG : '#8a857b'); }); } };
+    }
+    // 게이트 이름 → [입력들..., 출력들...]
+    function gateRun(name, a, b) {
+      if (name === 'NOT') return [a, NOT(a)];
+      if (name === 'CNOT') return [a, b, a, b ^ a];
+      return [a, b, { AND, OR, XOR }[name](a, b)];
+    }
+
+    let shoutEl = null;
+    function shout(str) { if (shoutEl) shoutEl.textContent = str ? `“${str}”` : ''; }
+
+    // ---------- 움직임 ----------
+    function frame(now) {
+      const t = now / 1000;
+      let spinning = 0;
+      for (const p of people) {
+        let ta;
+        if (p.state === 'spin') { spinning++; ta = ARM.down + (ARM.up - ARM.down) * (.5 + .5 * Math.sin(t * 7 + p.phase)); }
+        else ta = p.state === 1 ? ARM.up : ARM.down;
+        p.a += (ta - p.a) * .2;
+        p.arm.setAttribute('transform', `translate(19 -112) rotate(${p.a.toFixed(1)})`);
+      }
+      setLevels({ spin: Math.min(1, spinning * .12) });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // ---------- 장면 틀 ----------
+    let token = 0, extras = [];
+    function clear() {
+      token++;
+      layer.remove(); layer = el('g', {}, svg); people = [];
+      shoutEl = text(layer, 600, 150, '', 'shout');
+      extras.forEach(e => e.remove()); extras = [];
+      $('machines').hidden = true; svg.style.visibility = '';
+      dock.innerHTML = ''; panel.innerHTML = '';
+    }
+    function btn(cls, label, onClick, parent = dock) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label;
+      b.addEventListener('click', () => { audio(); onClick(b); }); parent.appendChild(b); return b;
+    }
+    function nextBtn(i) { if (i < SCENES.length - 1) btn('ghost', `다음: ${SCENES[i + 1].name}`, () => go(i + 1)); }
+    function table(head, rows) {
+      return `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr data-i="${i}">${r.map(c => `<td class="${c === 1 ? 'b1' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    function mark(tbl, i, mode = 'on') { tbl.querySelectorAll('tr[data-i]').forEach(tr => { tr.classList.remove('on', 'off'); if (mode === 'on' && +tr.dataset.i === i) tr.classList.add('on'); if (mode === 'only') tr.classList.add(+tr.dataset.i === i ? 'on' : 'off'); }); }
+    const parts = v => { const p = []; for (let i = blen(v) - 1; i >= 0; i--) if ((v >> i) & 1) p.push(2 ** i); return p.length ? p.join(' + ') : '0'; };
+    const binHtml = (v, w) => [...v.toString(2).padStart(w, '0')].map(c => c === '1' ? '<i>1</i>' : c).join('');
+
+    // ---------- 1. 깃발로 숫자 쓰기 ----------
+    function sceneNumber() {
+      const v = [1, 0, 1, 1], PV = [8, 4, 2, 1];
+      panel.innerHTML = `
+        <div><h2>깃발로 숫자 쓰기</h2>
+        <p><b>깃발을 올리면 1, 내리면 0</b>이에요. 친구마다 맡은 자리가 있어요. 오른쪽부터 1의 자리, 2의 자리, 4의 자리, 8의 자리예요. 왼쪽으로 한 칸 갈 때마다 자리 값이 2배가 돼요. 이렇게 0과 1만 쓰는 수를 <b>이진수</b>라고 해요.</p></div>
+        <div class="readout" id="ro"></div>
+        <div class="sec"><h3>깃발을 읽는 법</h3><p>깃발을 올린 친구의 자리 값만 모두 더하면 우리가 쓰는 수(<b>십진수</b>)가 돼요.</p></div>
+        <div class="sec"><p>친구 4명이면 0부터 15까지 <b>16가지</b>를 쓸 수 있어요. 친구가 한 명 늘 때마다 쓸 수 있는 수가 2배가 돼요.</p></div>`;
+      const show = () => {
+        P.forEach((p, i) => p.set(v[i]));
+        const n = v.reduce((s, b, i) => s + b * PV[i], 0);
+        $('ro').innerHTML = `<small>지금 깃발이 쓴 수</small><span class="bin" style="font-size:2.2rem">${binHtml(n, 4)}</span> → ${n}<small style="margin-top:.4rem">${n ? parts(n) + ' = ' + n : '모두 내림 = 0'}</small>`;
+      };
+      const P = PV.map((pv, i) => person(330 + i * 180, 600, { label: `${pv}의 자리`, onClick: () => { v[i] ^= 1; sfx.tick(); shout(`${pv}의 자리, 깃발 ${updown(v[i])}!`); show(); } }));
+      show();
+      dock.insertAdjacentHTML('beforeend', '<span class="hint">친구를 눌러 깃발을 올리고 내려 보세요</span>');
+      nextBtn(0);
+    }
+
+    // ---------- 2. 게이트란? ----------
+    const GATES = {
+      NOT: { nick: '반대로', rule: '들어온 것과 반대로 들어요', back: ['예', '올림이면 내림, 내림이면 올림이니까 거꾸로 따라가면 돼요.'] },
+      AND: { nick: '모두 올려야', rule: '둘 다 올렸을 때만 올려요', back: ['아니요', '내림만 보고는 입력이 (0,0)인지 (0,1)인지 (1,0)인지 몰라요.'] },
+      OR: { nick: '하나라도', rule: '하나라도 올렸으면 올려요', back: ['아니요', '올림만 보고는 누가 올렸는지 몰라요.'] },
+      XOR: { nick: '하나만', rule: '딱 한 명만 올렸을 때 올려요', back: ['아니요', '올림만 보고는 A가 올렸는지 B가 올렸는지 몰라요.'] },
+      CNOT: { nick: '조종해서 바꾸기', rule: 'A가 올렸으면 B는 깃발을 바꿔요', back: ['예', 'A가 그대로 남아 있어서, 한 번 더 하면 B가 처음으로 돌아와요.'] }
+    };
+    function sceneGateIntro() {
+      const my = token;
+      text(layer, 600, 175, '게이트는 깃발 신호가 지나가는 ‘문’이에요', 'head');
+      text(layer, 600, 208, '들어온 신호를 보고, 정해진 규칙대로 나갈 신호를 정해요', 'cap');
+      const cols = [];
+      Object.keys(GATES).forEach((n, i) => {
+        const x = 130 + i * 235, g = el('g', { class: 'gate-col', role: 'button', tabindex: 0, 'aria-label': `${n} 게이트 실험하기` }, layer);
+        el('rect', { x: x - 112, y: 235, width: 224, height: 450, rx: 10, fill: 'transparent', class: 'gate-hit' }, g);
+        const sym = gateSymbol(g, n, x, 305, .95);
+        text(g, x, 400, n, 'gname', { fill: SHIRT[n] });
+        text(g, x, 430, GATES[n].nick, 'tag');
+        const saved = layer; layer = g;
+        const keeper = person(x, 640, { s: .62, shirt: SHIRT[n] });
+        layer = saved;
+        text(g, x, 668, '규칙 쪽지를 든 친구', 'tag sub');
+        cols.push({ n, sym, keeper });
+        const open = () => { audio(); sfx.tick(); go(2, n); };
+        g.addEventListener('click', open);
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+      let k = 0;
+      const tick = () => {
+        if (my !== token) return;
+        cols.forEach(({ n, sym, keeper }) => {
+          const [a, b] = n === 'NOT' ? [k % 2, 0] : COMBOS[k % 4];
+          const v = gateRun(n, a, b);
+          sym.set(v); keeper.set(v[v.length - 1]);
+        });
+        k++; setTimeout(tick, 1400);
+      };
+      tick();
+      panel.innerHTML = `
+        <div><h2>게이트란?</h2>
+        <p>게이트는 <b>‘문’</b>이라는 뜻이에요. 깃발 신호(0과 1)가 들어오면, 쪽지에 적힌 규칙대로 <b>나갈 신호를 정하는 작은 문</b>이에요. 사람 계산기에서는 규칙 쪽지를 든 친구가 게이트예요.</p></div>
+        <div class="sec"><h3>게이트 그림 읽는 법</h3><p>왼쪽 선으로 신호가 <b>들어오고</b>, 오른쪽 선으로 <b>나가요</b>. 노란 선은 1(올림), 회색 선은 0(내림)이에요. 그림 속 신호가 저절로 바뀌니 살펴보세요.</p></div>
+        <div class="sec"><h3>진리표</h3><p>들어올 수 있는 모든 경우와 그때 나가는 신호를 적은 표예요.</p>
+        ${table(['A', 'B', 'AND', 'OR', 'XOR'], COMBOS.map(([a, b]) => [a, b, AND(a, b), OR(a, b), XOR(a, b)]))}</div>
+        <div class="sec"><h3>게이트를 이어 붙이면 <em>계산기</em>가 돼요</h3><p>진짜 컴퓨터에서는 트랜지스터 몇 개를 이어 게이트 하나를 만들고, 게이트를 수없이 이어 덧셈·뺄셈을 해요. <b>CNOT</b>은 양자 컴퓨터가 쓰는 게이트예요.</p></div>
+        <div class="sec"><p>게이트를 누르면 친구들과 직접 실험해 볼 수 있어요.</p></div>`;
+      nextBtn(1);
+    }
+
+    // ---------- 3. 게이트 실험 ----------
+    function sceneGates(name = 'AND') {
+      const my = token;
+      const seg = document.createElement('div'); seg.className = 'seg'; dock.appendChild(seg);
+      for (const k of Object.keys(GATES)) btn('', k, () => go(2, k), seg).setAttribute('aria-pressed', String(k === name));
+      const g = GATES[name], v = { a: 1, b: 0 };
+      const rows = name === 'NOT' ? [[0, 1], [1, 0]] : COMBOS.map(([a, b]) => gateRun(name, a, b));
+      const head = name === 'NOT' ? ['A', '나감'] : name === 'CNOT' ? ['A 전', 'B 전', 'A 후', 'B 후'] : ['A', 'B', '나감'];
+      panel.innerHTML = `
+        <div><h2 style="color:${SHIRT[name]}">${name} 게이트</h2><p>규칙 쪽지: <b>${g.rule}</b></p></div>
+        ${table(head, rows)}
+        <div class="sec"><h3>나간 신호만 보고 들어온 신호를 알 수 있나요? <em>${g.back[0]}</em></h3><p>${g.back[1]}</p></div>
+        <div class="sec"><p>${name === 'CNOT' ? 'CNOT은 양자 컴퓨터의 게이트예요. 아무도 깃발을 버리고 떠나지 않아서 언제든 되돌릴 수 있어요.' : '고전 컴퓨터는 이런 게이트를 트랜지스터로 만들어 수없이 이어 붙여요.'}</p></div>`;
+      const tbl = panel.querySelector('table');
+      const sym = gateSymbol(layer, name, 600, 300, 1);
+
+      if (name === 'CNOT') {
+        let before = [v.a, v.b];
+        const markC = done => mark(tbl, done ? COMBOS.findIndex(([a, b]) => a === before[0] && b === before[1]) : -1);
+        const A = person(380, 620, { label: 'A', sub: '조종하는 친구', shirt: SHIRT.in1, onClick: () => { v.a ^= 1; before = [v.a, v.b]; sfx.tick(); A.set(v.a); sym.set([v.a, v.b, '', '']); markC(false); } });
+        const B = person(820, 620, { label: 'B', sub: '따라 바꾸는 친구', shirt: SHIRT.CNOT, onClick: () => { v.b ^= 1; before = [v.a, v.b]; sfx.tick(); B.set(v.b); sym.set([v.a, v.b, '', '']); markC(false); } });
+        const w = wire(A, B, { lift: 60 });
+        A.set(v.a); B.set(v.b); sym.set([v.a, v.b, '', '']);
+        btn('act', '신호 보내기', async b => {
+          b.disabled = true; shout(v.a ? 'A가 올렸다! B는 바꿔!' : 'A가 내렸다! B는 그대로!');
+          await pulse(w, colorOf(v.a)); if (my !== token) return;
+          const out = gateRun('CNOT', v.a, v.b); sym.set(out);
+          markC(true); v.b = out[3]; B.set(v.b); sfx.tick();
+          before = [v.a, v.b]; b.disabled = false;
+        });
+        nextBtn(2);
+        return;
+      }
+      const ins = [];
+      const out = person(950, 620, { label: '규칙 쪽지를 든 친구', sub: g.rule, shirt: SHIRT[name] });
+      let runId = 0;
+      const update = async () => {
+        const id = ++runId;
+        out.set('off');
+        await Promise.all(ins.map(([p, w]) => pulse(w, colorOf(p.state))));
+        if (my !== token || id !== runId) return;
+        const r = gateRun(name, v.a, v.b);
+        sym.set(r); out.set(r[r.length - 1]); sfx.tick();
+        mark(tbl, name === 'NOT' ? v.a : v.a * 2 + v.b);
+      };
+      const mk = (key, x) => { const p = person(x, 620, { label: key.toUpperCase(), shirt: SHIRT.in1, onClick: () => { v[key] ^= 1; p.set(v[key]); sfx.tick(); update(); } }); p.set(v[key]); ins.push([p, wire(p, out, { lift: 170 })]); };
+      if (name === 'NOT') mk('a', 250); else { mk('a', 170); mk('b', 330); }
+      dock.insertAdjacentHTML('beforeend', '<span class="hint">왼쪽 친구를 눌러 보세요</span>');
+      nextBtn(2);
+      update();
+    }
+
+    // ---------- 4. 사람 계산기: 두 자리 덧셈 (강의 그림) ----------
+    function sceneAdder() {
+      const my = token;
+      const s = .55, v = { a: 3, b: 1 };
+      const X0 = 110, X1 = 340, X2 = 570, X3 = 800;
+      const tog = (k, bit) => () => { v[k] ^= 1 << bit; sfx.tick(); run(); };
+      const o = { s, digitSide: true };
+      const P = {
+        a1: person(X0, 250, { ...o, shirt: SHIRT.in1, label: 'A 1의 자리', onClick: tog('a', 0) }),
+        b1: person(X0, 370, { ...o, shirt: SHIRT.in1, label: 'B 1의 자리', onClick: tog('b', 0) }),
+        a2: person(X0, 510, { ...o, shirt: SHIRT.in2, label: 'A 2의 자리', onClick: tog('a', 1) }),
+        b2: person(X0, 630, { ...o, shirt: SHIRT.in2, label: 'B 2의 자리', onClick: tog('b', 1) }),
+        s1: person(X1, 250, { ...o, shirt: SHIRT.XOR, label: 'XOR → 답 1의 자리' }),
+        c1: person(X1, 370, { ...o, shirt: SHIRT.AND, label: 'AND 올림' }),
+        x2: person(X1, 510, { ...o, shirt: SHIRT.XOR, label: 'XOR' }),
+        c2: person(X1, 630, { ...o, shirt: SHIRT.AND, label: 'AND 올림' }),
+        s2: person(X2, 420, { ...o, shirt: SHIRT.XOR, label: 'XOR → 답 2의 자리' }),
+        c3: person(X2, 550, { ...o, shirt: SHIRT.AND, label: 'AND 올림' }),
+        s3: person(X3, 630, { ...o, shirt: SHIRT.OR, label: 'OR → 답 4의 자리' })
+      };
+      const W = (f, t) => [wire(P[f], P[t], { straight: true }), f];
+      const L1 = [W('a1', 's1'), W('b1', 's1'), W('a1', 'c1'), W('b1', 'c1'), W('a2', 'x2'), W('b2', 'x2'), W('a2', 'c2'), W('b2', 'c2')];
+      const L2 = [W('c1', 's2'), W('x2', 's2'), W('c1', 'c3'), W('x2', 'c3')];
+      const L3 = [W('c3', 's3'), W('c2', 's3')];
+      // 오른쪽: 손으로 하는 세로셈 (강의 그림과 같은 모양)
+      const sumG = el('g', {}, layer);
+      const CX = [990, 1065, 1140];
+      ['4', '2', '1'].forEach((t, i) => text(sumG, CX[i], 300, `${t}의 자리`, 'tag sub'));
+      const cell = (i, y) => text(sumG, CX[i], y, '', 'sum');
+      const row1 = [cell(1, 370), cell(2, 370)], row2 = [cell(1, 450), cell(2, 450)], row3 = [cell(0, 545), cell(1, 545), cell(2, 545)];
+      text(sumG, 935, 450, '+', 'sum');
+      el('line', { x1: 920, x2: 1175, y1: 478, y2: 478, stroke: '#f4f1ea', 'stroke-width': 3 }, sumG);
+      const dec = text(sumG, 1060, 610, '', 'tag');
+      const paintSum = (r, done) => {
+        const put = (t, b, two) => { t.textContent = b; t.setAttribute('fill', two ? '#a78ce0' : '#f4f1ea'); };
+        put(row1[0], r.a2, 1); put(row1[1], r.a1, 0); put(row2[0], r.b2, 1); put(row2[1], r.b1, 0);
+        [r.s3, r.s2, r.s1].forEach((b, i) => { row3[i].textContent = done ? b : ''; row3[i].setAttribute('fill', b ? FLAG : '#8a857b'); });
+        dec.textContent = done ? `십진수로 ${v.a} + ${v.b} = ${v.a + v.b}` : `십진수로 ${v.a} + ${v.b}`;
+      };
+      let runId = 0;
+      async function run(fast = false) {
+        const id = ++runId, r = adder2(v.a, v.b), ms = fast ? 320 : 650;
+        ['a1', 'b1', 'a2', 'b2'].forEach(k => { P[k].set(r[k]); P[k].gone(false); });
+        ['s1', 'c1', 'x2', 'c2', 's2', 'c3', 's3'].forEach(k => P[k].set('off'));
+        paintSum(r, false);
+        for (const [ws, outs] of [[L1, ['s1', 'c1', 'x2', 'c2']], [L2, ['s2', 'c3']], [L3, ['s3']]]) {
+          await Promise.all(ws.map(([w, f]) => pulse(w, colorOf(P[f].state), ms)));
+          if (my !== token || id !== runId) return false;
+          outs.forEach(k => P[k].set(r[k])); sfx.tick();
+          await wait(fast ? 120 : 250);
+        }
+        paintSum(r, true);
+        return true;
+      }
+      panel.innerHTML = `
+        <div><h2>사람 계산기: 두 자리 덧셈</h2>
+        <p>친구 11명이 모여 <b>두 자리 이진수 덧셈</b>을 해요. 왼쪽 입력 친구 4명이 깃발을 들면, 게이트 친구들이 차례로 신호를 받아 깃발을 들어요. 초록 XOR 두 명과 파란 OR 한 명의 깃발이 답이에요.</p></div>
+        <div class="sec"><h3>한 자리 덧셈 = XOR + AND</h3><p>1의 자리만 보면 XOR이 <b>답</b>, AND가 <b>올림</b>을 맡아요. 1 + 1 = 10일 때 XOR은 0, AND는 1을 들어요.</p>
+        ${table(['A', 'B', 'AND 올림', 'XOR 답'], COMBOS.map(([a, b]) => [a, b, AND(a, b), XOR(a, b)]))}</div>
+        <div class="sec"><div class="count"><div><small>계산한 판</small><strong id="rounds">1</strong></div><div><small>모든 경우</small><strong>16판</strong></div></div></div>
+        <div class="sec" id="verdict" hidden><h3>계산이 끝나면 입력은 <em>사라져요</em></h3><p>입력 친구들은 다음 판을 위해 깃발을 내려요. 답 100(4)만 보고는 1+3이었는지 2+2였는지 3+1이었는지 알 수 없어요. 이렇게 지워진 정보는 열이 되어 빠져나가요. 그래서 컴퓨터가 뜨거워져요.</p></div>`;
+      dock.insertAdjacentHTML('beforeend', '<span class="hint">입력 친구 4명을 눌러 보세요</span>');
+      const all = btn('act', '16가지 모두 계산', async () => {
+        all.disabled = true; $('verdict').hidden = true;
+        for (let n = 0; n < 16; n++) {
+          v.a = n >> 2; v.b = n & 3;
+          shout(`${n + 1}판: ${v.a} + ${v.b}`);
+          if (!await run(true)) return;
+          $('rounds').textContent = n + 1;
+          await wait(450); if (my !== token) return;
+          ['a1', 'b1', 'a2', 'b2'].forEach(k => { P[k].set('off'); P[k].gone(true); });
+          await wait(350); if (my !== token) return;
+        }
+        shout('16판 끝! 입력은 모두 내렸어요'); $('verdict').hidden = false; all.disabled = false;
+      });
+      nextBtn(3);
+      run();
+    }
+
+    // ---------- 5. 버튼 계산기 ----------
+    function sceneCalc() {
+      const my = token;
+      const calc = document.createElement('div'); calc.className = 'calc';
+      calc.innerHTML = `<div class="brand"><span>깃발 계산기</span><span class="solar"></span></div>
+        <div class="lcd"><small id="expr"></small><strong id="disp">0</strong></div>
+        <div class="keys">${['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', 'C', '0', '=', '+'].map(k => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : k === '=' ? 'eq' : k === 'C' ? 'clr' : ''}">${k}</button>`).join('')}</div>
+        <div class="limit">깃발 8개로 쓸 수 있는 0~255까지 입력해요</div>`;
+      stage.appendChild(calc); extras.push(calc);
+      shoutEl.setAttribute('x', 800); shoutEl.setAttribute('font-size', 26);
+      const OPS = { '+': '+', '−': '-', '×': '*', '÷': '/' };
+      let a = '', b = '', op = null, runId = 0, done = false;
+      const rowsG = el('g', {}, layer);
+      let rowP = {}, rowLbl = {}, colX = [], curW = 0, curSp = 0, signMode = false, band = null, carryEl = null;
+
+      // 깃발 줄 그리기: rows = [[키, 이름]], 한 줄에 w명
+      function layout(rows, w, sign = false) {
+        people = people.filter(p => !rowsG.contains(p.g)); rowsG.innerHTML = '';
+        rowP = {}; rowLbl = {}; curW = w; signMode = sign;
+        curSp = Math.min(64, 600 / w);
+        const sc = Math.min(.44, curSp / 110);
+        colX = Array.from({ length: w }, (_, i) => 1150 - i * curSp);
+        const ys = rows.length === 3 ? [330, 480, 630] : [255, 385, 515, 645];
+        band = el('rect', { y: ys[0] - 215 * sc, height: ys[ys.length - 1] - ys[0] + 215 * sc + 14, width: curSp, rx: 6, fill: 'rgba(226,189,114,.12)', opacity: 0 }, rowsG);
+        rows.forEach(([k, name], r) => {
+          const saved = layer; layer = rowsG;
+          rowP[k] = colX.map(x => person(x, ys[r], { s: sc, shirt: k === 'A' ? SHIRT.in1 : k === 'B' ? SHIRT.in2 : SHIRT.plain }));
+          layer = saved;
+          const lx = colX[w - 1] - curSp / 2 - 30;
+          text(rowsG, lx, ys[r] - 60 * sc, name, 'tag', { 'text-anchor': 'end' });
+          rowLbl[k] = text(rowsG, lx, ys[r] - 60 * sc + 24, '', 'tag sub', { 'text-anchor': 'end' });
+        });
+        colX.forEach((x, i) => text(rowsG, x, ys[ys.length - 1] + 26, sign && i === w - 1 ? '부호' : String(2 ** i), 'cap', { 'font-size': w > 12 ? 11 : 14 }));
+        carryEl = text(rowsG, 0, ys[0] - 215 * sc - 6, '', 'tag', { fill: FLAG });
+      }
+      function setRow(k, val, mask = -1) {
+        if (!rowP[k]) return;
+        rowP[k].forEach((p, i) => p.set((mask >> i) & 1 ? (val >> i) & 1 : 'off'));
+        const full = mask === -1 || mask === 2 ** curW - 1;
+        rowLbl[k].textContent = full && (k === 'A' || k === 'B' || !signMode) ? `= ${val}` : '';
+      }
+      function hiCol(i) {
+        if (i == null || i < 0) return band.setAttribute('opacity', 0);
+        band.setAttribute('x', colX[i] - curSp / 2); band.setAttribute('opacity', 1);
+      }
+      const num = s => s === '' ? 0 : +s;
+      function showInput() {
+        $('expr').textContent = op ? `${num(a)} ${op}` : '';
+        $('disp').textContent = (op ? b : a) || '0';
+        calc.querySelectorAll('.op').forEach(k => k.classList.toggle('on', k.dataset.k === op && !b));
+        layout([['A', 'A'], ['B', 'B'], ['R', '답']], 8);
+        setRow('A', num(a)); setRow('B', num(b)); setRow('R', 0, 0); shout('');
+        const A = num(a), B = num(b);
+        panel.innerHTML = `
+          <div><h2>계산기 속 깃발</h2><p>버튼으로 십진수를 누르면 계산기 안에서는 바로 <b>깃발(이진수)</b>로 바뀌어요. 그다음 게이트들이 정해진 순서(<b>알고리즘</b>)대로 깃발을 바꿔 답을 만들어요.</p></div>
+          <div class="sec"><h3>1. 십진수 → 깃발</h3>
+            <p>A = ${A} = ${parts(A)}<br><span class="bin">${binHtml(A, 8)}</span></p>
+            <p>B = ${B} = ${parts(B)}<br><span class="bin">${binHtml(B, 8)}</span></p></div>
+          <div class="sec"><h3>2. 깃발 계산 순서</h3><p>${op ? '= 을 누르면 순서대로 계산해요.' : '+ − × ÷ 중 하나를 누르고 B를 입력하세요.'}</p></div>`;
+      }
+      async function equals() {
+        if (!op) return;
+        const A = num(a), B = num(b), o = OPS[op];
+        if (o === '/' && B === 0) { $('disp').textContent = '못 나눠요'; $('expr').textContent = `${A} ÷ 0`; return; }
+        const id = ++runId, p = plan(o, A, B);
+        layout(p.rows, p.w, p.sign);
+        Object.entries(p.init).forEach(([k, val]) => setRow(k, val));
+        p.rows.forEach(([k]) => { if (!(k in p.init)) setRow(k, 0, 0); });
+        $('expr').textContent = `${A} ${op} ${B} =`; $('disp').textContent = '…';
+        const HOW = { '+': '더하기: 오른쪽 자리부터 한 칸씩 더하고, 2가 되면 다음 자리로 올려요. 자리마다 XOR·AND·OR 게이트 친구 5명이 일해요.', '-': '빼기: 컴퓨터에는 빼기 게이트가 따로 없어요. B를 바꾼 뒤 더해요.', '*': '곱하기: B의 깃발마다 A를 밀어서 더해요. 한 칸 밀면 2배가 돼요.', '/': '나누기: 손으로 하는 나눗셈처럼 한 자리씩 내려 붙이고 빼요.' }[o];
+        panel.innerHTML = `
+          <div><h2>${A} ${op} ${B}</h2><p>${HOW}</p></div>
+          <div class="sec"><h3>1. 십진수 → 깃발</h3>
+            <p>A = ${A} = ${parts(A)}<br><span class="bin">${binHtml(A, p.w)}</span></p>
+            <p>B = ${B} = ${parts(B)}<br><span class="bin">${binHtml(B, p.w)}</span></p></div>
+          <div class="sec"><h3>2. 깃발 계산 순서</h3><ol class="algo">${p.steps.map(s => `<li>${s.say}</li>`).join('')}</ol></div>
+          <div class="sec" id="out" hidden></div>`;
+        const lis = panel.querySelectorAll('ol.algo li');
+        await wait(700);
+        for (let i = 0; i < p.steps.length; i++) {
+          if (my !== token || id !== runId) return;
+          const st = p.steps[i];
+          lis.forEach((li, k) => li.classList.toggle('now', k === i));
+          lis[i].scrollIntoView({ block: 'nearest' });
+          hiCol(st.col);
+          shout(st.say.split(/[.→]/)[0].trim());
+          for (const [k, [val, mask]] of Object.entries(st.vals)) setRow(k, val, mask ?? -1);
+          if (st.carry != null) {
+            const show = st.carry >= 0 && st.carry < p.w;
+            carryEl.textContent = show ? '올림 1' : '';
+            if (show) { carryEl.setAttribute('x', colX[st.carry]); carryEl.setAttribute('text-anchor', 'middle'); }
+          }
+          sfx.tick();
+          await wait(o === '-' ? 1800 : 1200);
+        }
+        if (my !== token || id !== runId) return;
+        hiCol(-1); carryEl.textContent = ''; shout(''); sfx.click();
+        lis.forEach(li => li.classList.remove('now'));
+        $('disp').textContent = p.answer;
+        const out = $('out'); out.hidden = false;
+        if (o === '/') {
+          const [q, m] = p.value;
+          out.innerHTML = `<h3>3. 깃발 → 십진수</h3><p>몫 <span class="bin">${binHtml(q, p.w)}</span> = ${parts(q)} = <b>${q}</b><br>남은 수 <span class="bin">${binHtml(m, p.w)}</span> = <b>${m}</b></p><p>그래서 ${A} ÷ ${B} = ${q}, 나머지 ${m}이에요.</p>`;
+        } else {
+          const r = o === '-' ? (p.value + 512) % 512 : p.value, shown = Math.abs(p.value);
+          out.innerHTML = `<h3>3. 깃발 → 십진수</h3><p><span class="bin">${binHtml(r, p.w)}</span><br>${o === '-' && p.value < 0 ? `맨 앞 부호 깃발이 올라가 있어서 음수예요. 깃발을 다시 모두 뒤집고 1을 더하면 ${shown}이 나와요 → <b>${p.value}</b>` : `${parts(shown)} = <b>${p.value}</b>`}</p>`;
+        }
+        done = true;
+      }
+      calc.addEventListener('click', e => {
+        const k = e.target.closest('button')?.dataset.k; if (!k) return;
+        audio(); sfx.tick();
+        if (k === 'C') { a = ''; b = ''; op = null; done = false; runId++; return showInput(); }
+        if (k === '=') return equals();
+        if (done) { // 계산이 끝난 뒤: 숫자는 새로 시작, 기호는 답(0~255일 때)에서 이어가기
+          const last = +$('disp').textContent;
+          a = OPS[k] && Number.isInteger(last) && last >= 0 && last <= 255 ? String(last) : ''; b = ''; op = null; done = false;
+        }
+        runId++;
+        if (OPS[k]) { if (a === '') a = '0'; op = k; b = ''; return showInput(); }
+        const cur = op ? b : a, nx = cur === '0' ? k : cur + k;
+        if (+nx > 255) { $('expr').textContent = '255까지만 돼요'; return; }
+        if (op) b = nx; else a = nx;
+        showInput();
+      });
+      document.addEventListener('keydown', function onKey(e) {
+        if (my !== token) return document.removeEventListener('keydown', onKey);
+        const map = { '/': '÷', '*': '×', '-': '−', '+': '+', Enter: '=', '=': '=', Escape: 'C' };
+        const k = /^[0-9]$/.test(e.key) ? e.key : map[e.key];
+        const key = k && calc.querySelector(`button[data-k="${k}"]`);
+        if (key) { e.preventDefault(); key.classList.add('press'); setTimeout(() => key.classList.remove('press'), 120); key.click(); }
+      });
+      a = '13'; op = '+'; b = '5';
+      showInput();
+      dock.insertAdjacentHTML('beforeend', '<span class="hint">계산기 버튼을 누르고 = 을 눌러 보세요</span>');
+      nextBtn(4);
+    }
+
+    // ---------- 6. 양자 컴퓨터 덧셈 ----------
+    function sceneQuantum() {
+      const my = token;
+      const A = person(250, 600, { label: 'A', shirt: SHIRT.in1 });
+      const B = person(600, 600, { label: 'B', sub: '→ 답 1의 자리가 돼요', shirt: SHIRT.in1 });
+      const C = person(950, 600, { label: '올림 C', sub: '→ 답 2의 자리가 돼요', shirt: SHIRT.plain });
+      const wAC = wire(A, C, { lift: 230 }), wBC = wire(B, C, { lift: 120 }), wAB = wire(A, B, { lift: 120 });
+      [A, B, C].forEach(p => p.set(0));
+      let worlds = COMBOS.map(([a, b]) => [a, b, 0]);
+      const STEPS = [
+        ['A·B 깃발 흔들기', '두 친구가 깃발을 쉬지 않고 올렸다 내렸다 흔들어요. 아직 올림도 내림도 정해지지 않아서 4가지 경우를 한꺼번에 품어요. 이것을 <b>중첩</b>이라고 해요.'],
+        ['토폴리 게이트', '<b>A와 B가 둘 다 올렸으면 C는 깃발을 바꿔요.</b> C도 깃발을 흔들기 시작해요. 이제 C는 A, B와 한 몸처럼 묶여요(<b>얽힘</b>). 토폴리는 조종하는 친구가 두 명인 CNOT이에요.'],
+        ['CNOT 게이트', '<b>A가 올렸으면 B는 깃발을 바꿔요.</b> 이제 B는 답의 1의 자리, C는 2의 자리를 품고 있어요. 4가지 덧셈을 <b>한 판</b>에 했어요.'],
+        ['결과 확인하기', '확인하는 순간 깃발 흔들기가 멈추고 <b>4가지 중 하나만</b> 보여요. 어떤 것이 나올지는 정해져 있지 않아요.'],
+        ['거꾸로 되돌리기', '게이트를 거꾸로 하면 처음 입력이 그대로 돌아와요. 아무도 깃발을 버리지 않았기 때문이에요. 정보가 사라지지 않아요.']
+      ];
+      let step = 0, picked = -1;
+      panel.innerHTML = `
+        <div><h2>양자 컴퓨터의 덧셈</h2><p id="qnote">세 친구 모두 깃발을 내린 채(0) 시작해요. 아래 단추를 눌러 한 단계씩 진행해요.</p></div>
+        <div><p style="margin:0 0 6px">깃발 속에 겹쳐 있는 4가지</p>${table(['A', 'B', 'C', '뜻'], worlds.map(() => ['', '', '', '']))}</div>
+        <div class="count"><div><small>계산한 판</small><strong id="rounds">0</strong></div><div><small>고전 컴퓨터라면</small><strong>4판</strong></div></div>
+        <div class="sec" id="verdict" hidden><h3>그럼 양자컴퓨터가 덧셈을 <em>더 빨리</em> 하나요?</h3><p>아니요. 한 판에 4가지를 다 품었지만 꺼내 보면 하나만 나와요. 4가지 답을 다 보려면 결국 여러 번 해야 하고, 큐비트 게이트는 트랜지스터보다 훨씬 느려요. 양자컴퓨터는 깃발들이 서로 맞장구치고 지우는 <b>간섭</b>을 써서 정답만 크게 남기는 문제, 예를 들어 <b>분자 계산</b>에서 빨라져요.</p></div>`;
+      const tbl = panel.querySelector('table');
+      const paint = () => tbl.querySelectorAll('tr[data-i]').forEach((tr, i) => {
+        const [a, b, c] = worlds[i], td = tr.children;
+        td[0].textContent = step >= 1 ? a : ''; td[1].textContent = step >= 1 ? b : ''; td[2].textContent = step >= 1 ? c : '';
+        td[3].textContent = step >= 3 && step < 5 ? `${COMBOS[i][0]}+${COMBOS[i][1]} = ${c}${b}` : step >= 1 ? '입력' : '';
+        [0, 1, 2].forEach(k => td[k].className = td[k].textContent === '1' ? 'b1' : '');
+      });
+      const next = btn('act', `1. ${STEPS[0][0]}`, async () => {
+        next.disabled = true;
+        const say = s => $('qnote').innerHTML = STEPS[s][1];
+        if (step === 0) { shout('A, B 깃발 흔들어!'); A.set('spin'); B.set('spin'); sfx.rise(); say(0); }
+        if (step === 1) {
+          shout('둘 다 올렸으면 C 바꿔!'); say(1);
+          await Promise.all([pulse(wAC, colorOf('spin'), 900), pulse(wBC, colorOf('spin'), 900)]); if (my !== token) return;
+          worlds = worlds.map(([a, b, c]) => [a, b, c ^ (a & b)]); C.set('spin'); sfx.tick();
+        }
+        if (step === 2) {
+          shout('A가 올렸으면 B 바꿔!'); say(2);
+          await pulse(wAB, colorOf('spin'), 900); if (my !== token) return;
+          worlds = worlds.map(([a, b, c]) => [a, b ^ a, c]); sfx.tick(); $('rounds').textContent = 1;
+        }
+        if (step === 3) {
+          shout('깃발 멈춰!'); say(3);
+          picked = Math.floor(Math.random() * 4);
+          const [a, b, c] = worlds[picked];
+          A.set(a); B.set(b); C.set(c); sfx.coin(); mark(tbl, picked, 'only');
+          $('verdict').hidden = false;
+        }
+        if (step === 4) {
+          shout('거꾸로! A가 올렸으면 B 바꿔!'); say(4);
+          await pulse(wAB, colorOf(A.state), 800); if (my !== token) return;
+          const back = quantumUndo(worlds[picked]);
+          B.set(back[1]); sfx.tick(); await wait(300);
+          await Promise.all([pulse(wAC, colorOf(A.state), 800), pulse(wBC, colorOf(B.state), 800)]); if (my !== token) return;
+          C.set(back[2]); sfx.tick();
+          worlds = worlds.map(quantumUndo);
+          shout(`처음 입력 A ${back[0]}, B ${back[1]} 그대로!`);
+        }
+        step++; paint();
+        if (step < STEPS.length) { next.textContent = `${step + 1}. ${STEPS[step][0]}`; next.disabled = false; }
+        else next.textContent = '끝, 처음부터 다시 해 보세요';
+      });
+      btn('ghost', '처음부터', () => go(5));
+      nextBtn(5);
+      paint();
+    }
+
+    // ---------- 7. 친구가 늘면 ----------
+    function sceneCrowd() {
+      const g = el('g', {}, layer);
+      const wrap = document.createElement('div'); wrap.className = 'range';
+      wrap.innerHTML = '<label for="n">깃발 든 친구 수 <b id="nv"></b></label><input type="range" id="n" min="1" max="40" value="10">';
+      dock.appendChild(wrap);
+      nextBtn(6);
+      panel.innerHTML = `
+        <div><h2>친구가 늘어나면</h2><p>친구 한 명이 늘 때마다 깃발 조합은 <b>2배</b>가 돼요. 고전 컴퓨터는 조합을 하나씩 해 봐야 하고, 양자 컴퓨터는 깃발 흔들기로 모든 조합을 한꺼번에 품어요.</p></div>
+        <div class="readout" id="combo"></div>
+        <div class="count"><div><small>고전: 1초에 1판씩이면</small><strong id="tc"></strong></div></div>
+        <div class="count"><div><small>양자: 겹쳐 품는 데 드는 판</small><strong>1판</strong></div></div>
+        <div class="sec"><p>하지만 꺼내 보면 하나만 나와요. 그래서 양자컴퓨터는 <b>간섭</b>으로 정답을 크게 만드는 요령이 있는 문제에서만 이 힘을 쓸 수 있어요. 1차시의 <b>지수 폭발</b>이 바로 이 2배, 2배, 2배예요.</p></div>`;
+      const fmt = s => s < 60 ? `${s}초` : s < 3600 ? `약 ${Math.round(s / 60)}분` : s < 86400 ? `약 ${Math.round(s / 3600)}시간` : s < 31536000 ? `약 ${Math.round(s / 86400)}일` : `약 ${Math.round(s / 31536000).toLocaleString('ko-KR')}년`;
+      const draw = n => {
+        people = people.filter(p => !g.contains(p.g)); g.innerHTML = '';
+        const total = 2 ** n;
+        $('nv').textContent = `${n}명`;
+        $('combo').innerHTML = `<small>만들 수 있는 조합</small>${total.toLocaleString('ko-KR')}가지`;
+        $('tc').textContent = fmt(total);
+        text(g, 300, 200, '고전 컴퓨터', 'tag'); text(g, 900, 200, '양자 컴퓨터', 'tag');
+        text(g, 300, 226, '한 판에 조합 하나씩', 'tag sub'); text(g, 900, 226, '깃발을 흔들어 한꺼번에', 'tag sub');
+        const row = (cx, spin) => {
+          for (let i = 0; i < n; i++) {
+            const r = Math.floor(i / 20), c = i % 20, cnt = Math.min(20, n - r * 20);
+            const sp = Math.min(48, 460 / cnt), x = cx + (c - (cnt - 1) / 2) * sp, y = 380 + r * 90;
+            const saved = layer; layer = g;
+            const p = person(x, y, { s: Math.min(.42, sp / 110), digit: false });
+            layer = saved;
+            p.set(spin ? 'spin' : (i * 7 + 3) % 3 ? 0 : 1);
+          }
+        };
+        row(300, false); row(900, true);
+        const dots = Math.min(total, 1024), cols = Math.ceil(Math.sqrt(dots * 2.4)), size = Math.min(14, 440 / cols);
+        for (let i = 0; i < dots; i++) {
+          const c = i % cols, r = Math.floor(i / cols), y0 = 500 + r * size;
+          el('rect', { x: 300 - (cols * size) / 2 + c * size, y: y0, width: size * .7, height: size * .7, rx: size * .2, fill: i === 0 ? FLAG : 'rgba(244,241,234,.28)' }, g);
+          el('rect', { x: 900 - (cols * size) / 2 + c * size, y: y0, width: size * .7, height: size * .7, rx: size * .2, fill: 'rgba(240,199,94,.55)' }, g);
+        }
+        text(g, 300, 476, `${total.toLocaleString('ko-KR')}판을 차례로`, 'cap'); text(g, 900, 476, `${total.toLocaleString('ko-KR')}가지가 한 판에 겹쳐 있음`, 'cap');
+        if (total > 1024) text(g, 600, 740, '점이 너무 많아 1,024개까지만 그렸어요', 'cap', { 'font-size': 14 });
+      };
+      $('n').addEventListener('input', e => { sfx.tick(); draw(+e.target.value); });
+      draw(10);
+    }
+
+    // ---------- 8. 진짜 기계 ----------
+    function sceneMachine() {
+      svg.style.visibility = 'hidden'; $('machines').hidden = false;
+      panel.innerHTML = `
+        <div><h2>진짜 기계에서는</h2><p>운동장의 친구들은 비유예요. 진짜 컴퓨터에서는 깃발 든 친구가 <b>트랜지스터</b>, 깃발 흔드는 친구가 <b>큐비트</b>예요.</p></div>
+        ${table(['', '고전', '양자'], [['한 칸', '비트', '큐비트'], ['깃발', '0 또는 1', '0과 1을 겹쳐 품음'], ['게이트', 'AND, OR, XOR, NOT', 'CNOT, 토폴리'], ['입력', '계산 뒤 지워짐', '지워지지 않음'], ['개수', '약 200억 개', '수십~수백 개'], ['온도', '방 온도', '우주보다 차갑게']])}
+        <div class="sec"><p>둘은 경쟁자가 아니라 짝꿍이에요. 고전 컴퓨터가 잘하는 일과 양자 컴퓨터가 잘하는 일을 나눠 맡아요.</p></div>`;
+      btn('ghost', '처음으로', () => go(0));
+    }
+
+    // ---------- 장면 고르기 ----------
+    const SCENES = [
+      { name: '깃발로 숫자', run: sceneNumber },
+      { name: '게이트란?', run: sceneGateIntro },
+      { name: '게이트 실험', run: sceneGates },
+      { name: '사람 계산기', run: sceneAdder },
+      { name: '버튼 계산기', run: sceneCalc },
+      { name: '양자 덧셈', run: sceneQuantum },
+      { name: '친구가 늘면', run: sceneCrowd },
+      { name: '진짜 기계', run: sceneMachine }
+    ];
+    SCENES.forEach((s, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button"><b>${i + 1}</b><span>${s.name}</span></button>`;
+      li.firstChild.addEventListener('click', () => { audio(); sfx.tick(); go(i); });
+      $('steps').appendChild(li);
+    });
+    function go(i, arg) {
+      clear();
+      [...$('steps').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+      SCENES[i].run(arg);
+    }
+    soundButton($('sound'));
+    go(0);
+  </script>
+</body>
+</html>

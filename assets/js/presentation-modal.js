@@ -297,11 +297,12 @@ function openVirtualLabModal(lessonNum = 2) {
     document.addEventListener('fullscreenchange', updateVirtualLabFullscreen);
   }
   virtualLabReturnFocus = document.activeElement;
-  // 2·4 = OLED 2차시·4차시, 'q2' = 양자 2차시
+  // 2·4 = OLED 2차시·4차시, 'q2'·'q3' = 양자 2·3차시
   const LABS = {
     2: ['oled/fluorescence-3d.html', '형광빛의 원리 가상실험실'],
     4: ['oled/molecule-rescue.html', '4차시 분자 가상실험실'],
-    q2: ['quantum/coin-qubit.html', '동전 팽이와 큐비트 중첩 가상실험실']
+    q2: ['quantum/coin-qubit.html', '동전 팽이와 큐비트 중첩 가상실험실'],
+    q3: ['quantum/flag-computer.html', '깃발 사람 계산기 가상실험실']
   };
   const [page, title] = LABS[lessonNum] || LABS[2];
   const iframe = modal.querySelector('iframe');
