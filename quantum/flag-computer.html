@@ -679,9 +679,10 @@
     }
 
     // ---------- 6. 깃발과 큐비트: 자물쇠 비밀번호 찾기 (깃발은 하나씩, 양자는 그로버 방식) ----------
-    // 비밀번호는 아무도 모름. 자물쇠(검사 회로)는 넣은 번호가 맞는지만 알려 줌
+    // 연습 문제: 선생님이 몰래 정한 비밀번호. 양자 컴퓨터는 모르고, 자물쇠(검사 회로)만 넣은 번호가 맞는지 앎
+    // 자물쇠 통과 ≠ 확인: 맞는 줄의 막대를 몰래 뒤집을 뿐, 결과를 내보내지 않아 중첩이 그대로 남음
     // 양자 쪽: 줄마다 '크기'(진폭) a. 확인하면 그 줄이 나올 가능성 = a².
-    //  자물쇠로 검사 = 열리는 줄의 a를 거꾸로(-a), 키우기 = 모든 a를 평균선 기준으로 뒤집기(2·평균 - a)
+    //  자물쇠 통과 = 열리는 줄의 a를 거꾸로(-a), 키우기 = 모든 a를 평균선 기준으로 뒤집기(2·평균 - a)
     const groverMark = (a, t) => a.map((x, i) => i === t ? -x : x);
     const groverGrow = a => { const m = a.reduce((s, x) => s + x, 0) / a.length; return a.map(x => 2 * m - x); };
     { // 스스로 점검: 3큐비트에서 두 번 하면 정답 가능성 약 94.5%
@@ -693,6 +694,7 @@
     const eul = n => [2, 4, 5].includes(n) ? '를' : '을';
     function sceneQuantum() {
       const my = token, DIM = '#3d3a35';
+      H[1].style.display = H[2].style.display = 'none'; // 6번은 큰 제목 한 줄만
       el('line', { x1: 600, x2: 600, y1: 215, y2: 660, stroke: 'rgba(244,241,234,.12)', 'stroke-width': 2 }, layer);
       // 한쪽 = 제목 + 친구 3명 + 8가지 수 목록
       function side(cx, title, shirt) {
@@ -731,11 +733,11 @@
       const showAvg = on => { const m = amp.reduce((s, x) => s + x, 0) / 8; avg.setAttribute('x1', Z + m * SC); avg.setAttribute('x2', Z + m * SC); avgT.setAttribute('x', Z + m * SC); avg.setAttribute('opacity', on ? 1 : 0); avgT.setAttribute('opacity', on ? 1 : 0); };
       // 양자 단계: 중첩 → 표시 → 키우기 → 표시 → 키우기 → 확인
       const QSTEPS = [
-        ['중첩 만들기', () => { amp = Array(8).fill(1 / Math.sqrt(8)); paintQ(); Q.P.forEach(p => p.set('spin')); sfx.rise(); headline('8가지를 같은 크기로 한꺼번에 품어요', '지금 확인하면 8가지 중 아무거나 나와요'); }],
-        ['자물쇠로 검사하기', () => { amp = groverMark(amp, ans); paintQ(); sfx.tick(); headline('8가지 번호를 자물쇠에 한꺼번에 넣어요', '열리는 번호의 막대만 거꾸로 뒤집혀요. 그래도 확인하면 아직 아무거나 나와요'); }],
-        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('모든 막대를 평균선 기준으로 뒤집어요', '거꾸로 있던 막대는 쑥 커지고, 나머지는 작아져요'); await wait(900); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700); showAvg(false); }],
-        ['자물쇠로 검사하기', () => { amp = groverMark(amp, ans); paintQ(); sfx.tick(); headline('한 번 더 자물쇠로 검사해요', '열리는 번호의 막대가 다시 거꾸로 뒤집혀요'); }],
-        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('한 번 더, 평균선 기준으로 뒤집어요'); await wait(900); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700); showAvg(false); headline('한 줄이 거의 다 차지했어요', `이제 확인하면 약 ${Math.round(amp[ans] ** 2 * 100)}% 확률로 그 번호가 나와요`); }],
+        ['중첩 만들기', () => { amp = Array(8).fill(1 / Math.sqrt(8)); paintQ(); Q.P.forEach(p => p.set('spin')); sfx.rise(); headline('8가지 번호를 한꺼번에 품어요'); }],
+        ['자물쇠 통과시키기', () => { amp = groverMark(amp, ans); paintQ(); sfx.tick(); headline('맞는 번호의 막대만 몰래 뒤집혀요'); }],
+        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('평균선을 거울 삼아 반대쪽으로 비춰요'); await wait(900); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700); showAvg(false); }],
+        ['자물쇠 통과시키기', () => { amp = groverMark(amp, ans); paintQ(); sfx.tick(); headline('맞는 번호의 막대만 몰래 뒤집혀요'); }],
+        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('평균선을 거울 삼아 반대쪽으로 비춰요'); await wait(900); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700); showAvg(false); headline(`이제 확인하면 ${Math.round(amp[ans] ** 2 * 100)}% 확률로 비밀번호가 나와요`); }],
         ['확인하기', () => {
           let r = Math.random(), v = 0;
           for (; v < 7 && r > amp[v] ** 2; v++) r -= amp[v] ** 2;
@@ -743,7 +745,7 @@
           Q.rows.forEach((row, k) => { row.style.opacity = k === v ? 1 : .12; row.style.fill = k === v ? FLAG : DIM; });
           Q.sub.textContent = v === ans ? `확인 1번으로 ${v}, 자물쇠가 열렸어요` : `확인 1번으로 ${v}, 안 열렸어요`;
           L.sub.textContent = lDone ? L.sub.textContent : `비밀번호는 ${ans}`; // 이제 공개
-          headline(v === ans ? `양자 컴퓨터가 확인 한 번으로 비밀번호 ${ans}${eul(ans)} 찾았어요` : `이번엔 빗나갔어요(비밀번호는 ${ans}). 그래도 대부분은 맞게 나와요`, '번호가 100만 개면 깃발 컴퓨터는 최대 100만 번, 양자 컴퓨터는 약 800번이면 찾아요');
+          headline(v === ans ? `확인 한 번으로 비밀번호 ${ans}${eul(ans)} 찾았어요` : `이번엔 빗나갔어요. 비밀번호는 ${ans}`);
         }]
       ];
       const qb = btn('act', '', lock(async () => {
@@ -763,7 +765,7 @@
           if (v === ans) { L.sub.textContent = `${v + 1}번째에 열렸어요. 비밀번호는 ${ans}`; sfx.coin(); break; }
         }
         lDone = true;
-        headline(`깃발 컴퓨터는 번호를 ${ans + 1}번 넣어 봐야 했어요`, '운이 나쁘면 8번까지 넣어 봐야 해요');
+        headline(`깃발 컴퓨터는 ${ans + 1}번 넣어 봐야 했어요`);
       }));
       function reset() {
         ans = Math.floor(Math.random() * 8); amp = Array(8).fill(0); step = 0; lDone = false;
@@ -772,7 +774,7 @@
         showAvg(false);
         L.sub.textContent = Q.sub.textContent = '자물쇠 비밀번호: ?';
         qb.textContent = `양자: ${QSTEPS[0][0]}`; qb.disabled = false;
-        headline('0~7 중 자물쇠 비밀번호를 찾아요', '비밀번호는 아무도 몰라요. 자물쇠는 넣은 번호가 맞는지만 알려 줘요');
+        headline('선생님이 몰래 정한 비밀번호(0~7)를 찾아요');
       }
       btn('ghost', '처음부터', () => { if (!busy) reset(); });
       // 단추 순서: 깃발 → 양자 → 처음부터
