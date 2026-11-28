@@ -258,13 +258,15 @@
     }
     const colorOf = st => st === 'spin' ? '#f4f1ea' : st === 1 ? FLAG : LOW;
 
-    // 게이트 그림에 마우스를 올리면 2번 장면의 설명을 말풍선으로 보여 줌
-    function gateTip(g, name) {
+    // 그림(게이트, 사람)에 마우스를 올리면 말풍선으로 설명을 보여 줌
+    function tipOn(g, say) {
       const tip = $('tip');
       g.addEventListener('mouseenter', () => {
         const b = g.getBoundingClientRect(), r = stage.getBoundingClientRect();
-        tip.textContent = GATES[name];
-        tip.style.left = `${b.left + b.width / 2 - r.left}px`; tip.style.top = `${b.top - r.top}px`; tip.hidden = false;
+        tip.textContent = say;
+        tip.hidden = false; tip.style.top = `${b.top - r.top}px`;
+        const w = tip.offsetWidth / 2 + 8; // 화면 끝에서 잘리지 않게 안쪽으로 당김
+        tip.style.left = `${Math.min(Math.max(b.left + b.width / 2 - r.left, w), r.width - w)}px`;
       });
       g.addEventListener('mouseleave', () => { tip.hidden = true; });
     }
@@ -291,7 +293,7 @@
         if (name === 'NOT') val(-80, 0, 'start'); else { val(-80, -22, 'start'); val(-80, 22, 'start'); }
         val(80, 0, 'end');
       }
-      gateTip(g, name);
+      tipOn(g, GATES[name]);
       return { g, ends, set(v) { v.forEach((b, i) => { lines[i].setAttribute('stroke', b === 1 ? FLAG : DIMLINE); vals[i].textContent = b; vals[i].style.fill = (b === 1 ? FLAG : b === '?' ? '#f4f1ea' : '#8a857b'); }); } };
     }
     // ---------- 움직임 ----------
@@ -427,7 +429,15 @@
         c3: person(X2, 545, { ...o, shirt: SHIRT.AND, label: 'AND' }),
         s3: person(X3, 450, { ...o, shirt: SHIRT.OR })
       };
-      // 답을 든 친구 세 명은 금색 이름표
+      const ROLE = {
+        a1: 'A의 1의 자리 숫자를 들어요 · 누르면 바뀜', b1: 'B의 1의 자리 숫자를 들어요 · 누르면 바뀜',
+        a2: 'A의 2의 자리 숫자를 들어요 · 누르면 바뀜', b2: 'B의 2의 자리 숫자를 들어요 · 누르면 바뀜',
+        s1: '하나만 올리면 올려요 → 1의 자리 답', c1: '둘 다 올리면 올려요 → 2의 자리로 받아올림',
+        x2: '하나만 올리면 올려요 → 2의 자리끼리 더한 값', c2: '둘 다 올리면 올려요 → 4의 자리로 받아올림',
+        s2: '둘 중 하나만 올리면 올려요 → 2의 자리 답', c3: '둘 다 올리면 올려요 → 4의 자리로 받아올림',
+        s3: '하나라도 올리면 올려요 → 4의 자리 답'
+      };
+      Object.entries(ROLE).forEach(([k, t]) => tipOn(P[k].g, t));
       // 답을 든 친구 세 명: 금빛 조명 아래 서 있음
       [['s1', '1의 자리 답 · XOR'], ['s2', '2의 자리 답 · XOR'], ['s3', '4의 자리 답 · OR']].forEach(([k, t]) => {
         const [x, y] = P[k].at;
@@ -506,12 +516,15 @@
 
     // ---------- 4. 버튼 계산기: 0~3 사칙연산을 게이트로 ----------
     // 게이트 한 줄: [이름, 종류, 입력1, 입력2, 몇째 줄, 높이]. a0·a1·b0·b1 = A·B의 1의 자리·2의 자리 깃발
+    // 버튼 계산기 입력 줄: 사람 허리 높이를 같은 간격(110)으로. 더하기 첫째 줄 게이트도 이 높이에 맞춤
+    const EDIT = new URLSearchParams(location.search).has('edit');
+    const ROWS = [['a0', 'A 1의 자리', 270, SHIRT.in1], ['b0', 'B 1의 자리', 380, SHIRT.in2], ['a1', 'A 2의 자리', 490, SHIRT.in1], ['b1', 'B 2의 자리', 600, SHIRT.in2]];
     const CIRCUITS = {
-      '+': { gates: [['s0', 'XOR', 'a0', 'b0', 1, 270], ['c0', 'AND', 'a0', 'b0', 1, 370], ['x1', 'XOR', 'a1', 'b1', 1, 490], ['c1', 'AND', 'a1', 'b1', 1, 590], ['s1', 'XOR', 'c0', 'x1', 2, 430], ['c2', 'AND', 'c0', 'x1', 2, 530], ['s2', 'OR', 'c2', 'c1', 3, 565]],
+      '+': { gates: [['s0', 'XOR', 'a0', 'b0', 1, 270, 330], ['c0', 'AND', 'a0', 'b0', 1, 380], ['x1', 'XOR', 'a1', 'b1', 1, 490], ['c1', 'AND', 'a1', 'b1', 1, 600], ['s1', 'XOR', 'c0', 'x1', 2, 395, 525], ['c2', 'AND', 'c0', 'x1', 2, 475, 525], ['s2', 'OR', 'c2', 'c1', 3, 545, 680]],
         out: ['s0', 's1', 's2'], how: 'XOR(하나만 올렸니?)가 그 자리 답을, AND(둘 다 올렸니?)가 받아올림을 만들어요' },
-      '-': { gates: [['d0', 'XOR', 'a0', 'b0', 1, 260], ['n0', 'NOT', 'a0', null, 1, 350], ['x1', 'XOR', 'a1', 'b1', 1, 500], ['br', 'AND', 'n0', 'b0', 2, 380], ['d1', 'XOR', 'br', 'x1', 3, 450]],
+      '-': { gates: [['d0', 'XOR', 'a0', 'b0', 1, 270], ['n0', 'NOT', 'a0', null, 1, 380], ['x1', 'XOR', 'a1', 'b1', 1, 490], ['br', 'AND', 'n0', 'b0', 2, 380], ['d1', 'XOR', 'br', 'x1', 3, 435]],
         out: ['d0', 'd1'], how: '자리 답은 덧셈처럼 XOR, 받아내림은 "위는 0, 아래는 1이니?"를 NOT과 AND로 물어요' },
-      '*': { gates: [['p0', 'AND', 'a0', 'b0', 1, 255], ['m1', 'AND', 'a1', 'b0', 1, 345], ['m2', 'AND', 'a0', 'b1', 1, 440], ['m3', 'AND', 'a1', 'b1', 1, 600], ['p1', 'XOR', 'm1', 'm2', 2, 390], ['k', 'AND', 'm1', 'm2', 2, 480], ['p2', 'XOR', 'k', 'm3', 3, 520], ['p3', 'AND', 'k', 'm3', 3, 645]],
+      '*': { gates: [['p0', 'AND', 'a0', 'b0', 1, 270], ['m1', 'AND', 'a1', 'b0', 1, 380], ['m2', 'AND', 'a0', 'b1', 1, 490], ['m3', 'AND', 'a1', 'b1', 1, 600], ['p1', 'XOR', 'm1', 'm2', 2, 435], ['k', 'AND', 'm1', 'm2', 2, 545], ['p2', 'XOR', 'k', 'm3', 3, 555], ['p3', 'AND', 'k', 'm3', 3, 665]],
         out: ['p0', 'p1', 'p2', 'p3'], how: '한 자리끼리 곱은 AND 하나면 돼요(1×1만 1). 나온 조각들을 XOR·AND로 더해요' }
     };
     const GATE_FN = { AND, OR, XOR, NOT };
@@ -529,7 +542,7 @@
       el('path', { d: GPATH[name], fill: SHIRT[name], opacity: .9 }, g);
       if (name === 'XOR') el('path', { d: 'M-52 -42 Q-34 0 -52 42', fill: 'none', stroke: SHIRT[name], 'stroke-width': 8 }, g);
       if (name === 'NOT') el('circle', { cx: 40, cy: 0, r: 9, fill: SHIRT[name] }, g);
-      gateTip(g, name);
+      tipOn(g, GATES[name]);
       return g;
     }
 
@@ -550,7 +563,7 @@
       };
       place(); addEventListener('resize', place);
       const OPS = { '+': '+', '−': '-', '×': '*', '÷': '/' };
-      let a = 2, op = '+', b = 1, done = false, runId = 0, cg = null, view;
+      let a = 0, op = null, b = null, done = false, runId = 0, cg = null, view, drawnDiv = false; // 처음엔 C 누른 것처럼 0
       const stale = id => my !== token || id !== runId;
       const bit = (v, k) => (v >> +k[1]) & 1;
       // 휘어진 신호 줄 (회로 그림 맨 아래 층에 깔림)
@@ -560,13 +573,35 @@
         return [id, { p, at: [x + 22, wy] }];
       }));
 
+      // 주소 끝에 ?edit 를 붙이면 게이트를 마우스로 끌어 옮길 수 있음. 옮긴 값은 아래 상자에 나옴
+      let pane;
+      if (EDIT) {
+        pane = document.createElement('textarea'); pane.readOnly = true;
+        pane.style.cssText = 'position:absolute;left:8px;bottom:8px;width:min(720px,60%);height:150px;z-index:5;font:12px/1.4 monospace;background:#111;color:#eee;border:1px solid #555';
+        stage.appendChild(pane); extras.push(pane);
+      }
+      const showGates = () => { if (pane) pane.value = `'${OPS[op] || '+'}': [\n` + CIRCUITS[OPS[op] || '+'].gates.map(t => '  ' + JSON.stringify(t)).join(',\n') + '\n]'; };
+      function dragGate(g, t, x0, y0) {
+        g.style.cursor = 'move';
+        g.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const at = ev => { const q = svg.createSVGPoint(); q.x = ev.clientX; q.y = ev.clientY; return q.matrixTransform(layer.getScreenCTM().inverse()); };
+          const p0 = at(e);
+          const move = ev => { const p = at(ev); t[6] = Math.round((x0 + p.x - p0.x) / 5) * 5; t[5] = Math.round((y0 + p.y - p0.y) / 5) * 5; draw(); };
+          const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
+          addEventListener('pointermove', move); addEventListener('pointerup', up);
+        });
+      }
+
       // 더하기·빼기·곱하기: 깃발 → 게이트 → 게이트 → 답 깃발
       function circuitView(o) {
         const C = CIRCUITS[o], gs = [];
-        const src = inputs([['a0', 'A 1의 자리', 290, SHIRT.in1], ['b0', 'B 1의 자리', 400, SHIRT.in2], ['a1', 'A 2의 자리', 520, SHIRT.in1], ['b1', 'B 2의 자리', 630, SHIRT.in2]]);
-        for (const [id, kind, i1, i2, col, y] of C.gates) {
-          const sym = gateSymbol(cg, kind, COLX[col], y, .6);
-          text(cg, COLX[col], y + 44, kind, 'tag sub', { fill: SHIRT[kind] });
+        const src = inputs(ROWS.map(([id, label, w, shirt]) => [id, label, w + 40, shirt])); // 사람 허리 높이 = 줄 높이
+        for (const t of C.gates) {
+          const [id, kind, i1, i2, col, y, x = COLX[col]] = t; // 7번째 값 = 가로 위치 (없으면 그 줄 기본값)
+          const sym = gateSymbol(cg, kind, x, y, .6);
+          text(cg, x, y + 44, kind, 'tag sub', { fill: SHIRT[kind] });
+          if (EDIT) dragGate(sym.g, t, x, y);
           const ins = (kind === 'NOT' ? [i1] : [i1, i2]).map((s, j) => [link(src[s].at, sym.ends[j]), s]);
           src[id] = { at: sym.ends[ins.length] }; gs.push({ id, col, sym, ins });
         }
@@ -634,11 +669,15 @@
 
       function draw() {
         runId++;
+        const o = OPS[op] || '+';
+        // 회로를 새로 그려도 같은 모양이면 사람 팔 높이를 이어받음 (+ 만 눌렀을 때 깃발을 다시 올리지 않게)
+        const arms = cg && (o === '/') === drawnDiv ? people.filter(p => cg.contains(p.g)).map(p => p.a) : [];
         if (cg) { people = people.filter(p => !cg.contains(p.g)); cg.remove(); }
-        cg = el('g', {}, layer);
-        const saved = layer, o = OPS[op] || '+';
+        cg = el('g', {}, layer); drawnDiv = o === '/';
+        const saved = layer;
         layer = cg; view = o === '/' ? divideView() : circuitView(o); layer = saved;
-        view.set();
+        people.filter(p => cg.contains(p.g)).forEach((p, i) => { if (arms[i] != null) p.a = arms[i]; });
+        view.set(); showGates();
         $('expr').textContent = op ? `${a} ${op}` : '';
         $('disp').textContent = b ?? a;
         calc.querySelectorAll('.op').forEach(k => k.classList.toggle('on', k.dataset.k === op && b == null));
