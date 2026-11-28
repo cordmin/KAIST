@@ -989,7 +989,7 @@
       headline('게이트는 우리 주변 기기에 몇 개나 있을까?');
     }
 
-    // ---------- 7. 양자 컴퓨터 (3D): 진공 통 속 이온 덫. 레이저를 비추고, 확인용 빛으로 빛나는지 확인 ----------
+    // ---------- 8. 양자 컴퓨터 (3D): 진공 통 속 이온 덫. 레이저를 비추고, 확인용 빛으로 빛나는지 확인 ----------
     // 레이저는 정해진 시간만큼만 쏨: 뒤집기 = θ를 π만큼, 중첩 = 그 절반(π/2). 확인하면 1이 나올 가능성 = sin²(θ/2)
     function sceneQubit() {
       const my = token, N = 7, FLIP = 1.2, GAP = .3; // FLIP: 화면에서 '뒤집기'(100만분의 10초) 레이저를 켜 두는 시간(초)
@@ -1155,13 +1155,19 @@
         // 2) 상태 준비: 청록색 빛을 비춰 모든 원자를 0으로 맞춤. 확인한 뒤 다시 할 수도 있음
         const COOL = ['#9d7bff', '#e6dcff'], INIT = ['#4fd1e8', '#d9f7ff'];
         const tint = c => cool.children.forEach(m => m.material.color.set(m.geometry.parameters.radiusBottom > .1 ? c[0] : c[1]));
-        const pb = btn('act', '상태 준비하기', async () => {
-          if (busy) return; busy = true; neutral(); tint(INIT); cool.visible = true; sfx.rise(); prog = null; link.visible = false;
+        // 모든 원자를 0으로 (끝까지 마치면 true)
+        const prepare = async () => {
+          neutral(); tint(INIT); cool.visible = true; sfx.rise(); prog = null; link.visible = false;
           headline('청록색 빛으로 모든 원자를 0 상태로 맞춰요');
           const from = ions.map(o => o.th), t1 = performance.now();
           await new Promise(res => (function f(now) { const k = Math.min(1, (now - t1) / 1200); ions.forEach((o, i) => o.th = from[i] * (1 - k)); if (k < 1 && my === token) requestAnimationFrame(f); else res(); })(t1));
-          if (my !== token) return;
-          cool.visible = false; tint(COOL); busy = false; fresh = true; ready(2); sfx.coin();
+          if (my !== token) return false;
+          cool.visible = false; tint(COOL); fresh = true; sfx.coin(); return true;
+        };
+        const pb = btn('act', '상태 준비하기', async () => {
+          if (busy) return; busy = true;
+          if (!(await prepare())) return;
+          busy = false; ready(2);
           headline('모두 0 상태예요. 이제 레이저를 쏴 보세요');
         });
         // 실험실처럼 컴퓨터가 정한 시간만큼만 레이저를 쏨: 뒤집기 시간 = θ를 π만큼, 그 절반 = π/2 (중첩)
@@ -1187,7 +1193,7 @@
             if (k < 1 && my === token) requestAnimationFrame(f); else res();
           })(t0));
           if (my !== token) return;
-          gate.visible = false; busy = false; fresh = false; gb.disabled = true; // 원자가 0이 아니게 됐으니 계산 넣기 전에 다시 준비
+          gate.visible = false; busy = false; fresh = false; // 원자가 0이 아니게 됨 → 계산 넣기를 누르면 상태 준비부터 다시
           headline(stateWord());
         }
         const hb = btn('act', '레이저 5μs 쏘기', () => shine(5));
@@ -1232,7 +1238,9 @@
         { let a = [1, 0, 0, 0, 0, 0, 0, 0]; for (const [, , ls] of PROGRAM) for (const l of ls) for (const op of l) a = apply(a, op); console.assert(Math.abs(a[6] ** 2 - .9453) < .001, '원자 계산 오류'); }
         const p1of = (a, b) => a.reduce((t, x, i) => t + (i & b ? x * x : 0), 0);
         async function runProgram() {
-          if (busy || !fresh) return; busy = true; fresh = false; neutral(); audio();
+          if (busy) return; busy = true; audio();
+          if (!fresh && !(await prepare())) return; // 계산은 늘 '모두 0'에서 시작: 아니면 상태 준비부터 저절로
+          fresh = false; neutral();
           prog = [1, 0, 0, 0, 0, 0, 0, 0]; link.visible = false;
           headline('레이저로 "비밀번호 찾기" 계산을 원자에 넣고 있어요');
           for (let m = 0; m < PROGRAM.length; m++) {
@@ -1259,14 +1267,14 @@
         }
         const gb = btn('act', '계산 넣기', runProgram);
         dock.insertBefore(gb, mb);
-        function ready(stage) { cb.disabled = stage > 0; pb.disabled = stage < 1; fb.disabled = hb.disabled = stage !== 2; gb.disabled = stage !== 2 || !fresh; mb.disabled = stage < 2; } // 0 뜨거움 → 1 식힘 → 2 상태 준비 끝 → 3 계산 넣음
+        function ready(stage) { cb.disabled = stage > 0; pb.disabled = stage < 1; fb.disabled = hb.disabled = stage !== 2; gb.disabled = stage < 1 || stage === 3; mb.disabled = stage < 2; } // 0 뜨거움 → 1 식힘 → 2 상태 준비 끝 → 3 계산 넣음
         btn('ghost', '처음으로', () => { if (busy) return; prog = null; link.visible = false; ions.forEach(o => o.th = Math.random() < .5 ? 0 : Math.PI); amp = .09; neutral(); ready(0); start0(); });
         const start0 = () => headline('원자 7개가 떨고 있어요. 먼저 식혀 주세요');
         ready(0); start0();
       })();
     }
 
-    // ---------- 8. 지금의 양자 컴퓨터: 번호가 많아지면 누가 빠른가 / 지금 할 수 있는 일 ----------
+    // ---------- 7. 지금과 앞으로: 번호가 많아지면 누가 빠른가 / 지금 할 수 있는 일 ----------
     // 그로버 반복 횟수 (번호 N개 중 정답 1개): 약 π/4 × √N
     const groverR = n => Math.max(1, Math.round(Math.PI / 4 * Math.sqrt(n)));
     console.assert(groverR(8) === 2 && groverR(1e6) === 785, '반복 횟수 계산 오류');
@@ -1416,8 +1424,8 @@
       { name: '버튼 계산기', run: sceneCalc },
       { name: '트랜지스터', run: sceneTransistor },
       { name: '깃발과 큐비트', run: sceneQuantum },
-      { name: '양자 컴퓨터', run: sceneQubit },
-      { name: '지금과 앞으로', run: sceneNow }
+      { name: '지금과 앞으로', run: sceneNow },
+      { name: '양자 컴퓨터', run: sceneQubit }
     ];
 
     SCENES.forEach((s, i) => {
