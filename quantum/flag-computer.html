@@ -105,6 +105,11 @@
     .lcd { height: 110px; padding: 10px 14px; border-radius: 8px; background: linear-gradient(180deg, #b9c3a1, #a5b08c); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .45), 0 0 0 3px #111; color: #1d2418; text-align: right; font-family: "Consolas", "D2Coding", monospace; overflow: hidden; }
     .lcd small { display: block; height: 1.3em; font-size: .9rem; font-weight: 700; opacity: .7; white-space: nowrap; }
     .lcd strong { display: block; font-size: 3rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+    /* ?edit 때만 나오는 위치 값 상자: 평소엔 왼쪽 아래 작은 띠로 접혀 있다가 마우스를 올리면 펼쳐짐 */
+    .editpane { position: absolute; left: 8px; bottom: 8px; width: 160px; height: 22px; z-index: 5; font: 12px/1.4 monospace; background: #111; color: #eee; border: 1px solid #555; opacity: .6; resize: none; overflow: hidden; }
+    .editpane:hover, .editpane:focus { width: min(720px, 60%); height: 150px; opacity: 1; overflow: auto; }
+    .lcd strong:has(i) { display: flex; justify-content: flex-end; align-items: center; } /* 나누기 답: 몫: ○ 나머지: ○ (글자와 숫자 세로 가운데) */
+    .lcd strong i { font-size: 1.5rem; font-style: normal; margin: 0 .3em 0 .7em; }
     .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
     .keys button { height: 56px; border: 0; border-radius: 11px; background: linear-gradient(180deg, #4b4d54, #393b41); color: #f1efe9; font-size: 1.25rem; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 3px 0 #141518, 0 5px 8px rgba(0, 0, 0, .4); transition: transform .06s; }
     .keys button:active, .keys button.press { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 1px 0 #141518; }
@@ -245,8 +250,8 @@
       return path;
     }
     function pulse(path, color = FLAG, ms = 600) {
-      const dot = el('circle', { r: 8, fill: color }, layer);
-      const len = path.getTotalLength(), t0 = performance.now();
+      const len = path.getTotalLength(), t0 = performance.now(), p0 = path.getPointAtLength(0);
+      const dot = el('circle', { r: 8, fill: color, cx: p0.x, cy: p0.y }, layer); // 처음부터 줄 시작점에 (왼쪽 위 구석에 잠깐 보이지 않게)
       return new Promise(res => {
         const step = now => {
           const k = Math.min(1, (now - t0) / ms), pt = path.getPointAtLength(len * k);
@@ -518,13 +523,14 @@
     // 게이트 한 줄: [이름, 종류, 입력1, 입력2, 몇째 줄, 높이]. a0·a1·b0·b1 = A·B의 1의 자리·2의 자리 깃발
     // 버튼 계산기 입력 줄: 사람 허리 높이를 같은 간격(110)으로. 더하기 첫째 줄 게이트도 이 높이에 맞춤
     const EDIT = new URLSearchParams(location.search).has('edit');
-    const ROWS = [['a0', 'A 1의 자리', 270, SHIRT.in1], ['b0', 'B 1의 자리', 380, SHIRT.in2], ['a1', 'A 2의 자리', 490, SHIRT.in1], ['b1', 'B 2의 자리', 600, SHIRT.in2]];
+    const LOOP = { top: 190, bot: 700 }; // 나누기 되풀이 줄: 위로 도는 줄 높이 · 아래로 도는 줄 높이
+    const ROWS = [['a0', 'A 1의 자리', 255, SHIRT.in1], ['b0', 'B 1의 자리', 380, SHIRT.in2], ['a1', 'A 2의 자리', 490, SHIRT.in1], ['b1', 'B 2의 자리', 610, SHIRT.in2]];
     const CIRCUITS = {
       '+': { gates: [['s0', 'XOR', 'a0', 'b0', 1, 270, 330], ['c0', 'AND', 'a0', 'b0', 1, 380], ['x1', 'XOR', 'a1', 'b1', 1, 490], ['c1', 'AND', 'a1', 'b1', 1, 600], ['s1', 'XOR', 'c0', 'x1', 2, 395, 525], ['c2', 'AND', 'c0', 'x1', 2, 475, 525], ['s2', 'OR', 'c2', 'c1', 3, 545, 680]],
         out: ['s0', 's1', 's2'], how: 'XOR(하나만 올렸니?)가 그 자리 답을, AND(둘 다 올렸니?)가 받아올림을 만들어요' },
-      '-': { gates: [['d0', 'XOR', 'a0', 'b0', 1, 270], ['n0', 'NOT', 'a0', null, 1, 380], ['x1', 'XOR', 'a1', 'b1', 1, 490], ['br', 'AND', 'n0', 'b0', 2, 380], ['d1', 'XOR', 'br', 'x1', 3, 435]],
+      '-': { gates: [['d0', 'XOR', 'a0', 'b0', 1, 260, 325], ['n0', 'NOT', 'a0', null, 1, 360, 325], ['x1', 'XOR', 'a1', 'b1', 1, 550, 325], ['br', 'AND', 'n0', 'b0', 2, 420, 490], ['d1', 'XOR', 'br', 'x1', 3, 500, 645]], outPos: { d0: [815, 300], d1: [820, 640] },
         out: ['d0', 'd1'], how: '자리 답은 덧셈처럼 XOR, 받아내림은 "위는 0, 아래는 1이니?"를 NOT과 AND로 물어요' },
-      '*': { gates: [['p0', 'AND', 'a0', 'b0', 1, 270], ['m1', 'AND', 'a1', 'b0', 1, 380], ['m2', 'AND', 'a0', 'b1', 1, 490], ['m3', 'AND', 'a1', 'b1', 1, 600], ['p1', 'XOR', 'm1', 'm2', 2, 435], ['k', 'AND', 'm1', 'm2', 2, 545], ['p2', 'XOR', 'k', 'm3', 3, 555], ['p3', 'AND', 'k', 'm3', 3, 665]],
+      '*': { gates: [['p0', 'AND', 'a0', 'b0', 1, 270, 330], ['m1', 'AND', 'a1', 'b0', 1, 365, 330], ['m2', 'AND', 'a0', 'b1', 1, 490, 330], ['m3', 'AND', 'a1', 'b1', 1, 585, 330], ['p1', 'XOR', 'm1', 'm2', 2, 375, 500], ['k', 'AND', 'm1', 'm2', 2, 475, 500], ['p2', 'XOR', 'k', 'm3', 3, 490, 665], ['p3', 'AND', 'k', 'm3', 3, 605, 665]],
         out: ['p0', 'p1', 'p2', 'p3'], how: '한 자리끼리 곱은 AND 하나면 돼요(1×1만 1). 나온 조각들을 XOR·AND로 더해요' }
     };
     const GATE_FN = { AND, OR, XOR, NOT };
@@ -568,8 +574,8 @@
       const bit = (v, k) => (v >> +k[1]) & 1;
       // 휘어진 신호 줄 (회로 그림 맨 아래 층에 깔림)
       const link = ([x1, y1], [x2, y2]) => { const m = (x1 + x2) / 2, p = el('path', { d: `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`, class: 'wire' }); cg.insertBefore(p, cg.firstChild); return p; };
-      const inputs = rows => Object.fromEntries(rows.map(([id, label, y, shirt]) => {
-        const p = person(120, y, { s: .42, digitSide: true, small: true, label, shirt }), [x, wy] = waist(p);
+      const inputs = rows => Object.fromEntries(rows.map(([id, label, y, shirt, px = 120]) => {
+        const p = person(px, y, { s: .42, digitSide: true, small: true, label, shirt }), [x, wy] = waist(p);
         return [id, { p, at: [x + 22, wy] }];
       }));
 
@@ -577,48 +583,60 @@
       let pane;
       if (EDIT) {
         pane = document.createElement('textarea'); pane.readOnly = true;
-        pane.style.cssText = 'position:absolute;left:8px;bottom:8px;width:min(720px,60%);height:150px;z-index:5;font:12px/1.4 monospace;background:#111;color:#eee;border:1px solid #555';
+        pane.className = 'editpane'; pane.title = '마우스를 올리면 펼쳐져요';
         stage.appendChild(pane); extras.push(pane);
       }
-      const showGates = () => { if (pane) pane.value = `'${OPS[op] || '+'}': [\n` + CIRCUITS[OPS[op] || '+'].gates.map(t => '  ' + JSON.stringify(t)).join(',\n') + '\n]'; };
-      function dragGate(g, t, x0, y0) {
+      const showGates = () => {
+        if (!pane) return;
+        const o = OPS[op] || '+';
+        const c = o === '/' ? '-' : o;
+        pane.value = `'${c}': [\n` + CIRCUITS[c].gates.map(t => '  ' + JSON.stringify(t)).join(',\n') + '\n]\n답 사람: ' + JSON.stringify(CIRCUITS[c].outPos ?? {}) + '\n입력 사람: ' + JSON.stringify(ROWS.map(r => [r[0], r[2], r[4] ?? 120])) + '\n되풀이 줄: ' + JSON.stringify(LOOP);
+      };
+      function dragGate(g, x0, y0, put) {
         g.style.cursor = 'move';
         g.addEventListener('pointerdown', e => {
           e.preventDefault();
           const at = ev => { const q = svg.createSVGPoint(); q.x = ev.clientX; q.y = ev.clientY; return q.matrixTransform(layer.getScreenCTM().inverse()); };
           const p0 = at(e);
-          const move = ev => { const p = at(ev); t[6] = Math.round((x0 + p.x - p0.x) / 5) * 5; t[5] = Math.round((y0 + p.y - p0.y) / 5) * 5; draw(); };
+          const move = ev => { const p = at(ev), r = v => Math.round(v / 5) * 5; put(r(x0 + p.x - p0.x), r(y0 + p.y - p0.y)); draw(); };
           const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
           addEventListener('pointermove', move); addEventListener('pointerup', up);
         });
       }
 
       // 더하기·빼기·곱하기: 깃발 → 게이트 → 게이트 → 답 깃발
-      function circuitView(o) {
+      // A = 위쪽 수 이름, OUT = 답 사람 이름 (나누기에서는 '남은 수', '뺀 결과'로 바꿔 씀)
+      function circuitView(o, A = 'A', OUT = '답') {
         const C = CIRCUITS[o], gs = [];
-        const src = inputs(ROWS.map(([id, label, w, shirt]) => [id, label, w + 40, shirt])); // 사람 허리 높이 = 줄 높이
+        // ROWS 한 줄 = [이름, 이름표, 허리 높이, 옷 색, 가로 위치(없으면 120)]
+        const src = inputs(ROWS.map(([id, label, w, shirt, px]) => [id, label.replace('A', A), w + 40, shirt, px])); // 사람 허리 높이 = 줄 높이
+        if (EDIT) ROWS.forEach(r => dragGate(src[r[0]].p.g, r[4] ?? 120, r[2] + 40, (nx, ny) => { r[4] = nx; r[2] = ny - 40; }));
         for (const t of C.gates) {
           const [id, kind, i1, i2, col, y, x = COLX[col]] = t; // 7번째 값 = 가로 위치 (없으면 그 줄 기본값)
           const sym = gateSymbol(cg, kind, x, y, .6);
           text(cg, x, y + 44, kind, 'tag sub', { fill: SHIRT[kind] });
-          if (EDIT) dragGate(sym.g, t, x, y);
+          if (EDIT) dragGate(sym.g, x, y, (nx, ny) => { t[6] = nx; t[5] = ny; });
           const ins = (kind === 'NOT' ? [i1] : [i1, i2]).map((s, j) => [link(src[s].at, sym.ends[j]), s]);
           src[id] = { at: sym.ends[ins.length] }; gs.push({ id, col, sym, ins });
         }
         const outs = C.out.map((id, i) => {
-          const y = src[id].at[1], p = person(820, y + 40, { s: .42, digitSide: true, small: true, label: `답 ${2 ** i}의 자리`, shirt: SHIRT.plain });
-          return { id, p, w: link(src[id].at, [790, y]) };
+          // 답 사람 자리: C.outPos 에 적어 두면 그 자리, 없으면 이어진 게이트 높이를 따라감
+          const y = src[id].at[1], [px, py] = C.outPos?.[id] ?? [820, y + 40];
+          const p = person(px, py, { s: .42, digitSide: true, small: true, label: `${OUT} ${2 ** i}의 자리`, shirt: SHIRT.plain });
+          if (EDIT) dragGate(p.g, px, py, (nx, ny) => { (C.outPos ??= {})[id] = [nx, ny]; });
+          return { id, p, w: link(src[id].at, [px - 30, py - 40]) };
         });
         return {
           how: C.how, n: C.gates.length,
-          set() {
-            const v = runCircuit(o, a, b ?? 0);
-            ['a0', 'a1'].forEach(k => src[k].p.set(v[k])); ['b0', 'b1'].forEach(k => src[k].p.set(b == null ? 'ask' : v[k]));
+          src, outs,
+          set(x = a, y = b) {
+            const v = runCircuit(o, x, y ?? 0);
+            ['a0', 'a1'].forEach(k => src[k].p.set(v[k])); ['b0', 'b1'].forEach(k => src[k].p.set(y == null ? 'ask' : v[k]));
             gs.forEach(g => g.sym.set([...g.ins.map(() => ''), ''])); outs.forEach(x => x.p.set('off'));
           },
           // 신호가 한 줄씩 게이트를 지나감
-          async run(id) {
-            const v = runCircuit(o, a, b);
+          async run(id, x = a, y = b) {
+            const v = runCircuit(o, x, y);
             for (const col of [1, 2, 3]) {
               const now = gs.filter(g => g.col === col);
               await Promise.all(now.flatMap(g => g.ins.map(([w, s]) => pulse(w, v[s] ? FLAG : LOW, 550))));
@@ -633,39 +651,44 @@
       }
 
       // 나누기: 빼기 회로로 B를 몇 번 뺄 수 있는지 셈. 뺀 결과는 '남은 수'로 되돌아감
+      // 나누기: 빼기 회로(− 화면과 같은 그림)를 되풀이. 뺀 결과가 다시 '남은 수'로 돌아가고, 뺀 횟수가 몫
       function divideView() {
-        const src = inputs([['r1', '남은 수 2의 자리', 300, SHIRT.in1], ['r0', '남은 수 1의 자리', 410, SHIRT.in1], ['b1', 'B 2의 자리', 540, SHIRT.in2], ['b0', 'B 1의 자리', 650, SHIRT.in2]]);
-        const BX = 330, BY = 330, BW = 240, BH = 200, MX = BX + BW / 2;
-        el('rect', { x: BX, y: BY, width: BW, height: BH, rx: 14, fill: 'rgba(244,241,234,.03)', stroke: 'rgba(240,199,94,.55)', 'stroke-width': 2 }, cg);
-        text(cg, MX, BY + 40, '빼기 회로', 'tag');
-        ['XOR', 'NOT', 'XOR', 'AND', 'XOR'].forEach((k, i) => miniGate(cg, k, BX + 50 + (i % 3) * 70 + (i > 2 ? 35 : 0), BY + 85 + (i > 2 ? 50 : 0), .26));
-        const judge = text(cg, MX, BY + 180, '', 'tag', { fill: FLAG });
-        const ins = ['r1', 'r0', 'b1', 'b0'].map((k, i) => [link(src[k].at, [BX, BY + 70 + i * 30]), k]);
-        const loop = el('path', { d: `M${MX} ${BY} C${MX} ${BY - 120} 260 160 175 215`, class: 'wire' }); cg.insertBefore(loop, cg.firstChild);
-        const q = [['q1', '몫 2의 자리', 370], ['q0', '몫 1의 자리', 490]].map(([k, label, y]) => {
-          const p = person(780, y, { s: .42, digitSide: true, small: true, label, shirt: SHIRT.plain });
-          return { p, w: link([BX + BW, BY + 100], [750, y - 40]) };
+        const v = circuitView('-', '남은 수', '뺀 결과');
+        // 되풀이 줄: 뺀 결과 → 오른쪽으로 나와 아래로 돌아 → 왼쪽에서 다시 '남은 수' 사람에게 들어감
+        const [ox, o0] = waist(v.outs[0].p), o1 = waist(v.outs[1].p)[1], [ix, i0] = waist(v.src.a0.p), i1 = waist(v.src.a1.p)[1];
+        const RX = ox + 60, BOT = LOOP.bot, LX = 22, wireP = d => { const p = el('path', { d, class: 'wire' }); cg.insertBefore(p, cg.firstChild); return p; };
+        // 1의 자리 → 1의 자리는 위로, 2의 자리 → 2의 자리는 아래로 돌아감 (두 줄이 만나지 않음)
+        const TOP = LOOP.top, loops = [[o0, i0, TOP, 'top'], [o1, i1, BOT, 'bot']].map(([oy, iy, ty, key]) => {
+          const d = `M${ox + 25} ${oy} H${RX} V${ty} H${LX} V${iy} H${ix - 30}`;
+          // 편집 때: 줄 위에 안 보이는 굵은 손잡이를 깔아서 위아래로 끌 수 있게
+          if (EDIT) dragGate(el('path', { d, fill: 'none', stroke: 'transparent', 'stroke-width': 16, style: 'cursor:ns-resize' }, cg), 0, ty, (nx, ny) => { LOOP[key] = ny; });
+          return wireP(d);
         });
-        const logs = [0, 1, 2].map(i => text(cg, MX, BY + BH + 50 + i * 34, '', 'tag sub'));
-        const show = (rem, n) => { src.r1.p.set(rem >> 1); src.r0.p.set(rem & 1); q[0].p.set(n >> 1); q[1].p.set(n & 1); };
+        [i0, i1].forEach(y => el('path', { d: `M${ix - 42} ${y - 8} L${ix - 30} ${y} L${ix - 42} ${y + 8}`, fill: 'none', stroke: FLAG, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cg));
+        text(cg, (LX + RX) / 2, BOT + 28, '↺ 뺀 결과는 남은 수로 돌아가요 · 남은 수가 B보다 크거나 같으면 또 빼요', 'tag sub', { fill: FLAG });
+        // 가운데 아래 두 줄: 지금 하는 일 / 끝났을 때 몫·나머지 풀이
+        const judge = text(cg, 450, 630, '', 'tag', { fill: FLAG }), why = text(cg, 450, 668, '', 'tag');
+        const eul = n => n === 2 ? '를' : '을'; // 0영을 1일을 2이를 3삼을
         return {
-          set() { src.r1.p.set(a >> 1); src.r0.p.set(a & 1); ['b1', 'b0'].forEach(k => src[k].p.set(b == null ? 'ask' : bit(b, k))); q.forEach(x => x.p.set('off')); },
+          set() { v.set(); judge.textContent = ''; why.textContent = ''; },
           async run(id) {
             let rem = a, n = 0;
-            show(rem, n);
             for (;;) {
-              await Promise.all(ins.map(([w, k]) => pulse(w, bit(k[0] === 'r' ? rem : b, k) ? FLAG : LOW, 500)));
+              v.set(rem, b);
+              if (rem < b) {
+                judge.textContent = `남은 수 ${rem}에서는 ${b}${eul(b)} 더 못 빼요`;
+                why.textContent = `${b}${eul(b)} ${n}번 뺐어요 → 몫 ${n}, 나머지 ${rem}`; sfx.tick(); return true;
+              }
+              judge.textContent = `${n + 1}번째 빼기: ${rem} − ${b}`;
+              if (!(await v.run(id, rem, b))) return false;
+              await Promise.all(loops.map((w, i) => pulse(w, ((rem - b) >> i) & 1 ? FLAG : LOW, 700)));
               if (stale(id)) return false;
-              if (rem < b) { judge.textContent = '더 뺄 수 있니? 아니요'; sfx.tick(); return true; }
-              judge.textContent = '뺄 수 있니? 네';
-              await Promise.all([pulse(loop, FLAG, 600), ...q.map(x => pulse(x.w, FLAG, 600))]);
-              if (stale(id)) return false;
-              logs[n].textContent = `${n + 1}번째: ${rem} − ${b} = ${rem - b}`;
-              rem -= b; n++; show(rem, n); sfx.tick();
+              rem -= b; n++; sfx.tick();
             }
           }
         };
       }
+
 
       function draw() {
         runId++;
@@ -681,7 +704,7 @@
         $('expr').textContent = op ? `${a} ${op}` : '';
         $('disp').textContent = b ?? a;
         calc.querySelectorAll('.op').forEach(k => k.classList.toggle('on', k.dataset.k === op && b == null));
-        if (o === '/') headline(`${a} ÷ ${b ?? '?'} = ?`, '빼기 회로로 B를 몇 번 뺄 수 있는지 세어요. 그 횟수가 몫이에요', '나누기는 빼기 회로(게이트 5개)를 되풀이해서 써요');
+        if (o === '/') headline(b == null ? `${a} ÷ ? : 몇 번 뺄 수 있을까?` : `${a} ÷ ${b} : ${a}에서 ${b}${b === 2 ? '를' : '을'} 몇 번 뺄 수 있을까?`);
         else headline(op ? `${a} ${op} ${b ?? '?'} = ?` : '수를 누르고 + − × ÷ 를 골라 보세요', view.how, `이 회로에 든 게이트 ${view.n}개`);
       }
       function refuse(d, why) { $('disp').textContent = d; $('expr').textContent = `${a} ${op} ${b}`; headline(d, why); }
@@ -694,7 +717,7 @@
         $('expr').textContent = `${a} ${op} ${b} =`;
         if (!(await view.run(id))) return;
         const res = { '+': a + b, '-': a - b, '*': a * b, '/': `몫 ${qt}, 나머지 ${rm}` }[o];
-        $('disp').textContent = o === '/' ? (rm ? `${qt} … ${rm}` : qt) : res;
+        if (o === '/') $('disp').innerHTML = `<i>몫:</i>${qt}<i>나머지:</i>${rm}`; else $('disp').textContent = res;
         H[0].textContent = `${a} ${op} ${b} = ${res}`; sfx.click(); done = true;
       }
       calc.addEventListener('click', e => {
