@@ -33,7 +33,7 @@
     .qstate i { position: relative; flex: 1; border-radius: 4px; background: #b8443a; overflow: hidden; }
     .qstate i b { position: absolute; left: 0; right: 0; top: 0; background: var(--flag); }
     .dig3 { font-size: 1.5rem; font-weight: 900; text-shadow: 0 0 3px #000, 0 1px 6px #000; }
-    #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #scene { position: absolute; left: 0; top: 64px; width: 100%; height: calc(100% - 64px); display: block; } /* 위쪽 장면 목록 아래부터 그림 (창이 가로로 길어도 제목이 목록을 가리지 않게) */
     .title { position: absolute; left: 28px; top: 22px; pointer-events: none; }
     .title small { color: var(--gold); font-size: .78rem; font-weight: 800; }
     .title h1 { margin: .25rem 0 0; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 900; letter-spacing: -.04em; }
@@ -50,7 +50,7 @@
     .steps button:hover:not([aria-current="true"])::before { background: rgba(244, 241, 234, .35); }
     .steps b { font-weight: 800; color: rgba(244, 241, 234, .35); margin-right: .3rem; }
     .steps button[aria-current="true"] b { color: var(--gold); }
-    @media (max-width: 1350px) { .steps { grid-template-columns: repeat(7, 92px); } .steps button { font-size: .78rem; } }
+    @media (max-width: 1350px) { .steps { grid-template-columns: repeat(8, 88px); } .steps button { font-size: .78rem; } }
 
     /* SVG 글자 */
     .person { transition: opacity .5s; }
@@ -328,7 +328,12 @@
       H = [text(layer, 600, 112, '', 'h1'), text(layer, 600, 150, '', 'h2'), text(layer, 600, 180, '', 'h2')];
       extras.forEach(e => e.remove()); extras = [];
       $('tip').hidden = true;
-      dock.innerHTML = ''; dock.style.bottom = ''; // 장면마다 단추 줄 높이를 따로 정할 수 있게 되돌림
+      dock.innerHTML = ''; dock.style.bottom = dock.style.top = ''; // 장면마다 단추 줄 높이를 따로 정할 수 있게 되돌림
+    }
+    // 단추 줄 윗변을 그림 좌표 y에 맞춤 (창이 가로로 길든 세로로 길든 그림 바로 아래에 붙음)
+    function dockAt(y) {
+      const place = () => { const m = svg.getScreenCTM(), r = stage.getBoundingClientRect(); dock.style.top = `${m.f + y * m.d - r.top}px`; dock.style.bottom = 'auto'; };
+      place(); addEventListener('resize', place); extras.push({ remove: () => removeEventListener('resize', place) });
     }
     function btn(cls, label, onClick, parent = dock) {
       const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label;
@@ -760,7 +765,7 @@
       const my = token, DIM = '#3d3a35';
       H[1].style.display = H[2].style.display = 'none'; // 6번은 큰 제목 한 줄만
       layer.setAttribute('transform', 'translate(0 -30)'); // 아래 단추와 떨어지게 전체를 위로
-      dock.style.bottom = '12%'; // 단추 줄 높이를 트랜지스터 장면과 같게
+      dockAt(632); // 단추 줄 높이를 트랜지스터 장면과 같게
       const CL = 250, CR = 850; // 왼쪽(깃발)·오른쪽(양자) 가운데. 자물쇠가 오른쪽에 붙어도 화면 가운데에 오게 왼쪽으로 당김
       el('line', { x1: 575, x2: 575, y1: 215, y2: 660, stroke: 'rgba(244,241,234,.12)', 'stroke-width': 2 }, layer);
       // 한쪽 = 제목 + 친구 3명 + 8가지 수 목록
@@ -893,7 +898,7 @@
 
     function sceneTransistor(view = 'N') {
       const me = SCENES.findIndex(s => s.run === sceneTransistor);
-      dock.style.bottom = '12%'; // 그림 바로 아래로 단추 줄을 올림 (주변 기기 그래프도 그 위에서 끝남)
+      dockAt(632); // 그림 바로 아래로 단추 줄을 올림 (주변 기기 그래프도 그 위에서 끝남)
       if (view === 'DEV') deviceView(); else doorView(view === 'P');
       [['N', 'N형 문'], ['P', 'P형 문'], ['DEV', '우리 주변 기기']].forEach(([k, t]) => {
         btn('ghost', t, () => { sfx.tick(); go(me, k); }).classList.toggle('on', k === view);
@@ -992,7 +997,7 @@
       const canvas = document.createElement('canvas'); canvas.className = 'three';
       stage.insertBefore(canvas, svg);
       const labels = document.createElement('div'); stage.appendChild(labels);
-      dock.style.bottom = '12%'; // 단추 줄은 5·6번 장면과 같은 높이 (아래)
+      dockAt(632); // 단추 줄은 5·6번 장면과 같은 높이 (아래)
       H[1].style.display = H[2].style.display = 'none'; // 큰 제목 한 줄만 맨 위에
       extras.push(canvas, labels, { remove: () => { svg.style.pointerEvents = ''; } });
       (async () => {
@@ -1052,7 +1057,15 @@
         const beamMat = (color, op) => new T.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false });
         const gate = new T.Group(); gate.visible = false; scene.add(gate);
         const along = (m) => { m.rotation.x = Math.PI / 2; return m; }; // 원기둥을 앞뒤(z) 방향으로 눕힘
-        ions.forEach(o => { along(mesh(new T.CylinderGeometry(.018, .018, 6.6, 8), beamMat('#cfe2ff', .9), o.x, 0, .3, gate)); along(mesh(new T.CylinderGeometry(.06, .06, 6.6, 12), beamMat('#4f8cff', .25), o.x, 0, .3, gate)); }); // 원자를 지나 뒤 벽까지
+        // 원자마다 한 줄씩 따로 켤 수 있음 (계산 넣기에서는 고른 원자만 콕 쏨)
+        const beam = (o, parent, thin, wide) => { const g = new T.Group(); parent.add(g); along(mesh(new T.CylinderGeometry(.018, .018, 6.6, 8), beamMat(thin, .9), o.x, 0, .3, g)); along(mesh(new T.CylinderGeometry(.06, .06, 6.6, 12), beamMat(wide, .25), o.x, 0, .3, g)); return g; }; // 원자를 지나 뒤 벽까지
+        const ionBeam = ions.map(o => beam(o, gate, '#cfe2ff', '#4f8cff'));
+        // 원자끼리 영향을 주는 레이저(주황): 여러 원자에 동시에 쏘아 함께 흔듦
+        const pairArm = new T.Group(); pairArm.visible = false; scene.add(pairArm);
+        const pairBeam = ions.map(o => beam(o, pairArm, '#ffe0c2', '#ff8a3d'));
+        // 함께 흔들린 원자들을 잇는 빛 줄 (얽힘: 이제 원자 하나씩 따로 말할 수 없음)
+        const QI = [4, 5, 6], link = mesh(new T.CylinderGeometry(.012, .012, ions[6].x - ions[4].x, 8), beamMat('#ffb36b', .7), (ions[4].x + ions[6].x) / 2, 0, 0);
+        link.rotation.z = Math.PI / 2; link.visible = false;
         mesh(new T.BoxGeometry(2.3, .3, .35), black, 0, 0, 3.8);
         ions.forEach(o => along(mesh(new T.CylinderGeometry(.05, .05, .05, 16), new T.MeshBasicMaterial({ color: '#6aa8ff' }), o.x, 0, 3.58)));
         // 확인용 빛: 왼쪽 장치에서 원자 줄을 따라 곧게 지나가 7개를 모두 비춤 (도자기 받침의 틈으로 지나감)
@@ -1142,12 +1155,12 @@
         const COOL = ['#9d7bff', '#e6dcff'], INIT = ['#4fd1e8', '#d9f7ff'];
         const tint = c => cool.children.forEach(m => m.material.color.set(m.geometry.parameters.radiusBottom > .1 ? c[0] : c[1]));
         const pb = btn('act', '상태 준비하기', async () => {
-          if (busy) return; busy = true; neutral(); tint(INIT); cool.visible = true; sfx.rise();
+          if (busy) return; busy = true; neutral(); tint(INIT); cool.visible = true; sfx.rise(); prog = null; link.visible = false;
           headline('청록색 빛으로 모든 원자를 0 상태로 맞춰요');
           const from = ions.map(o => o.th), t1 = performance.now();
           await new Promise(res => (function f(now) { const k = Math.min(1, (now - t1) / 1200); ions.forEach((o, i) => o.th = from[i] * (1 - k)); if (k < 1 && my === token) requestAnimationFrame(f); else res(); })(t1));
           if (my !== token) return;
-          cool.visible = false; tint(COOL); busy = false; ready(2); sfx.coin();
+          cool.visible = false; tint(COOL); busy = false; fresh = true; ready(2); sfx.coin();
           headline('모두 0 상태예요. 이제 레이저를 쏴 보세요');
         });
         // 실험실처럼 컴퓨터가 정한 시간만큼만 레이저를 쏨: 뒤집기 시간 = θ를 π만큼, 그 절반 = π/2 (중첩)
@@ -1163,7 +1176,7 @@
           return '원자마다 상태가 달라졌어요';
         };
         async function shine(us) {
-          if (busy) return; busy = true; neutral(); audio(); sfx.rise(); gate.visible = true;
+          if (busy) return; busy = true; neutral(); audio(); sfx.rise(); ionBeam.forEach(g => g.visible = true); gate.visible = true; prog = null; link.visible = false;
           headline(''); // 쏘는 동안은 제목 비움
           const from = ions.map(o => o.th), turn = us / US, ms = FLIP * 1000 * turn, t0 = performance.now();
           await new Promise(res => (function f(now) {
@@ -1173,7 +1186,7 @@
             if (k < 1 && my === token) requestAnimationFrame(f); else res();
           })(t0));
           if (my !== token) return;
-          gate.visible = false; busy = false;
+          gate.visible = false; busy = false; fresh = false; gb.disabled = true; // 원자가 0이 아니게 됐으니 계산 넣기 전에 다시 준비
           headline(stateWord());
         }
         const hb = btn('act', '레이저 5μs 쏘기', () => shine(5));
@@ -1185,7 +1198,10 @@
           let k = 0;
           if (my !== token) return;
           // 넓은 빛이 7개를 한꺼번에 비춤 → 1인 원자만 빛남 → 그 빛이 카메라로 → 카메라 화면에 밝은 점·어두운 점 → 0·1로 읽음
-          const res = ions.map(o => { const one = +(Math.random() < p1(o)); k += one; o.target = one ? .5 : .08; o.op = one ? .9 : .15; return one; });
+          let pick = -1;
+          if (prog) { let r = Math.random(); for (pick = 0; pick < 7 && r > prog[pick] ** 2; pick++) r -= prog[pick] ** 2; }
+          const res = ions.map((o, i) => { const one = pick >= 0 && QI.includes(i) ? (pick >> (6 - i)) & 1 : +(Math.random() < p1(o)); k += one; o.target = one ? .5 : .08; o.op = one ? .9 : .15; return one; });
+          prog = null; link.visible = false;
           funnel.visible = true;
           // 실제로는 확인용 빛이 켜진 내내 1 상태 원자가 쉬지 않고 빛을 냄 → 물결을 끊임없이 내보냄
           for (let r = 0; r < 11; r++) ions.forEach((o, i) => { if (res[i]) setTimeout(() => my === token && pulse(o), r * 100); });
@@ -1195,11 +1211,55 @@
           ions.forEach((o, i) => { o.d.textContent = res[i]; o.d.style.color = res[i] ? FLAG : '#ff6a55'; o.th = res[i] ? Math.PI : 0; });
           probe.visible = false;
           sfx.coin();
-          headline(`원자 7개가 쓴 수: ${res.join('')} = ${parseInt(res.join(''), 2)}`); // 왼쪽 원자가 가장 큰 자리 (1번 장면의 깃발 숫자와 같은 방식)
+          const num = parseInt(res.join(''), 2);
+          headline(pick >= 0 ? (num === 6 ? `비밀번호 6을 찾았어요: ${res.join('')} = 6` : `${res.join('')} = ${num} · 20번에 1번꼴로 이렇게 다른 답이 나와요`) : `원자 7개가 쓴 수: ${res.join('')} = ${num}`); // 왼쪽 원자가 가장 큰 자리 (1번 장면의 깃발 숫자와 같은 방식)
+          fresh = false; ready(2);
           busy = false;
         });
-        function ready(stage) { cb.disabled = stage > 0; pb.disabled = stage < 1; fb.disabled = hb.disabled = mb.disabled = stage < 2; } // 0 뜨거움 → 1 식힘 → 2 상태 준비 끝
-        btn('ghost', '처음으로', () => { if (busy) return; ions.forEach(o => o.th = Math.random() < .5 ? 0 : Math.PI); amp = .09; neutral(); ready(0); start0(); });
+        // ---- 계산 넣기: 6번 장면과 같은 '비밀번호 6 찾기'를 오른쪽 원자 3개(110 = 6)로 ----
+        // 세 원자가 함께 가진 8가지 크기(진폭). 칸 번호의 세 자리 = 원자 4·5·6번의 0·1
+        let prog = null, fresh = false; // fresh: 상태 준비 직후(모든 원자 0)인지
+        const BIT = { 4: 4, 5: 2, 6: 1 };
+        const opH = (a, b) => a.map((x, i) => i & b ? (a[i ^ b] - x) / Math.SQRT2 : (x + a[i | b]) / Math.SQRT2);
+        const opX = (a, b) => a.map((x, i) => a[i ^ b]);
+        const opCCZ = a => a.map((x, i) => i === 7 ? -x : x);
+        const apply = (a, [g, q]) => g === 'H' ? opH(a, BIT[q]) : g === 'X' ? opX(a, BIT[q]) : opCCZ(a);
+        const HHH = [['H', 4], ['H', 5], ['H', 6]], XXX = [['X', 4], ['X', 5], ['X', 6]];
+        const MARK = [[['X', 6]], [['CCZ']], [['X', 6]]]; // 자물쇠: 110일 때만 거꾸로 (0인 자리를 잠깐 뒤집고, 셋 다 1일 때 뒤집고, 되돌림)
+        const GROW = [HHH, XXX, [['CCZ']], XXX, HHH]; // 키우기: 평균선 거울
+        const PROGRAM = [['중첩', '원자 3개를 반쯤 돌려 8가지 번호를 한꺼번에 품어요', [HHH]], ['자물쇠', '자물쇠 레이저: 6(110)일 때만 몰래 거꾸로 뒤집혀요', MARK], ['키우기', '키우기 레이저: 맞는 번호가 나올 가능성을 키워요', GROW], ['자물쇠', '한 번 더 자물쇠 레이저', MARK], ['키우기', '한 번 더 키우기 레이저', GROW]];
+        { let a = [1, 0, 0, 0, 0, 0, 0, 0]; for (const [, , ls] of PROGRAM) for (const l of ls) for (const op of l) a = apply(a, op); console.assert(Math.abs(a[6] ** 2 - .9453) < .001, '원자 계산 오류'); }
+        const p1of = (a, b) => a.reduce((t, x, i) => t + (i & b ? x * x : 0), 0);
+        async function runProgram() {
+          if (busy || !fresh) return; busy = true; fresh = false; neutral(); audio();
+          prog = [1, 0, 0, 0, 0, 0, 0, 0]; link.visible = false;
+          headline('레이저로 "비밀번호 찾기" 계산을 원자에 넣고 있어요');
+          for (let m = 0; m < PROGRAM.length; m++) {
+            const [, say, layers] = PROGRAM[m];
+            // 단계마다 제목을 바꾸지 않음 (읽기 어려워서). 계산 내내 한 문장만
+            for (const layer of layers) {
+              if (layer[0][0] === 'CCZ') { // 원자 셋에 주황 레이저를 동시에: 함께 흔들림
+                ions.forEach((o, i) => pairBeam[i].visible = QI.includes(i)); pairArm.visible = true; link.visible = true; sfx.rise();
+                const a0 = amp; amp = .03; await wait(520); amp = a0;
+                pairArm.visible = false;
+              } else { // 고른 원자만 파란 레이저로 하나씩 콕콕 (뾰·뵤·뵹)
+                ionBeam.forEach(g => g.visible = false); gate.visible = true;
+                for (const [, q] of layer) { ionBeam[q].visible = true; sfx.tick(); await wait(110); if (my !== token) return; }
+                await wait(220);
+                gate.visible = false;
+              }
+              if (my !== token) return;
+              prog = layer.reduce(apply, prog);
+              QI.forEach(i => ions[i].th = 2 * Math.asin(Math.sqrt(Math.min(1, p1of(prog, BIT[i]))))); // 원자 하나만 보면 1이 나올 가능성 (상태판 막대)
+              await wait(120);
+            }
+          }
+          headline('계산을 다 넣었어요. 확인용 빛을 비춰 보세요'); busy = false; ready(3);
+        }
+        const gb = btn('act', '계산 넣기', runProgram);
+        dock.insertBefore(gb, mb);
+        function ready(stage) { cb.disabled = stage > 0; pb.disabled = stage < 1; fb.disabled = hb.disabled = stage !== 2; gb.disabled = stage !== 2 || !fresh; mb.disabled = stage < 2; } // 0 뜨거움 → 1 식힘 → 2 상태 준비 끝 → 3 계산 넣음
+        btn('ghost', '처음으로', () => { if (busy) return; prog = null; link.visible = false; ions.forEach(o => o.th = Math.random() < .5 ? 0 : Math.PI); amp = .09; neutral(); ready(0); start0(); });
         const start0 = () => headline('원자 7개가 떨고 있어요. 먼저 식혀 주세요');
         ready(0); start0();
       })();
@@ -1214,7 +1274,7 @@
     function sceneNow(arg = 'RACE') {
       const [view, nn] = String(arg).split(':'), n = +nn || 8; // 'RACE:1000000' = 번호 100만 개
       const me = SCENES.findIndex(s => s.run === sceneNow);
-      dock.style.bottom = '12%';
+      dockAt(632);
       if (view === 'RACE') raceView(n); else nowView();
       [['RACE', '번호가 많아지면'], ['NOW', '지금 할 수 있는 일']].forEach(([k, t]) => {
         btn('ghost', t, () => { sfx.tick(); go(me, k); }).classList.toggle('on', k === view);
