@@ -41,7 +41,7 @@
     .sound svg { width: 12px; height: 12px; fill: currentColor; }
 
     /* 장면 고르기: 위쪽 진행 막대 한 곳에서만 넘어감. 지나온 칸은 금색으로 참 */
-    .steps { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(7, 118px); gap: 6px; margin: 0; padding: 0; list-style: none; z-index: 2; }
+    .steps { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(8, 108px); gap: 6px; margin: 0; padding: 0; list-style: none; z-index: 2; }
     .steps button { width: 100%; display: grid; gap: 9px; justify-items: center; padding: 0; border: 0; background: none; color: rgba(244, 241, 234, .45); font-size: .88rem; font-weight: 800; white-space: nowrap; transition: color .2s; }
     .steps button::before { content: ""; justify-self: stretch; height: 5px; border-radius: 3px; background: rgba(244, 241, 234, .14); transition: background .25s; }
     .steps button.done::before { background: rgba(226, 189, 114, .5); }
@@ -251,7 +251,7 @@
     }
     function pulse(path, color = FLAG, ms = 600) {
       const len = path.getTotalLength(), t0 = performance.now(), p0 = path.getPointAtLength(0);
-      const dot = el('circle', { r: 8, fill: color, cx: p0.x, cy: p0.y }, layer); // 처음부터 줄 시작점에 (왼쪽 위 구석에 잠깐 보이지 않게)
+      const dot = el('circle', { r: 8, fill: color, cx: p0.x, cy: p0.y }, path.parentNode); // 줄과 같은 묶음에 (묶음이 옮겨져도 점이 줄 위로 감), 처음부터 줄 시작점에
       return new Promise(res => {
         const step = now => {
           const k = Math.min(1, (now - t0) / ms), pt = path.getPointAtLength(len * k);
@@ -307,9 +307,10 @@
       let spinning = 0;
       for (const p of people) {
         let ta;
-        if (p.state === 'spin') { spinning++; ta = ARM.down + (ARM.up - ARM.down) * (.5 + .5 * Math.sin(t * 7 + p.phase)); }
+        // 중첩(spin): 깃발을 아주 빠르게 위아래로 흔듦 (1초에 약 4번). 따라가는 속도도 빠르게 해서 흔들림이 줄지 않게
+        if (p.state === 'spin') { spinning++; ta = ARM.down + (ARM.up - ARM.down) * (.5 + .5 * Math.sin(t * 26 + p.phase)); }
         else ta = ARM.down + (ARM.up - ARM.down) * (+p.state || 0); // 0 = 내림, 1 = 올림, 그 사이 = 중간 높이
-        p.a += (ta - p.a) * .2;
+        p.a += (ta - p.a) * (p.state === 'spin' ? .6 : .2);
         p.arm.setAttribute('transform', `translate(19 -112) rotate(${p.a.toFixed(1)})`);
       }
       setLevels({ spin: Math.min(1, spinning * .12) });
@@ -327,7 +328,7 @@
       H = [text(layer, 600, 112, '', 'h1'), text(layer, 600, 150, '', 'h2'), text(layer, 600, 180, '', 'h2')];
       extras.forEach(e => e.remove()); extras = [];
       $('tip').hidden = true;
-      dock.innerHTML = '';
+      dock.innerHTML = ''; dock.style.bottom = ''; // 장면마다 단추 줄 높이를 따로 정할 수 있게 되돌림
     }
     function btn(cls, label, onClick, parent = dock) {
       const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label;
@@ -560,11 +561,12 @@
         <div class="keys">${['0', '1', '2', '3', '+', '−', '×', '÷', 'C', '='].map(k => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : k === '=' ? 'eq' : k === 'C' ? 'clr' : ''}">${k}</button>`).join('')}</div>
         <div class="limit">깃발 2개로 쓸 수 있는 0~3까지</div>`;
       stage.appendChild(calc); extras.push(calc);
+      layer.setAttribute('transform', 'translate(0 -40)'); // 제목과 그림 전체를 위로
       // 계산기를 그림 오른쪽 빈자리(가로 910~1170)에 맞춰 놓고, 그림과 같은 비율로 줄이고 늘림
       const place = () => {
         if (!calc.isConnected) return removeEventListener('resize', place);
         const m = svg.getScreenCTM(), r = stage.getBoundingClientRect();
-        calc.style.left = `${m.e + 1040 * m.a - r.left}px`; calc.style.top = `${m.f + 470 * m.d - r.top}px`;
+        calc.style.left = `${m.e + 1040 * m.a - r.left}px`; calc.style.top = `${m.f + 430 * m.d - r.top}px`;
         calc.style.transform = `translate(-50%, -50%) scale(${m.a * 260 / 330})`;
       };
       place(); addEventListener('resize', place);
@@ -696,7 +698,7 @@
         // 회로를 새로 그려도 같은 모양이면 사람 팔 높이를 이어받음 (+ 만 눌렀을 때 깃발을 다시 올리지 않게)
         const arms = cg && (o === '/') === drawnDiv ? people.filter(p => cg.contains(p.g)).map(p => p.a) : [];
         if (cg) { people = people.filter(p => !cg.contains(p.g)); cg.remove(); }
-        cg = el('g', {}, layer); drawnDiv = o === '/';
+        cg = el('g', { transform: o === '/' ? 'translate(0 -40)' : '' }, layer); drawnDiv = o === '/'; // 나누기는 설명 줄이 없어 그림을 더 위로
         const saved = layer;
         layer = cg; view = o === '/' ? divideView() : circuitView(o); layer = saved;
         people.filter(p => cg.contains(p.g)).forEach((p, i) => { if (arms[i] != null) p.a = arms[i]; });
@@ -704,7 +706,7 @@
         $('expr').textContent = op ? `${a} ${op}` : '';
         $('disp').textContent = b ?? a;
         calc.querySelectorAll('.op').forEach(k => k.classList.toggle('on', k.dataset.k === op && b == null));
-        if (o === '/') headline(b == null ? `${a} ÷ ? : 몇 번 뺄 수 있을까?` : `${a} ÷ ${b} : ${a}에서 ${b}${b === 2 ? '를' : '을'} 몇 번 뺄 수 있을까?`);
+        if (o === '/') headline(`${a} ÷ ${b ?? '?'} = ?`); // 풀이(몇 번 뺐는지)는 그림 아래 문장이 맡음
         else headline(op ? `${a} ${op} ${b ?? '?'} = ?` : '수를 누르고 + − × ÷ 를 골라 보세요', view.how, `이 회로에 든 게이트 ${view.n}개`);
       }
       function refuse(d, why) { $('disp').textContent = d; $('expr').textContent = `${a} ${op} ${b}`; headline(d, why); }
@@ -757,7 +759,10 @@
     function sceneQuantum() {
       const my = token, DIM = '#3d3a35';
       H[1].style.display = H[2].style.display = 'none'; // 6번은 큰 제목 한 줄만
-      el('line', { x1: 600, x2: 600, y1: 215, y2: 660, stroke: 'rgba(244,241,234,.12)', 'stroke-width': 2 }, layer);
+      layer.setAttribute('transform', 'translate(0 -30)'); // 아래 단추와 떨어지게 전체를 위로
+      dock.style.bottom = '12%'; // 단추 줄 높이를 트랜지스터 장면과 같게
+      const CL = 250, CR = 850; // 왼쪽(깃발)·오른쪽(양자) 가운데. 자물쇠가 오른쪽에 붙어도 화면 가운데에 오게 왼쪽으로 당김
+      el('line', { x1: 575, x2: 575, y1: 215, y2: 660, stroke: 'rgba(244,241,234,.12)', 'stroke-width': 2 }, layer);
       // 한쪽 = 제목 + 친구 3명 + 8가지 수 목록
       function side(cx, title, shirt) {
         text(layer, cx, 236, title, 'tag', { style: 'font-size:28px' });
@@ -773,14 +778,46 @@
         const flags = v => P.forEach((p, i) => p.set((v >> (2 - i)) & 1));
         return { sub, P, rows, flags };
       }
-      const L = side(300, '깃발 컴퓨터', SHIRT.in1), Q = side(900, '양자 컴퓨터', SHIRT.in2);
+      const L = side(CL, '고전 컴퓨터', SHIRT.in1), Q = side(CR, '양자 컴퓨터', SHIRT.in2);
+      // 친구들 오른쪽에 잠긴 자물쇠. 비밀번호가 맞으면 고리가 들리며 '찰칵' 풀림
+      function padlock(x, y) {
+        const g = el('g', { transform: `translate(${x} ${y}) scale(1.15)` }, layer);
+        const lockG = g; // 움찔할 때 이 묶음을 살짝 흔듦
+        // 고리: 왼쪽 다리는 길어서 몸통 속 깊이(36)까지, 오른쪽 다리는 짧아서 몸통 윗부분(8)까지만 꽂힘. 몸통이 다리 끝을 가림
+        const hook = el('path', { d: 'M-17 36 V-20 A17 17 0 0 1 17 -20 V8', fill: 'none', stroke: '#c9c4b8', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+        const body = el('rect', { x: -28, y: 0, width: 56, height: 46, rx: 8, fill: '#b98f3e', stroke: '#6e521c', 'stroke-width': 2, style: 'transition: fill .3s' }, g);
+        el('rect', { x: -24, y: 3, width: 48, height: 7, rx: 3, fill: 'rgba(255,255,255,.2)' }, g); // 윗면 빛
+        el('circle', { cx: 0, cy: 19, r: 6, fill: '#3b2c10' }, g); el('path', { d: 'M-3 21 H3 L2 34 H-2 Z', fill: '#3b2c10' }, g); // 열쇠 구멍
+        // k: 0 = 잠김, 1 = 열림. 고리가 곧게 위로 튀어 올라 짧은 다리만 빠짐 (긴 다리는 몸통에 남음, 기울지 않음)
+        const pose = k => hook.setAttribute('transform', `translate(0 ${-24 * (1 - (1 - k) ** 3)})`); // 24 올라가면 짧은 다리 끝이 몸통 위로 뚜렷이 떨어지고, 긴 다리(36)는 몸통 속에 남음
+        return {
+          open() {
+            (sfx.clack || sfx.click)(); body.setAttribute('fill', FLAG); // 예전 소리 파일이 남아 있어도 열리게
+            const t0 = performance.now(), step = now => { const k = Math.min(1, (now - t0) / 160); pose(k); if (k < 1 && !stale()) requestAnimationFrame(step); };
+            requestAnimationFrame(step);
+          },
+          close() { pose(0); body.setAttribute('fill', '#b98f3e'); },
+          // 움찔: 맞는 번호가 지나가면 자물쇠가 알아채고 살짝 덜컹 (열리지는 않음)
+          twitch() {
+            (sfx.rattle || sfx.tick)(); // 예전 소리 파일이 남아 있어도 멈추지 않게
+            const base = `translate(${x} ${y}) scale(1.15)`, t0 = performance.now(), step = now => {
+              const t = Math.min(1, (now - t0) / 450);
+              lockG.setAttribute('transform', `${base} rotate(${7 * Math.sin(t * Math.PI * 6) * (1 - t)} 0 46)`); pose(.12 * Math.sin(Math.PI * t));
+              if (t < 1 && !stale()) requestAnimationFrame(step); else { lockG.setAttribute('transform', base); pose(0); }
+            };
+            requestAnimationFrame(step);
+          }
+        };
+      }
+      L.lock = padlock(CL + 210, 345); Q.lock = padlock(CR + 210, 345);
       // 양자 쪽 줄마다 크기 막대: 가운데 세로선이 0, 오른쪽 = 바른 크기, 왼쪽 = 거꾸로 뒤집힌 크기
-      const Z = 712, SC = 62, YR = v => 440 + v * 28;
+      const Z = CR - 188, SC = 62, YR = v => 440 + v * 28;
       el('line', { x1: Z, x2: Z, y1: 424, y2: 650, stroke: 'rgba(244,241,234,.35)', 'stroke-width': 1.5 }, layer);
       const qbars = [0, 1, 2, 3, 4, 5, 6, 7].map(v => el('rect', { x: Z, y: YR(v) - 7, width: 0, height: 14, rx: 2, fill: '#8f74c9', style: 'transition: x .6s, width .6s, fill .3s' }, layer));
       const avg = el('line', { x1: Z, x2: Z, y1: 420, y2: 654, stroke: FLAG, 'stroke-width': 2, 'stroke-dasharray': '5 5', opacity: 0, style: 'transition: opacity .3s' }, layer);
       const avgT = text(layer, Z, 414, '평균', 'tag sub', { fill: FLAG, opacity: 0, style: 'transition: opacity .3s' });
       let ans = 5, amp = null, step = 0, busy = false, lDone = false;
+      const SPD = .3; // 양자 쪽 기다림 배수 (작을수록 빠름)
       const stale = () => my !== token;
       const lock = fn => async () => { if (busy) return; busy = true; await fn(); busy = false; };
       // 크기 a를 막대와 줄 밝기로 (밝기 = 나올 가능성 a²)
@@ -793,49 +830,55 @@
         });
       }
       const showAvg = on => { const m = amp.reduce((s, x) => s + x, 0) / 8; avg.setAttribute('x1', Z + m * SC); avg.setAttribute('x2', Z + m * SC); avgT.setAttribute('x', Z + m * SC); avg.setAttribute('opacity', on ? 1 : 0); avgT.setAttribute('opacity', on ? 1 : 0); };
+      // 자물쇠 통과: 8줄이 한꺼번에 번쩍(하나씩 넣는 게 아님) → 자물쇠가 움찔 → 맞는 줄 막대만 뒤집힘
+      async function oracle() {
+        Q.rows.forEach(r => { r.style.fill = FLAG; r.style.opacity = 1; });
+        Q.lock.twitch(); headline('8개 번호가 한꺼번에 자물쇠를 지나가요');
+        await wait(550 * SPD); if (stale()) return;
+        amp = groverMark(amp, ans); paintQ(); headline('맞는 번호의 막대만 몰래 뒤집혀요');
+      }
       // 양자 단계: 중첩 → 표시 → 키우기 → 표시 → 키우기 → 확인
       const QSTEPS = [
         ['중첩 만들기', () => { amp = Array(8).fill(1 / Math.sqrt(8)); paintQ(); Q.P.forEach(p => p.set('spin')); sfx.rise(); headline('8가지 번호를 한꺼번에 품어요'); }],
-        ['자물쇠 통과시키기', () => { amp = groverMark(amp, ans); paintQ(); sfx.tick(); headline('맞는 번호의 막대만 몰래 뒤집혀요'); }],
-        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('평균선을 거울 삼아 반대쪽으로 비춰요'); await wait(900); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700); showAvg(false); }],
-        ['자물쇠 통과시키기', () => { amp = groverMark(amp, ans); paintQ(); sfx.tick(); headline('맞는 번호의 막대만 몰래 뒤집혀요'); }],
-        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('평균선을 거울 삼아 반대쪽으로 비춰요'); await wait(900); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700); showAvg(false); headline(`이제 확인하면 ${Math.round(amp[ans] ** 2 * 100)}% 확률로 비밀번호가 나와요`); }],
+        ['자물쇠 통과시키기', oracle],
+        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('평균선을 거울 삼아 반대쪽으로 비춰요'); await wait(900 * SPD); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700 * SPD); showAvg(false); }],
+        ['자물쇠 통과시키기', oracle],
+        ['뒤집힌 줄 키우기', async () => { showAvg(true); headline('평균선을 거울 삼아 반대쪽으로 비춰요'); await wait(900 * SPD); if (stale()) return; amp = groverGrow(amp); paintQ(); sfx.rise(); await wait(700 * SPD); showAvg(false); headline(`이제 확인하면 ${Math.round(amp[ans] ** 2 * 100)}% 확률로 비밀번호가 나와요`); }],
         ['확인하기', () => {
           let r = Math.random(), v = 0;
           for (; v < 7 && r > amp[v] ** 2; v++) r -= amp[v] ** 2;
-          Q.flags(v); sfx.coin();
+          Q.flags(v); if (v === ans) Q.lock.open(); else sfx.thud(.5);
           Q.rows.forEach((row, k) => { row.style.opacity = k === v ? 1 : .12; row.style.fill = k === v ? FLAG : DIM; });
           Q.sub.textContent = v === ans ? `확인 1번으로 ${v}, 자물쇠가 열렸어요` : `확인 1번으로 ${v}, 안 열렸어요`;
           L.sub.textContent = lDone ? L.sub.textContent : `비밀번호는 ${ans}`; // 이제 공개
           headline(v === ans ? `확인 한 번으로 비밀번호 ${ans}${eul(ans)} 찾았어요` : `이번엔 빗나갔어요. 비밀번호는 ${ans}`);
         }]
       ];
-      const qb = btn('act', '', lock(async () => {
+      // 한 번 누르면 중첩 → 자물쇠 → 키우기 → 자물쇠 → 키우기 → 확인을 팍팍팍 빠르게 끝까지 (고전 쪽보다 빨리 끝남)
+      const qb = btn('act', '양자 컴퓨터로 찾기', lock(async () => {
         if (step >= QSTEPS.length) return;
-        await QSTEPS[step][1](); if (stale()) return;
-        step++;
-        qb.textContent = step < QSTEPS.length ? `양자: ${QSTEPS[step][0]}` : '양자: 끝';
-        qb.disabled = step >= QSTEPS.length;
+        for (; step < QSTEPS.length; step++) { await QSTEPS[step][1](); if (stale()) return; await wait(120); if (stale()) return; }
+        qb.disabled = true;
       }));
-      btn('act', '깃발 컴퓨터로 찾기', lock(async () => {
+      btn('act', '고전 컴퓨터로 찾기', lock(async () => {
         if (lDone) return;
         L.rows.forEach(r => r.style.fill = DIM);
         for (let v = 0; v < 8; v++) {
           L.flags(v); if (v) L.rows[v - 1].style.fill = '#77736b';
           L.rows[v].style.fill = FLAG; L.sub.textContent = `번호 ${v}${eul(v)} 자물쇠에 넣어 보는 중`; sfx.tick();
           await wait(550); if (stale()) return;
-          if (v === ans) { L.sub.textContent = `${v + 1}번째에 열렸어요. 비밀번호는 ${ans}`; sfx.coin(); break; }
+          if (v === ans) { L.sub.textContent = `${v + 1}번째에 열렸어요. 비밀번호는 ${ans}`; L.lock.open(); break; }
         }
         lDone = true;
-        headline(`깃발 컴퓨터는 ${ans + 1}번 넣어 봐야 했어요`);
+        headline(`고전 컴퓨터는 ${ans + 1}번 넣어 봐야 했어요`);
       }));
       function reset() {
-        ans = Math.floor(Math.random() * 8); amp = Array(8).fill(0); step = 0; lDone = false;
-        for (const S of [L, Q]) { S.flags(0); S.rows.forEach(r => { r.style.fill = DIM; r.style.opacity = 1; }); }
+        ans = 6; amp = Array(8).fill(0); step = 0; lDone = false; // 비밀번호는 늘 6 (수업에서 같은 결과를 보이려고)
+        for (const S of [L, Q]) { S.flags(0); S.lock.close(); S.rows.forEach(r => { r.style.fill = DIM; r.style.opacity = 1; }); }
         qbars.forEach(b => { b.setAttribute('width', 0); b.setAttribute('x', Z); });
         showAvg(false);
         L.sub.textContent = Q.sub.textContent = '자물쇠 비밀번호: ?';
-        qb.textContent = `양자: ${QSTEPS[0][0]}`; qb.disabled = false;
+        qb.disabled = false;
         headline('선생님이 몰래 정한 비밀번호(0~7)를 찾아요');
       }
       btn('ghost', '처음부터', () => { if (!busy) reset(); });
@@ -850,6 +893,7 @@
 
     function sceneTransistor(view = 'N') {
       const me = SCENES.findIndex(s => s.run === sceneTransistor);
+      dock.style.bottom = '12%'; // 그림 바로 아래로 단추 줄을 올림 (주변 기기 그래프도 그 위에서 끝남)
       if (view === 'DEV') deviceView(); else doorView(view === 'P');
       [['N', 'N형 문'], ['P', 'P형 문'], ['DEV', '우리 주변 기기']].forEach(([k, t]) => {
         btn('ghost', t, () => { sfx.tick(); go(me, k); }).classList.toggle('on', k === view);
@@ -929,33 +973,28 @@
       ];
       const X0 = 470, W = 400, px = n => X0 + Math.log10(n) / 11 * W;
       const ko = n => n >= 1e8 ? `${(n / 1e8).toLocaleString('ko-KR')}억` : n.toLocaleString('ko-KR');
-      [[1, '1개'], [1e3, '천 개'], [1e6, '백만 개'], [1e9, '10억 개']].forEach(([n, t]) => {
-        el('line', { x1: px(n), x2: px(n), y1: 255, y2: 690, stroke: 'rgba(244,241,234,.1)', 'stroke-width': 1.5 }, layer);
-        text(layer, px(n), 245, t, 'tag sub');
-      });
       const bars = DEV.map(([name, sub, n], i) => {
-        const y = 295 + i * 74;
-        text(layer, X0 - 22, y + 2, name, 'tag', { 'text-anchor': 'end' });
-        text(layer, X0 - 22, y + 26, sub, 'tag sub', { 'text-anchor': 'end' });
+        const y = 230 + i * 68;
+        text(layer, X0 - 22, y + 14, name, 'tag', { 'text-anchor': 'end' }); // 기기 이름만 흰 글자로 (회색 설명·눈금 글자는 뺌)
         text(layer, px(n) + 16, y + 14, `게이트 ${i ? '약 ' : ''}${ko(n)}개`, 'tag', { 'text-anchor': 'start', fill: i ? FLAG : SHIRT.in2 });
         return el('rect', { x: X0, y: y - 8, width: px(n) - X0, height: 28, rx: 4, fill: i ? FLAG : SHIRT.in2, style: `transform-origin: ${X0}px 0; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.2,.8,.2,1) ${i * .15}s` }, layer);
       });
       requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(b => b.style.transform = 'scaleX(1)')));
-      headline('게이트는 우리 주변 기기에 몇 개나 있을까?', '게이트 하나에 문(트랜지스터)이 4개쯤 든다고 어림했어요', '눈금 한 칸마다 1,000배씩 커져요');
+      headline('게이트는 우리 주변 기기에 몇 개나 있을까?');
     }
 
-    // ---------- 7. 진짜 큐비트 (3D): 진공 통 속 이온 덫. 레이저를 비추고, 확인용 빛으로 빛나는지 확인 ----------
+    // ---------- 7. 양자 컴퓨터 (3D): 진공 통 속 이온 덫. 레이저를 비추고, 확인용 빛으로 빛나는지 확인 ----------
     // 레이저는 정해진 시간만큼만 쏨: 뒤집기 = θ를 π만큼, 중첩 = 그 절반(π/2). 확인하면 1이 나올 가능성 = sin²(θ/2)
     function sceneQubit() {
       const my = token, N = 7, FLIP = 1.2, GAP = .3; // FLIP: 화면에서 '뒤집기'(100만분의 10초) 레이저를 켜 두는 시간(초)
-      headline('진짜 큐비트: 진공 통 속에 띄운 원자', '3D 장면을 불러오는 중이에요');
+      headline('양자 컴퓨터: 진공 통 속에 띄운 원자', '3D 장면을 불러오는 중이에요');
       svg.style.pointerEvents = 'none'; // 마우스로 3D를 돌릴 수 있게 (글자 그림은 위에 그대로)
       const canvas = document.createElement('canvas'); canvas.className = 'three';
       stage.insertBefore(canvas, svg);
       const labels = document.createElement('div'); stage.appendChild(labels);
-      dock.classList.add('top'); // 7번만 단추를 맨 위 가로줄로 (제목은 그 아래로 내림)
-      H[0].setAttribute('y', 700); H[1].style.display = H[2].style.display = 'none'; // 큰 제목 한 줄만 맨 아래에
-      extras.push(canvas, labels, { remove: () => { svg.style.pointerEvents = ''; dock.classList.remove('top'); } });
+      dock.style.bottom = '12%'; // 단추 줄은 5·6번 장면과 같은 높이 (아래)
+      H[1].style.display = H[2].style.display = 'none'; // 큰 제목 한 줄만 맨 위에
+      extras.push(canvas, labels, { remove: () => { svg.style.pointerEvents = ''; } });
       (async () => {
         let T, OrbitControls, EffectComposer, RenderPass, OutputPass, RoomEnvironment; // 빛 번짐 효과는 금빛 전극까지 하얗게 만들어 뺌
         try {
@@ -973,7 +1012,7 @@
         const camera = new T.PerspectiveCamera(32, 1, .1, 100);
         camera.position.set(4.8, 3.2, 16.5);
         const controls = new OrbitControls(camera, canvas);
-        controls.target.set(0, -.1, 0); // 아래 제목 자리를 비우려고 장면을 조금 위로 controls.enableDamping = true; controls.enablePan = false;
+        controls.target.set(0, .5, 0); controls.enableDamping = true; controls.enablePan = false; // 바라보는 점을 올려서 장면이 화면 가운데보다 조금 아래로 (위 제목 자리 비움)
         controls.minDistance = 6; controls.maxDistance = 20;
         scene.add(new T.HemisphereLight('#dfe6f2', '#1a1712', .6));
         const key = new T.DirectionalLight('#ffffff', 1.6); key.position.set(4, 6, 5); scene.add(key);
@@ -1166,6 +1205,148 @@
       })();
     }
 
+    // ---------- 8. 지금의 양자 컴퓨터: 번호가 많아지면 누가 빠른가 / 지금 할 수 있는 일 ----------
+    // 그로버 반복 횟수 (번호 N개 중 정답 1개): 약 π/4 × √N
+    const groverR = n => Math.max(1, Math.round(Math.PI / 4 * Math.sqrt(n)));
+    console.assert(groverR(8) === 2 && groverR(1e6) === 785, '반복 횟수 계산 오류');
+    // 걸리는 시간 (설명용 가정): 자물쇠 한 번에 고전 1μs, 양자 100μs (양자는 준비·측정에 시간이 더 듦)
+    const timeKo = us => us < 1000 ? `${us.toLocaleString('ko-KR')}μs` : us < 1e6 ? `${+(us / 1000).toFixed(1)}ms` : us < 6e7 ? `${+(us / 1e6).toFixed(us < 1e7 ? 2 : 0)}초` : us < 3.6e9 ? `약 ${Math.round(us / 6e7)}분` : us < 8.64e10 ? `약 ${Math.round(us / 3.6e9)}시간` : us < 3.156e13 ? `약 ${Math.round(us / 8.64e10)}일` : `약 ${Math.round(us / 3.156e13).toLocaleString('ko-KR')}년`;
+    function sceneNow(arg = 'RACE') {
+      const [view, nn] = String(arg).split(':'), n = +nn || 8; // 'RACE:1000000' = 번호 100만 개
+      const me = SCENES.findIndex(s => s.run === sceneNow);
+      dock.style.bottom = '12%';
+      if (view === 'RACE') raceView(n); else nowView();
+      [['RACE', '번호가 많아지면'], ['NOW', '지금 할 수 있는 일']].forEach(([k, t]) => {
+        btn('ghost', t, () => { sfx.tick(); go(me, k); }).classList.toggle('on', k === view);
+      });
+    }
+    // 1만·100만·10억처럼 한글 단위로 짧게 (딱 떨어지지 않으면 쉼표 숫자)
+    const countKo = c => c >= 1e16 && c % 1e16 === 0 ? `${c / 1e16}경 ` : c >= 1e12 && c % 1e12 === 0 ? `${c / 1e12}조 ` : c >= 1e8 && c % 1e8 === 0 ? `${c / 1e8}억 ` : c >= 1e4 && c % 1e4 === 0 ? `${c / 1e4}만 ` : c >= 1e5 ? `약 ${Math.round(c / 1e4).toLocaleString('ko-KR')}만 ` : c.toLocaleString('ko-KR');
+    function raceView(n) {
+      const me = SCENES.findIndex(s => s.run === sceneNow);
+      const NS = [[8, '8'], [100, '100'], [1e4, '1만'], [1e6, '100만'], [1e9, '10억'], [1e12, '1조'], [1e16, '1경']], label = NS.find(([v]) => v === n)[1];
+      headline(`번호 ${label}개 중에서 비밀번호 찾기`);
+      // 번호 개수 고르기
+      NS.forEach(([v, t], i) => {
+        const x = 270 + i * 110, g = el('g', { class: 'pick', role: 'button', tabindex: 0, opacity: v === n ? 1 : .4 }, layer);
+        el('rect', { x: x - 55, y: 160, width: 110, height: 44, fill: 'transparent' }, g);
+        text(g, x, 192, `${t}개`, 'tag', { fill: v === n ? FLAG : '#f4f1ea', style: 'font-size:24px' });
+        g.addEventListener('click', () => { audio(); sfx.tick(); go(me, 'RACE:' + v); });
+      });
+      el('line', { x1: 240, x2: 960, y1: 212, y2: 212, stroke: 'rgba(244,241,234,.15)', 'stroke-width': 1.5 }, layer);
+      // 두 줄: 자물쇠를 쓰는 횟수(막대) + 걸리는 시간
+      const X0 = 330, W = 560;
+      const rows = [['고전 컴퓨터', n, 1, SHIRT.in1, 330], ['양자 컴퓨터', groverR(n), 100, SHIRT.in2, 500]];
+      const times = rows.map(([, c, per]) => c * per), win = times[0] <= times[1] ? 0 : 1, tmax = Math.max(...times);
+      const len = t => Math.max(4, t / tmax * W); // 막대 길이 = 걸리는 시간
+      rows.forEach(([name, c, per, shirt, y], i) => {
+        text(layer, 300, y - 10, name, 'tag', { 'text-anchor': 'end', style: 'font-size:24px' });
+        text(layer, 300, y + 22, `자물쇠 ${countKo(c)}번`, 'tag', { 'text-anchor': 'end', fill: '#d9d4c8' });
+        const bar = el('rect', { x: X0, y: y - 18, width: len(times[i]), height: 36, rx: 5, fill: i ? SHIRT.in2 : '#e9e5dc', style: `transform-origin: ${X0}px 0; transform: scaleX(0); transition: transform 1s cubic-bezier(.2,.8,.2,1) ${i * .15}s` }, layer);
+        requestAnimationFrame(() => requestAnimationFrame(() => bar.style.transform = 'scaleX(1)'));
+        text(layer, 1040, y + 10, timeKo(times[i]), 'sum', { fill: i === win ? FLAG : '#77736b', style: 'font-size:40px' });
+      });
+      text(layer, 1040, 268, '걸리는 시간', 'tag', { fill: '#d9d4c8' });
+    }
+    // ---------- 8번 분자 3D: 수소 분자 · 물 분자 · 소금 같은 결정 ----------
+    // 길이 단위 = 그림 좌표(1200 × 760 화면 기준)
+    // 전자는 '결합에 실제로 쓰이는 것'만 그 개수대로 그림 (구름처럼 부풀려 그리지 않음)
+    //  · 수소 분자: 두 수소가 함께 나눠 가진 전자 2개가 두 핵 사이를 맴돎
+    //  · 물: O–H 결합 2개에 전자가 2개씩, 모두 4개
+    //  · 소금 같은 결정: 나눠 가진 전자는 없고, 작은 이온마다 전자 1개를 옆 큰 이온에게 넘겨줌
+    function molecules3D(spots) {
+      const my = token, canvas = document.createElement('canvas'); canvas.className = 'three';
+      stage.insertBefore(canvas, svg); extras.push(canvas);
+      (async () => {
+        let T, RoomEnvironment;
+        try { [T, { RoomEnvironment }] = await Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js')]); } catch { return; }
+        if (my !== token) return;
+        const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
+        const scene = new T.Scene();
+        scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
+        scene.add(new T.AmbientLight('#dfe4ec', .35));
+        const key = new T.DirectionalLight('#ffffff', 1.1); key.position.set(3, 5, 6); scene.add(key);
+        const camera = new T.PerspectiveCamera(30, 1, 1, 10000);
+        const V = (x, y, z) => new T.Vector3(x, y, z);
+        const phys = (color, metalness, roughness, extra = {}) => new T.MeshPhysicalMaterial({ color, metalness, roughness, envMapIntensity: .45, ...extra });
+        const ballMat = c => phys(c, 0, .3, { clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: .6 });
+        const bondMat = phys('#a3a9b3', .1, .35, { clearcoat: .6 });
+        const ball = (g, p, r, mat) => { const m = new T.Mesh(new T.SphereGeometry(r, 40, 28), mat); m.position.set(...p); g.add(m); };
+        const rod = (g, a, b, r) => { const A = V(...a), B = V(...b), d = B.clone().sub(A); const m = new T.Mesh(new T.CylinderGeometry(r, r, d.length(), 20), bondMat); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); g.add(m); };
+        // 전자: 작고 밝은 파란 공 + 둘레 옅은 빛. 매 순간 자리를 옮김 (move: 시간 → 자리)
+        const eMat = new T.MeshBasicMaterial({ color: '#9fd8ff' });
+        const gTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(160,215,255,.9)'); gr.addColorStop(1, 'rgba(90,160,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+        const electrons = [];
+        const electron = (g, move) => {
+          const m = new T.Mesh(new T.SphereGeometry(3.2, 16, 12), eMat); g.add(m);
+          const glow = new T.Sprite(new T.SpriteMaterial({ map: gTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); glow.scale.setScalar(18); m.add(glow);
+          electrons.push({ m, move });
+        };
+        // 두 핵 사이를 도는 전자쌍: 결합 방향(u)을 따라 오가며 옆(v)으로 둥글게. 두 전자는 서로 반대편
+        const pair = (g, A, B, w) => {
+          const a = V(...A), b = V(...B), c = a.clone().add(b).multiplyScalar(.5), u = b.clone().sub(a), L = u.length() / 2; u.normalize();
+          const v = Math.abs(u.y) < .9 ? V(0, 1, 0).cross(u).normalize() : V(1, 0, 0).cross(u).normalize();
+          [0, Math.PI].forEach(ph => electron(g, t => c.clone().addScaledVector(u, L * .55 * Math.cos(t * w + ph)).addScaledVector(v, 9 * Math.sin(t * w + ph))));
+        };
+        // 큰 이온 둘레를 도는 전자 하나 (넘겨받은 전자)
+        const orbit = (g, P, r, w, ph, tiltAx) => { const c = V(...P), q = new T.Quaternion().setFromAxisAngle(tiltAx, .9); electron(g, t => c.clone().add(V(r * Math.cos(t * w + ph), 0, r * Math.sin(t * w + ph)).applyQuaternion(q))); };
+        const H = ballMat('#dfe3ea'), O = ballMat('#d8463c'), BIG = ballMat('#e2bd72'), SMALL = ballMat('#3f72ea');
+        const mols = spots.map(() => { const g = new T.Group(); scene.add(g); return g; });
+        // 01 수소 분자: 핵 사이 거리 ≈ 1.4 a0
+        { const g = mols[0], A = [-15, 0, 0], B = [15, 0, 0];
+          ball(g, A, 13, H); ball(g, B, 13, H); pair(g, A, B, 2.2); g.rotation.x = .3; }
+        // 02 물 분자: O–H ≈ 1.8 a0, 두 팔 사이 104.5°
+        { const g = mols[1], ha = 104.5 / 2 * Math.PI / 180, L = 40, Oc = [0, 10, 0], H1 = [-L * Math.sin(ha), 10 - L * Math.cos(ha), 0], H2 = [L * Math.sin(ha), 10 - L * Math.cos(ha), 0]; // 산소가 위, 수소 두 팔이 아래로
+          ball(g, Oc, 18, O); ball(g, H1, 12, H); ball(g, H2, 12, H);
+          pair(g, Oc, H1, 2.2); pair(g, Oc, H2, 2.2); g.rotation.x = .3; }
+        // 03 소금 같은 이온 결정 3×3×3: 큰 이온(금색)이 작은 이온(파랑)의 전자를 받아 가져 구름이 큼
+        { const g = mols[2], D = 54, smalls = [];
+          for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) {
+            const p = [(i - 1) * D, (j - 1) * D, (k - 1) * D], big = (i + j + k) % 2 === 0;
+            ball(g, p, big ? 14 : 9, big ? BIG : SMALL); if (!big) smalls.push([i, j, k]);
+          }
+          // 작은 이온마다 전자 1개 → 바로 옆(가로 방향) 큰 이온 둘레로
+          smalls.forEach(([i, j, k], n) => { const ni = i < 2 ? i + 1 : i - 1; orbit(g, [(ni - 1) * D, (j - 1) * D, (k - 1) * D], 21, 1.8, n * 1.3, V(Math.sin(n), 1, Math.cos(n)).normalize()); });
+          g.rotation.x = .45; }
+        // 화면 크기에 맞추기: 그림 좌표(spots)가 가리키는 화면 위치에, 그림 좌표 1 = 화면 같은 크기가 되게 분자를 놓음
+        const DIST = 2000;
+        const place = () => {
+          const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+          camera.position.set(0, 0, DIST); camera.lookAt(0, 0, 0);
+          const m = svg.getScreenCTM(), r = stage.getBoundingClientRect(), wpp = 2 * DIST * Math.tan(camera.fov * Math.PI / 360) / h;
+          spots.forEach(([x, y], i) => {
+            const sx = m.e + x * m.a - r.left, sy = m.f + y * m.d - r.top;
+            mols[i].position.set((sx - w / 2) * wpp, -(sy - h / 2) * wpp, 0); mols[i].scale.setScalar(m.a * wpp * [2.4, 2, 1][i]); // 작은 분자는 크게 확대해서 보여 줌
+          });
+        };
+        place(); addEventListener('resize', place);
+        (function loop(now) {
+          if (my !== token) { removeEventListener('resize', place); renderer.dispose(); return; }
+          mols.forEach((g, i) => g.rotation.y = now / 1000 * .5 + i); // 천천히 한 바퀴 약 13초
+          electrons.forEach(e => e.m.position.copy(e.move(now / 1000)));
+          renderer.render(scene, camera); requestAnimationFrame(loop);
+        })(performance.now());
+      })();
+    }
+
+    function nowView() {
+      headline('지금 양자 컴퓨터는 어디까지 왔을까?');
+      const saved = layer; layer = el('g', { transform: 'translate(0 40)' }, saved); // 그림·글 묶음을 제목과 단추 사이 가운데로
+      // 오른쪽으로 갈수록 다루는 물질이 커짐. 맨 오른쪽 금빛 띠 = 슈퍼컴퓨터로도 오래 걸리는 곳
+      const AY = 440; // 그림 아래 끝 (글은 이 바로 아래부터)
+      // 분자 세 개: 분자 실험(oled/molecule-rescue)과 같은 3D 방식 — 광택 원자 공 + 막대 + 부드러운 빛 알갱이 전자 구름
+      molecules3D([[250, 340], [600, 335], [925, 330]]); // 글 묶음을 40 내린 만큼 같이
+      [[250, '01', '지금', '수소 같은 작은 분자로', '답을 아는 문제를 시험해요'], [600, '02', '다음', '물처럼 조금 더 큰 분자를', '정확하게 계산하기'], [925, '03', '기대', '신소재·약 분자의', '가장 안정한 구조 찾기']].forEach(([x, num, t, l1, l2]) => {
+        const h = text(layer, x, AY + 40, '', 'tag', { style: 'font-size:28px' });
+        el('tspan', { fill: FLAG }, h).textContent = num + ' '; el('tspan', {}, h).textContent = t;
+        text(layer, x, AY + 74, l1, 'tag');
+        text(layer, x, AY + 102, l2, 'tag');
+      });
+      layer = saved;
+    }
+
     // ---------- 장면 고르기 ----------
     const SCENES = [
       { name: '깃발로 숫자', run: sceneNumber },
@@ -1174,7 +1355,8 @@
       { name: '버튼 계산기', run: sceneCalc },
       { name: '트랜지스터', run: sceneTransistor },
       { name: '깃발과 큐비트', run: sceneQuantum },
-      { name: '진짜 큐비트', run: sceneQubit }
+      { name: '양자 컴퓨터', run: sceneQubit },
+      { name: '지금과 앞으로', run: sceneNow }
     ];
 
     SCENES.forEach((s, i) => {

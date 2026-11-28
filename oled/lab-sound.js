@@ -109,6 +109,9 @@ export const sfx = {
   pass: () => { burst(.7, .35); tone(200, 120, .35, { type: 'triangle', vol: .12 }); },  // 흡수 안 되고 지나감
   coin: () => { tone(2650, 2600, .35, { vol: .09 }); tone(3980, 3900, .22, { vol: .05 }); burst(.06, .18, { from: 1400, to: 300, type: 'lowpass' }); }, // 동전이 '탁'
   tap: () => tone(1900, 1800, .03, { vol: .035 }),                         // 빠른 측정 '다다닥'
+  // 자물쇠 '철컥': 걸쇠가 빠지는 짧고 높은 '철' + 고리가 걸리는 묵직한 '컥' (쇳소리 울림 없이 짧게 끊음)
+  clack: () => { burst(.03, .5, { from: 3800, to: 1800 }); tone(900, 520, .03, { type: 'square', vol: .04 }); setTimeout(() => { burst(.06, .65, { from: 1500, to: 380 }); tone(300, 150, .06, { type: 'square', vol: .06 }); }, 75); },
+  rattle: () => { burst(.05, .3, { from: 1300, to: 420 }); setTimeout(() => burst(.04, .2, { from: 1100, to: 400 }), 90); }, // 덜컹 (잠긴 채 흔들림)
   thud: (k = 1) => { tone(110, 45, .25, { vol: .35 * k }); burst(.12, .25 * k, { from: 900, to: 120, type: 'lowpass' }); } // 공이 바닥에 쿵
 };
 
