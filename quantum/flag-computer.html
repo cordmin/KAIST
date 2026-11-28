@@ -566,12 +566,12 @@
         <div class="keys">${['0', '1', '2', '3', '+', '−', '×', '÷', 'C', '='].map(k => `<button type="button" data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : k === '=' ? 'eq' : k === 'C' ? 'clr' : ''}">${k}</button>`).join('')}</div>
         <div class="limit">깃발 2개로 쓸 수 있는 0~3까지</div>`;
       stage.appendChild(calc); extras.push(calc);
-      layer.setAttribute('transform', 'translate(0 -40)'); // 제목과 그림 전체를 위로
+      layer.setAttribute('transform', 'translate(0 -10)'); // 제목과 그림 전체 높이 (장면 목록과 떨어지게 살짝만 위로)
       // 계산기를 그림 오른쪽 빈자리(가로 910~1170)에 맞춰 놓고, 그림과 같은 비율로 줄이고 늘림
       const place = () => {
         if (!calc.isConnected) return removeEventListener('resize', place);
         const m = svg.getScreenCTM(), r = stage.getBoundingClientRect();
-        calc.style.left = `${m.e + 1040 * m.a - r.left}px`; calc.style.top = `${m.f + 430 * m.d - r.top}px`;
+        calc.style.left = `${m.e + 1040 * m.a - r.left}px`; calc.style.top = `${m.f + 460 * m.d - r.top}px`;
         calc.style.transform = `translate(-50%, -50%) scale(${m.a * 260 / 330})`;
       };
       place(); addEventListener('resize', place);
@@ -765,6 +765,7 @@
       const my = token, DIM = '#3d3a35';
       H[1].style.display = H[2].style.display = 'none'; // 6번은 큰 제목 한 줄만
       layer.setAttribute('transform', 'translate(0 -30)'); // 아래 단추와 떨어지게 전체를 위로
+      H[0].setAttribute('y', 152); // 큰 제목만 아래 그림 쪽으로 내림 (위 장면 목록과 떨어지게)
       dockAt(632); // 단추 줄 높이를 트랜지스터 장면과 같게
       const CL = 250, CR = 850; // 왼쪽(깃발)·오른쪽(양자) 가운데. 자물쇠가 오른쪽에 붙어도 화면 가운데에 오게 왼쪽으로 당김
       el('line', { x1: 575, x2: 575, y1: 215, y2: 660, stroke: 'rgba(244,241,234,.12)', 'stroke-width': 2 }, layer);
