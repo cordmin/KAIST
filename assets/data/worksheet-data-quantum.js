@@ -409,7 +409,7 @@ window.worksheetModalData.quantum = {
 </tbody>
 </table>
 <h3 style="margin:1.8rem 0 .7rem;font-size:1rem">2. 「2 레이저로 1+1 계산하기」에서 계산 전후의 상태를 기록하세요.</h3>
-<p>「원자 식히기」 → 「상태 준비하기」를 누르고 첫 행을 쓰세요. 계산 선택에서 「1+1」을 고른 뒤 「계산 넣기」를 누르고, 동작이 끝나면 둘째 행을 쓰세요.</p>
+<p>「원자 준비하기」를 누르고 첫 행을 쓰세요. 이어 「1 + 1 넣기」 → 「받아올림 만들기」 → 「자리 답 만들기」를 누르고 둘째 행을 쓰세요.</p>
 <table class="data-table text-center">
 <thead>
 <tr>
@@ -421,7 +421,7 @@ window.worksheetModalData.quantum = {
 </thead>
 <tbody>
 <tr>
-<td>상태 준비하기 후</td>
+<td>원자 준비하기 후</td>
 <td>
 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
 </td>
@@ -435,7 +435,7 @@ window.worksheetModalData.quantum = {
 
 
 <tr>
-<td>계산 넣기 후</td>
+<td>자리 답 만들기 후</td>
 <td>
 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
 </td>
@@ -448,71 +448,13 @@ window.worksheetModalData.quantum = {
 </tr>
 </tbody>
 </table>
-<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">3. 「확인용 빛 비추기」를 누르고 답을 읽으세요.</h3>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">3. 「결과 확인하기」를 누르고 답을 읽으세요.</h3>
 <p>오른쪽 원자의 받아올림 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력"> · 가운데 원자의 자리 답 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력"> → 이진수 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="10" aria-label="관찰 결과 입력"> = 십진수 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="2" aria-label="관찰 결과 입력">
 </p>
 <p>답은 오른쪽 원자(받아올림)를 앞자리, 가운데 원자(자리 답)를 뒷자리로 읽습니다. 왼쪽 원자의 1을 답에 포함하지 않는 까닭을 쓰세요.</p>
 <textarea class="ws-textarea" rows="2" style="width:100%" aria-label="첫째 원자의 역할" data-answer="첫째 원자는 입력 1을 보관한다. 답은 받아올림과 자리 답 두 원자만 읽는다.">
 </textarea>
-<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">4. 계산 선택을 「순서 바꾸기」로 바꾸면 답이 어떻게 달라지나요?</h3>
-<p>「순서 바꾸기」를 고르고 「계산 넣기」 → 「확인용 빛 비추기」를 누르세요. 앞서 실행한 「1+1」과 비교하세요. 세 원자 상태는 화면의 왼쪽 → 가운데 → 오른쪽 순서로 적으세요.</p>
-<table class="data-table text-center">
-<thead>
-<tr>
-<th>순서</th>
-<th>마지막 세 원자 상태</th>
-<th>읽은 답</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1+1<br>받아올림 → 자리 답</td>
-<td>
-<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="101" aria-label="관찰 결과 입력">
-</td>
-<td>
-<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="2" aria-label="관찰 결과 입력">
-</td>
-</tr>
-<tr>
-<td>순서 바꾸기<br>자리 답 → 받아올림</td>
-<td>
-<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="100" aria-label="관찰 결과 입력">
-</td>
-<td>
-<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
-</td>
-</tr>
-</tbody>
-</table>
-<p>가운데 원자가 0으로 바뀌기 전에 받아올림을 남겨야 하는 까닭을 설명하세요.</p>
-<textarea class="ws-textarea" rows="3" style="width:100%" aria-label="순서가 중요한 까닭" data-answer="둘째 입력을 바꾸기 전에 두 입력이 모두 1이라는 정보를 받아올림에 남겨야 한다.">
-</textarea>
-<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">5. 「1+1」로 돌아와 왼쪽 원자를 선택하고 레이저를 쏘세요.</h3>
-<p>매 실험은 「상태 준비하기」로 모두 0으로 맞춘 뒤 시작하세요. 왼쪽 원자를 눌러 선택하고, 아래 시간의 레이저를 한 번 쏘세요. 왼쪽 원자의 상태만 기록하세요. 5μs는 100만분의 5초입니다.</p>
-<table class="data-table text-center">
-<thead>
-<tr>
-<th>쏜 시간</th>
-<th>측정 전 상태</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>10μs</td>
-<td>
-<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
-</td>
-</tr>
-<tr>
-<td>5μs</td>
-<td>
-<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="중첩" aria-label="관찰 결과 입력">
-</td>
-</tr>
-</tbody>
-</table>
-<p>5μs 실험 뒤 「확인용 빛 비추기」를 눌렀을 때 왼쪽 원자에서 읽힌 값: <input class="ws-mini-input" style="width:70px" aria-label="측정 결과 0 또는 1"> (0 또는 1)</p>`,teacher:`<h3>관찰 결과와 예시 답안</h3>
+`,teacher:`<h3>관찰 결과와 예시 답안</h3>
 <p>1. 식히기=큰 열 진동 줄이기, 준비=0으로 맞추기, 레이저=상태 조작, 확인용 빛=측정.</p>
 <table class="data-table text-center">
 <thead>
@@ -550,10 +492,8 @@ window.worksheetModalData.quantum = {
 </tr>
 </tbody>
 </table>
-<p>2. 학생은 준비 후 000, 계산 완료 후 101을 기록한다. 110·111은 자동 진행 중의 상태이므로 별도 버튼으로 멈춰 기록하게 하지 않는다.</p>
-<p>3. 왼쪽 원자는 입력을 보관한다. 답은 오른쪽 원자의 받아올림 1을 앞자리, 가운데 원자의 자리 답 0을 뒷자리로 읽으므로 10=2이다.</p>
-<p>4. 정상 순서는 101을 남기고 답은 2이다. 역순은 100을 남기고 답은 0이다. 둘째를 바꾸기 전에 받아올림을 남겨야 한다.</p>
-<p>5. 0에서 10μs 후에는 1, 5μs 후에는 중첩이다. 중첩을 측정하면 0 또는 1 하나가 나온다. 측정 전 중첩과 측정 결과를 구별한다.</p>
+<p>2. 준비 후 000, 자리 답 만들기 후 101이다. 중간 과정은 110 → 111 → 101 순서로 진행된다.</p>
+<p>3. 왼쪽 원자는 입력을 보관한다. 오른쪽 원자의 받아올림 1을 앞자리, 가운데 원자의 자리 답 0을 뒷자리로 읽으면 10₂=2이다.</p>
 <h3>오개념 확인</h3>
 <p>세 원자의 기록 101을 정답 5로 읽지 않는다. 1+1은 양자 속도 이점의 증거가 아니다. 진동 전달과 위상은 선택 심화이며 기본 평가에서는 요구하지 않는다.</p>`}
 };
