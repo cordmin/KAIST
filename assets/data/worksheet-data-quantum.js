@@ -409,7 +409,7 @@ window.worksheetModalData.quantum = {
 </tbody>
 </table>
 <h3 style="margin:1.8rem 0 .7rem;font-size:1rem">2. 「2 레이저로 1+1 계산하기」에서 계산 전후의 상태를 기록하세요.</h3>
-<p>「원자 준비하기」를 누르고 첫 행을 쓰세요. 이어 「1 + 1 넣기」 → 「받아올림 만들기」 → 「자리 답 만들기」를 누르고 둘째 행을 쓰세요.</p>
+<p>「원자 식히기」 → 「상태 준비하기」를 누르고 첫 행을 쓰세요. 이어 「1 + 1 넣기」 → 「받아올림 만들기」 → 「자리 답 만들기」를 누르고 둘째 행을 쓰세요.</p>
 <table class="data-table text-center">
 <thead>
 <tr>
@@ -421,7 +421,7 @@ window.worksheetModalData.quantum = {
 </thead>
 <tbody>
 <tr>
-<td>원자 준비하기 후</td>
+<td>상태 준비하기 후</td>
 <td>
 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
 </td>
