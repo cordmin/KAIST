@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이온트랩 양자 프로세서 해부 | 양자 4차시 가상실험실</title>
+<style>
+:root{color-scheme:dark;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;--ink:#f4f1ea;--gold:#e2bd72}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05060a;color:var(--ink)}
+iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.title{position:absolute;left:28px;top:22px;pointer-events:none;z-index:2}
+.title small{color:var(--gold);font-size:.78rem;font-weight:800}
+.title h1{margin:.25rem 0 0;font-size:clamp(1.2rem,1.8vw,1.6rem);font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+.steps{position:absolute;left:50%;top:28px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,170px);gap:6px;margin:0;padding:0;list-style:none;z-index:3}
+.steps button{font:inherit;width:100%;display:grid;gap:9px;justify-items:center;padding:0;border:0;background:none;color:rgba(244,241,234,.45);font-size:.88rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:color .2s}
+.steps button::before{content:"";justify-self:stretch;height:5px;border-radius:3px;background:rgba(244,241,234,.14);transition:background .25s}
+.steps button.done::before{background:rgba(226,189,114,.5)}
+.steps button[aria-selected=true]::before{background:var(--gold)}
+.steps button[aria-selected=true],.steps button:hover{color:var(--ink)}
+.steps b{font-weight:800;color:rgba(244,241,234,.35);margin-right:.3rem}.steps button[aria-selected=true] b{color:var(--gold)}
+button:focus-visible{outline:2px solid white;outline-offset:5px}
+@media(max-width:1200px){.title h1{font-size:1.2rem}.steps{grid-template-columns:repeat(2,150px)}.steps button{font-size:.78rem}}
+@media(max-width:1000px){.steps{top:86px;grid-template-columns:repeat(2,minmax(140px,190px))}}
+@media(max-width:600px){.title{left:16px;top:18px}.title h1{font-size:1rem}.title small{font-size:.7rem}.steps{top:80px;grid-template-columns:repeat(2,145px)}}
+</style></head><body>
+<iframe role="tabpanel" id="screen" aria-labelledby="tab1" src="ion-hardware.html" title="원자와 레이저 탐구" allow="fullscreen"></iframe>
+<div class="title"><small>양자 4차시 가상실험실</small><h1>이온트랩 양자 프로세서 해부</h1></div>
+<div class="steps" role="tablist" aria-label="탐구 선택">
+<button role="tab" id="tab1" aria-selected="true" aria-controls="screen"><span><b>1</b>원자와 레이저</span></button>
+<button role="tab" id="tab2" aria-selected="false" aria-controls="screen"><span><b>2</b>레이저로 1+1 계산하기</span></button>
+</div>
+<script>
+const frame=document.getElementById('screen'),tabs=[document.getElementById('tab1'),document.getElementById('tab2')];
+frame.addEventListener('load',()=>frame.contentDocument.documentElement.classList.add('ion-embedded'));
+function select(i){
+ tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;t.classList.toggle('done',k<i)});
+ frame.src=i?'ion-addition.html':'ion-hardware.html';
+ frame.title=i?'레이저로 1+1 계산하기':'원자와 레이저 탐구';
+ frame.setAttribute('aria-labelledby',tabs[i].id);
+}
+tabs.forEach((b,i)=>{
+ b.onclick=()=>select(i);
+ b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-i;select(next);tabs[next].focus()}};
+});
+if(location.hash==='#addition')select(1);else tabs[1].tabIndex=-1;
+</script></body></html>

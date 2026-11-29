@@ -38,15 +38,15 @@ window.quantumLessonPlanHtml = `<div class="chrome-window" id="quantum-lesson-pl
                 <th style="text-align:center;">학습 목표</th>
                 <td colspan="3">
                   <strong>[지식·이해]</strong> 전자가 많은 분자일수록 계산해야 할 경우의 수가 2배씩 불어나는 까닭과, 비트와 큐비트(중첩)의 차이를 설명할 수 있다.<br>
-                  <strong>[과정·기능]</strong> 동전 돌리기 실험과 가상실험실을 통해 양자 컴퓨터와 일반 컴퓨터가 함께 분자의 가장 안정한 상태(바닥 상태)를 찾아가는 2인 3각 계산 과정을 설명할 수 있다.<br>
+                  <strong>[과정·기능]</strong> 동전·큐비트 비교와 깃발 계산기를 조작하고, 이온트랩에서 레이저로 1+1의 받아올림과 자리 답을 만드는 과정을 설명할 수 있다.<br>
                   <strong>[가치·태도]</strong> 양자 컴퓨터를 이용한 분자 계산이 기후 위기와 질병 극복에 기여할 수 있음을 알고, 과학·정보 융합 진로를 주도적으로 탐색한다.
                 </td>
               </tr>
               <tr>
                 <th style="text-align:center;">탐구방법</th>
-                <td>동전 조작 실험, 가상실험실(시뮬레이션), 2인 1조 알고리즘 역할극, 분자 설계 스타트업 기획 프로젝트</td>
+                <td>동전·큐비트 비교, 깃발 계산 규칙 탐구, 이온 상태 조작과 계산 순서 비교</td>
                 <th style="text-align:center;">준비물</th>
-                <td>스마트기기, 동전(학생당 1개), 역할 카드(양자 컴퓨터 / 고전 컴퓨터), 스타트업 기획서 양식</td>
+                <td>인터넷 연결 기기, 동전(학생당 1개), 활동지, 필기도구</td>
               </tr>
             </table>
 
@@ -93,7 +93,7 @@ window.quantumLessonPlanHtml = `<div class="chrome-window" id="quantum-lesson-pl
                     • 적은 에너지로 비료를 만드는 촉매 아이디어
                   </td>
                   <td>
-                    <strong>[A]</strong> 화학 반응에서 원자 배열이 변할 때 에너지가 출입함을 이해하고, 두 컴퓨터의 2인 3각 계산이 분자의 가장 안정한 상태(바닥 상태)를 찾아가는 과정을 화학 결합과 연결하여 서술함.<br>
+                    <strong>[A]</strong> 화학 반응에서 원자 배열이 변할 때 에너지가 출입함을 이해하고, 양자 컴퓨터를 이용한 분자 계산이 안정한 상태 탐색에 쓰일 수 있음을 읽기 자료와 연결하여 서술함.<br>
                     <strong>[B]</strong> 화학 반응 시 에너지가 출입함을 설명함.<br>
                     <strong>[C]</strong> 화학 반응으로 물질이 변함을 안다.
                   </td>
@@ -106,10 +106,10 @@ window.quantumLessonPlanHtml = `<div class="chrome-window" id="quantum-lesson-pl
                   </td>
                   <td>
                     • 0 또는 1인 비트 vs 도는 동전에 비유한 큐비트(중첩)<br>
-                    • 양자 컴퓨터와 일반 컴퓨터가 번갈아 계산하는 2인 3각 계산
+                    • 깃발 계산기의 AND·XOR 규칙과 이온트랩의 단계별 상태 조작
                   </td>
                   <td>
-                    <strong>[A]</strong> 비트와 큐비트의 차이(중첩)를 비교하고, 양자 컴퓨터가 모든 문제가 아니라 분자 계산처럼 잘 맞는 문제에서 강함을 설명하며 2인 3각 계산의 반복 과정을 분석함.<br>
+                    <strong>[A]</strong> 비트와 큐비트의 차이(중첩)를 비교하고, 양자 컴퓨터가 모든 문제가 아니라 분자 계산처럼 잘 맞는 문제에서 강함을 설명하며 이온트랩 계산의 준비·조작·측정 과정을 분석함.<br>
                     <strong>[B]</strong> 큐비트가 중첩 상태임을 동전 비유로 설명함.<br>
                     <strong>[C]</strong> 컴퓨터가 0과 1을 씀을 안다.
                   </td>
@@ -125,10 +125,10 @@ window.quantumLessonPlanHtml = `<div class="chrome-window" id="quantum-lesson-pl
                   </td>
                   <td>
                     • 3대 지구 과제(비료, 배터리, 신약) 해결<br>
-                    • 양자 컴퓨터를 이용한 분자 설계 기획
+                    • 양자 계산 장치의 역할과 기술적 한계 탐구
                   </td>
                   <td>
-                    <strong>[A]</strong> 양자 컴퓨터를 이용한 분자 계산이 기후 위기와 의학에 기여하는 구체적 해결책을 창의적으로 기획하고 진로 포부를 논리적으로 밝힘.<br>
+                    <strong>[A]</strong> 양자 컴퓨터를 이용한 분자 계산의 활용 가능성과 현재 장치의 한계를 구별하여 설명하고 관련 직업을 탐색함.<br>
                     <strong>[B]</strong> 양자 컴퓨터가 신소재 개발에 미치는 영향을 설명함.<br>
                     <strong>[C]</strong> 첨단 과학기술의 유용성을 인식함.
                   </td>
@@ -511,8 +511,8 @@ window.quantumLessonPlanHtml = `<div class="chrome-window" id="quantum-lesson-pl
                         <span class="plan-card-badge"><b>차시 예고</b><i>3분</i></span>
                       </div>
                       <p style="margin:0; color:#334155;">
-                        • <strong>[3차시 예고]</strong> 환상의 2인 3각 달리기: 두 컴퓨터가 함께 찾는 화학 결합의 바닥 상태<br>
-                        • 양자 컴퓨터와 슈퍼컴퓨터가 서로 발을 묶고 가장 깊은 골짜기를 찾아가는 협동 알고리즘 예고
+                        • <strong>[3차시 예고]</strong> 깃발 사람 계산기: 깃발은 어떻게 계산이 될까?<br>
+                        • 깃발로 수를 나타내고, 계산 규칙을 연결해 받아올림을 만드는 과정 예고
                       </p>
                     </div>
                   </td>
@@ -527,375 +527,355 @@ window.quantumLessonPlanHtml = `<div class="chrome-window" id="quantum-lesson-pl
             </table>
           </div>
 
-          <!-- [탭 4]: 3차시 -->
-          <div class="chrome-tab-panel" role="tabpanel">
-            <div style="margin-bottom:0.75rem;">
-              <h3 style="color:#1e293b; font-size:1.2rem; margin:0;">[3차시] 환상의 2인 3각 달리기: 두 컴퓨터가 함께 찾는 화학 결합의 바닥 상태</h3>
-            </div>
-
-            <!-- [3차시] 통합 수업 지도안 표 -->
-            <table class="data-table" style="font-size:0.88rem; margin:0.5rem 0 1.25rem 0;">
-              <colgroup>
-                <col style="width: 7%;">
-                <col style="width: 41%;">
-                <col style="width: 8%;">
-                <col style="width: 23%;">
-                <col style="width: 21%;">
-              </colgroup>
-              <tbody>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">성취기준</th>
-                  <td colspan="4">
-                    <strong>[9과16-01]</strong> 화학 변화에서 새로운 물질 생성<br>
-                    <strong>[9과16-06]</strong> 화학 반응에서 열에너지 출입<br>
-                    <strong>[9정02-02]</strong> 문제 해결 알고리즘과 시뮬레이션 모델링
-                  </td>
-                </tr>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">학습 목표</th>
-                  <td colspan="4">분자는 에너지가 가장 낮은 '바닥 상태'에서 가장 안정함을 이해하고, 양자 컴퓨터와 일반 컴퓨터가 함께 바닥 상태를 찾아가는 2인 3각 계산을 2인 1조 역할극으로 설명할 수 있다.</td>
-                </tr>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">탐구방법</th>
-                  <td>2인 1조 협동 역할극(양자 컴퓨터 역할 + 일반 컴퓨터 역할), 가상실험실 [바닥 상태 찾기 시뮬레이터] 조작, 에너지 지형도 탐색</td>
-                  <th style="text-align:center; white-space:nowrap;">준비물</th>
-                  <td colspan="2">2인 3각 벨크로 밴드, 에너지 지형도 매트, 태블릿(가상실험실), 활동지</td>
-                </tr>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">주의사항</th>
-                  <td>신체 활동 시 교실 통로 안전 공간 확보. 양자 컴퓨터 역할(에너지 측정)과 일반 컴퓨터 역할(다음 걸음 결정)의 반복을 몸으로 익히도록 역할 교대 실습</td>
-                  <th style="text-align:center; white-space:nowrap;">수업자료</th>
-                  <td colspan="2">
-                    <div style="display:inline-flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
-                      <button type="button" class="plan-material-btn primary" onclick="openWorksheetModal('quantum', 3, 'student')">
-                        <i data-lucide="file-text"></i> <span>활동지</span>
-                      </button>
-                      <button type="button" class="plan-material-btn btn-presentation" onclick="openPresentationModal('quantum', 3)">
-                        <i data-lucide="presentation"></i> <span>슬라이드</span>
-                      </button>
-                      <button type="button" class="plan-material-btn btn-virtual-lab" onclick="switchPackageView('quantum', 'lab')">
-                        <i data-lucide="flask-conical"></i> <span>가상실험실</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                <tr style="background-color:#f1f5f9;">
-                  <th style="text-align:center; white-space:nowrap;">단계</th>
-                  <th colspan="3" style="text-align:center;">교수·학습 활동</th>
-                  <th style="text-align:center;">지도상 유의점 및 평가</th>
-                </tr>
-
-                <!-- 도입 -->
-                <tr>
-                  <td style="text-align:center; vertical-align:middle; white-space:nowrap; background-color:#f1f5f9;"><strong>도입</strong></td>
-                  <td colspan="3">
-                    <!-- 카드 1: 동기 유발 3분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>동기 유발</b><i>3분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • 굴러가는 공과 안개 자욱한 산골짜기 비유 제시
-                      </p>
-                      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; padding:0.4rem 0.65rem; font-size:0.84rem; margin-top:0.35rem; color:#334155;">
-                        <strong>[교사 발문]</strong> "언덕 위에 공을 놓으면 왜 스스로 굴러떨어질까요? 안개로 앞이 안 보이는 깊은 산에서 가장 낮은 골짜기를 어떻게 찾을까요?"<br>
-                        <strong>[학생 반응]</strong> "에너지가 가장 낮은 곳으로 가려는 성질 때문입니다!", "발밑의 경사면을 확인하며 조금씩 내려가 봅니다!"
-                      </div>
-                    </div>
-
-                    <!-- 카드 2: 학습 목표 안내 2분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>학습 목표 안내</b><i>2분</i></span>
-                      </div>
-                      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; padding:0.45rem 0.65rem; font-size:0.83rem; color:#334155; line-height:1.5;">
-                        <div style="margin-bottom:0.35rem;">
-                          <strong>[문제 인식]</strong> "분자는 에너지가 가장 낮은 '바닥 상태'에서 가장 안정한데, 슈퍼컴퓨터 혼자 찾기 어려운 이 지점을 양자 컴퓨터와 어떻게 함께 찾을까?"
-                        </div>
-                        <div>
-                          <strong>[학습 목표]</strong> 바닥 상태의 뜻을 이해하고, 양자 컴퓨터와 일반 컴퓨터가 협력하는 2인 3각 계산의 원리를 2인 1조 역할극으로 설명할 수 있다.
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="plan-note-card">
-                      <i data-lucide="alert-triangle"></i>
-                      <span>2인 3각 활동 전 교실 바닥의 가방과 의자를 정리하여 통행 안전 공간 사전 확보.</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 전개 -->
-                <tr>
-                  <td style="text-align:center; vertical-align:middle; white-space:nowrap; background-color:#f1f5f9;"><strong>전개</strong></td>
-                  <td colspan="3">
-                    <!-- 카드 1: 바닥 상태와 화학 결합 8분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>개념 탐구</b><i>8분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • <strong>바닥 상태:</strong> 원자핵끼리 밀어내는 힘과, 전자와 원자핵이 끌어당기는 힘이 균형을 이루어 에너지가 가장 낮은 상태<br>
-                        • 두 원자가 너무 가까우면 원자핵끼리 밀어내고, 너무 멀면 끌어당기는 힘이 약해져 결합이 끊어짐 ➔ 에너지가 가장 낮은 거리(수소 분자: 약 0.074 nm)에서 가장 안정하게 결합
-                      </p>
-                    </div>
-
-                    <!-- 카드 2: 2인 1조 2인 3각 역할극 12분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>협동 역할극</b><i>12분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • <strong>[신체 활동] 2인 3각 역할극:</strong> 벨크로 밴드로 발을 묶고 짝과 협동 (교사 참고: 전문가들은 이 계산 방법을 VQE라고 부름. 학생에게는 이름을 강조하지 않음)<br>
-                        - <strong>학생 A (양자 컴퓨터 역할):</strong> 지금 서 있는 자리의 에너지를 재서 "지금 에너지 -0.63!" 보고<br>
-                        - <strong>학생 B (일반 컴퓨터 역할):</strong> 값을 보고 에너지가 더 낮아지는 쪽을 골라 "오른쪽으로 한 걸음!" 지시<br>
-                        - <strong>반복:</strong> 에너지가 더는 낮아지지 않을 때까지 반복하여 골짜기 바닥(수소 분자: -1.137)에 도착 (에너지 단위는 생략)
-                      </p>
-                    </div>
-
-                    <!-- 카드 3: 시뮬레이터 조작 및 변분 원리 12분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>시뮬레이션 & 원리</b><i>12분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • <strong>가상실험실 바닥 상태 찾기 시뮬레이터 조작:</strong> 태블릿에서 수소 분자의 두 원자 사이 거리를 바꾸며 에너지 곡선의 가장 낮은 곳을 찾아가는 과정 확인<br>
-                        • <strong>2인 3각 계산의 안전장치:</strong> 이 방법으로 계산한 에너지는 진짜 바닥 상태 에너지보다 낮게 나올 수 없으므로, 더 낮은 값이 나올수록 정답에 더 가까워짐 (다만 작은 웅덩이에 갇히지 않도록 여러 출발점에서 시도함)
-                      </p>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="plan-note-card">
-                      <i data-lucide="alert-triangle"></i>
-                      <span><strong>[협동학습]</strong> 양자 컴퓨터 역할과 일반 컴퓨터 역할을 번갈아 체험하며 반복 과정을 몸소 이해하도록 지도.</span>
-                    </div>
-                    <div class="plan-note-card">
-                      <i data-lucide="pencil"></i>
-                      <span>활동지 2번 2인 3각 계산 3단계 순서도(양자 컴퓨터가 에너지 측정 ➔ 일반 컴퓨터가 다음 걸음 결정 ➔ 바닥 상태 도달)를 정확히 서술하는지 점검.</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 정리 -->
-                <tr>
-                  <td style="text-align:center; vertical-align:middle; white-space:nowrap; background-color:#f1f5f9;"><strong>정리</strong></td>
-                  <td colspan="3">
-                    <!-- 카드 1: 핵심 정리 5분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>핵심 정리</b><i>5분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • 2인 3각 계산의 반복 과정과 안전장치 요약<br>
-                        • 지금의 양자 컴퓨터는 아직 작고 오류가 많아 일반 컴퓨터와 2인 3각으로 일하는 이유 확인
-                      </p>
-                    </div>
-
-                    <!-- 카드 2: 차시 예고 3분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>차시 예고</b><i>3분</i></span>
-                      </div>
-                      <p style="margin:0; color:#334155;">
-                        • <strong>[4차시 예고]</strong> 양자 화학 시뮬레이션 기반 분자 설계 프로젝트<br>
-                        • 비커 없이 컴퓨터로 3대 지구 과제(비료, 배터리, 신약)를 해결할 분자를 기획하는 프로젝트 예고
-                      </p>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="plan-note-card">
-                      <i data-lucide="pencil"></i>
-                      <span>활동지 3차시 순서도 작성 확인 및 4차시 모둠(4인 1조) 사전 구성.</span>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- [탭 5]: 4차시 -->
-          <div class="chrome-tab-panel" role="tabpanel">
-            <div style="margin-bottom:0.75rem;">
-              <!-- 4차시 지도안 -->
-              <h3 style="color:#1e293b; font-size:1.2rem; margin:0;">[4차시] 양자 화학 시뮬레이션 기반 분자 설계 프로젝트</h3>
-            </div>
-
-            <!-- [4차시] 통합 수업 지도안 표 -->
-            <table class="data-table" style="font-size:0.88rem; margin:0.5rem 0 1.25rem 0;">
-              <colgroup>
-                <col style="width: 7%;">
-                <col style="width: 41%;">
-                <col style="width: 8%;">
-                <col style="width: 23%;">
-                <col style="width: 21%;">
-              </colgroup>
-              <tbody>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">성취기준</th>
-                  <td colspan="4">
-                    <strong>[9과01-02]</strong> 첨단 과학기술이 가져올 미래 사회의 변화<br>
-                    <strong>[9과16-01]</strong> 물리 변화와 화학 변화에서 새로운 물질 생성<br>
-                    <strong>[9과23-01]</strong> 과학기술 발달과 미래 사회 직업 변화
-                  </td>
-                </tr>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">학습 목표</th>
-                  <td colspan="4">양자 컴퓨터를 이용한 분자 계산이 식량·에너지·질병 등 3대 지구 과제 해결에 도움을 줄 수 있음을 알고, 모둠별로 미래 분자 설계 스타트업 기획서를 작성·발표할 수 있다.</td>
-                </tr>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">탐구방법</th>
-                  <td>지구 과제 해결 모둠 프로젝트, 스타트업 기획서 작성, 2분 발표 및 모둠 상호 평가</td>
-                  <th style="text-align:center; white-space:nowrap;">준비물</th>
-                  <td colspan="2">스마트기기, 스타트업 기획서 양식, 발표 평가 기준표, 3대 과제 안내 자료</td>
-                </tr>
-                <tr>
-                  <th style="text-align:center; white-space:nowrap;">주의사항</th>
-                  <td>막연한 상상에 그치지 않고 질소 분자의 단단한 세 겹 결합(N≡N) 끊기, 리튬 이온이 잘 지나가는 고체 속 길, 질병 단백질의 홈에 꼭 맞는 약 분자 등 과학 원리와 연결하여 기획하도록 지도. 양자 컴퓨터는 아직 발전 중인 기술임을 함께 안내</td>
-                  <th style="text-align:center; white-space:nowrap;">수업자료</th>
-                  <td colspan="2">
-                    <div style="display:inline-flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
-                      <button type="button" class="plan-material-btn primary" onclick="openWorksheetModal('quantum', 4, 'student')">
-                        <i data-lucide="file-text"></i> <span>활동지</span>
-                      </button>
-                      <button type="button" class="plan-material-btn btn-presentation" onclick="openPresentationModal('quantum', 4)">
-                        <i data-lucide="presentation"></i> <span>슬라이드</span>
-                      </button>
-                      <button type="button" class="plan-material-btn btn-virtual-lab" onclick="switchPackageView('quantum', 'lab')">
-                        <i data-lucide="flask-conical"></i> <span>가상실험실</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                <tr style="background-color:#f1f5f9;">
-                  <th style="text-align:center; white-space:nowrap;">단계</th>
-                  <th colspan="3" style="text-align:center;">교수·학습 활동</th>
-                  <th style="text-align:center;">지도상 유의점 및 평가</th>
-                </tr>
-
-                <!-- 도입 -->
-                <tr>
-                  <td style="text-align:center; vertical-align:middle; white-space:nowrap; background-color:#f1f5f9;"><strong>도입</strong></td>
-                  <td colspan="3">
-                    <!-- 카드 1: 동기 유발 3분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>동기 유발</b><i>3분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • 컴퓨터 속에서 분자를 미리 실험해 보는 '가상 실험실' 소개
-                      </p>
-                      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; padding:0.4rem 0.65rem; font-size:0.84rem; margin-top:0.35rem; color:#334155;">
-                        <strong>[교사 발문]</strong> "위험한 화학 약품과 폭발 위험 없이, 컴퓨터 속에서 분자를 자유자재로 조립해 지구 온난화를 멈출 수 있다면 어떨까요?"<br>
-                        <strong>[학생 반응]</strong> "위험하지 않게 좋은 약 후보를 빨리 찾을 수 있어요!", "진짜 과학자가 된 기분이에요!"
-                      </div>
-                    </div>
-
-                    <!-- 카드 2: 프로젝트 안내 2분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>프로젝트 선언</b><i>2분</i></span>
-                      </div>
-                      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; padding:0.45rem 0.65rem; font-size:0.83rem; color:#334155; line-height:1.5;">
-                        <div style="margin-bottom:0.35rem;">
-                          <strong>[문제 인식]</strong> "인류의 3대 지구 과제(식량, 청정 에너지, 질병)를 해결할 분자 설계 스타트업을 우리 손으로 세운다면?"
-                        </div>
-                        <div>
-                          <strong>[학습 목표]</strong> 양자 컴퓨터를 이용한 분자 계산의 가치를 알고, 모둠별로 미래 분자 설계 스타트업 기획서를 작성·발표할 수 있다.
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="plan-note-card">
-                      <i data-lucide="alert-triangle"></i>
-                      <span>학생들에게 '대표'와 '양자 화학 연구원' 역할을 부여하여 자긍심과 주도성 고취.</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 전개 -->
-                <tr>
-                  <td style="text-align:center; vertical-align:middle; white-space:nowrap; background-color:#f1f5f9;"><strong>전개</strong></td>
-                  <td colspan="3">
-                    <!-- 카드 1: 3대 지구 과제 심층 분석 10분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>해결 과제 분석</b><i>10분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • <strong>3대 지구 과제와 화학 결합의 원리:</strong><br>
-                        1) <strong>친환경 비료:</strong> 지금은 약 400~500℃, 200기압 안팎의 높은 온도와 압력으로 공기 속 질소를 비료 원료(암모니아)로 바꾸며 세계 에너지의 약 1~2%를 씀. 콩과 식물 뿌리의 세균은 상온에서도 질소의 세 겹 결합(N≡N)을 끊으므로, 그 비밀을 양자 컴퓨터로 계산해 상온 촉매를 설계하는 것이 목표<br>
-                        2) <strong>안전한 배터리:</strong> 불이 붙기 쉬운 액체 전해질 대신, 리튬 이온($\\mathrm{Li^+}$)이 잘 지나가는 고체 전해질 구조를 찾아 화재 위험을 크게 줄이기<br>
-                        3) <strong>맞춤형 신약:</strong> 질병을 일으키는 단백질의 홈에 꼭 맞는 약 분자를 컴퓨터로 미리 찾아 신약 개발 기간과 비용을 줄이기
-                      </p>
-                    </div>
-
-                    <!-- 카드 2: 스타트업 CEO 기획서 구안 14분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>창업 기획</b><i>14분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • <strong>[모둠 프로젝트] 분자 설계 스타트업 기획서 작성:</strong><br>
-                        - 4인 1조 모둠별 역할 분담 (대표, 양자 화학 연구원, 분자 설계 담당, 환경 가치 평가 담당)<br>
-                        - 3대 과제 중 1개 선택, 회사 이름 짓기, 분자 아이디어의 과학 원리와 사회·환경적 기대 효과 쓰기<br>
-                        - 예시(가상 회사 '퀀텀 카탈리스트': 상온 비료 촉매로 비료 공장의 에너지 사용과 온실가스 배출 줄이기) 참고
-                      </p>
-                    </div>
-
-                    <!-- 카드 3: 2분 발표하기 & 상호 투자 심사 8분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>발표하기</b><i>8분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • 모둠별 2분 발표하기<br>
-                        • <strong>모의 투자 심사:</strong> 과학적 타당성(A/B/C)과 환경·사회 가치(A/B/C) 평가 기준표를 바탕으로 다른 모둠 스타트업에 모의 투자 점수 주기
-                      </p>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="plan-note-card">
-                      <i data-lucide="pencil"></i>
-                      <span><strong>[생태전환교육]</strong> 탄소 중립, 기후 위기 극복, 인류 보건과의 연계성을 핵심 평가 지표로 반영.</span>
-                    </div>
-                    <div class="plan-note-card">
-                      <i data-lucide="pencil"></i>
-                      <span><strong>[산출물평가]</strong> 기획서의 과학적 원리 접목도와 사회적 파급력을 구체적 평가 기준으로 다면 평가.</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 정리 -->
-                <tr>
-                  <td style="text-align:center; vertical-align:middle; white-space:nowrap; background-color:#f1f5f9;"><strong>정리</strong></td>
-                  <td colspan="3">
-                    <!-- 카드 1: 종합 평가 및 진로 탐색 5분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>진로 탐색</b><i>5분</i></span>
-                      </div>
-                      <p style="margin:0 0 0.35rem 0; color:#334155;">
-                        • 모의 투자 심사 결과 공유 및 우수 스타트업 격려<br>
-                        • <strong>미래 융합 진로 탐색:</strong> 양자 소프트웨어 개발자, 계산 화학자, 녹색 기술 창업가
-                      </p>
-                    </div>
-
-                    <!-- 카드 2: 전 과정 완주 축하 3분 -->
-                    <div class="plan-card">
-                      <div class="plan-card-header">
-                        <span class="plan-card-badge"><b>과정 완주</b><i>3분</i></span>
-                      </div>
-                      <p style="margin:0; color:#334155;">
-                        • <strong>[양자 모듈 4차시 완주]</strong> 지수 폭발에서 출발하여 큐비트 중첩, 2인 3각 계산, 분자 설계 스타트업 프로젝트까지 성실히 탐구한 학생들을 축하하고 KAIST CPRL 청소년 아카데미 수료 선언
-                      </p>
-                    </div>
-                  </td>
-                  <td></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-        </div>`;
+<div class="chrome-tab-panel" role="tabpanel">
+<div style="margin-bottom:.75rem">
+<h3 style="color:#1e293b;font-size:1.2rem;margin:0">[3차시] 깃발 사람 계산기: 깃발은 어떻게 계산이 될까?</h3>
+</div>
+<table class="data-table" style="font-size:.88rem;margin:.5rem 0 1.25rem;background:#fff;color:#111827">
+<colgroup>
+<col style="width:7%">
+<col style="width:41%">
+<col style="width:8%">
+<col style="width:23%">
+<col style="width:21%">
+</colgroup>
+<tbody>
+<tr>
+<th style="white-space:nowrap;text-align:center">성취기준</th>
+<td colspan="4">
+<strong>[9정01-03]</strong> 2진수 데이터 표현<br>
+<strong>[9정02-02]</strong> 문제 해결 알고리즘과 시뮬레이션 모델링</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">학습 목표</th>
+<td colspan="4">깃발의 두 상태로 수를 표현하고, AND와 XOR를 연결해 덧셈의 자리 답과 받아올림을 설명할 수 있다.</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">탐구방법</th>
+<td>깃발 상태 조작, 입력·출력 비교, 덧셈 회로의 신호 경로 추적</td>
+<th style="white-space:nowrap;text-align:center">준비물</th>
+<td colspan="2">인터넷 연결 기기(개인 또는 2인 1대), 활동지, 필기도구</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">주의사항</th>
+<td>입력의 이진수와 우리가 읽는 십진수를 구별한다. 덧셈 탐구에 집중하며 사칙연산 전체의 회로 해설은 확장 활동으로 둔다.</td>
+<th style="white-space:nowrap;text-align:center">수업자료</th>
+<td colspan="2">
+<div style="display:flex;gap:.45rem;flex-wrap:wrap">
+<button class="plan-material-btn primary" onclick="openWorksheetModal('quantum',3,'student')">활동지</button>
+<button class="plan-material-btn btn-presentation" onclick="openPresentationModal('quantum',3)">슬라이드</button>
+<button class="plan-material-btn btn-virtual-lab" onclick="openVirtualLabModal('q3')">가상실험실</button>
+</div>
+</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">단계</th>
+<th colspan="3">교수·학습 활동</th>
+<th style="white-space:nowrap;text-align:center">지도상 유의점 및 평가</th>
+</tr>
+<tr>
+<td style="text-align:center;vertical-align:middle">
+<strong>도입</strong>
+</td>
+<td colspan="3">
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>동기 유발</b>
+<i>3분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">시뮬레이션의 첫 장면에서 깃발 하나를 올리고 내린다. 깃발 네 개로 나타낸 수가 어떻게 달라지는지 먼저 예상한 뒤 확인한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “깃발에는 올림과 내림 두 가지 상태만 있는데, 3이나 4도 나타낼 수 있을까요?”<br>
+<strong>[예상 학생 반응]</strong> “깃발을 여러 개 사용하고, 위치마다 다른 값을 정하면 됩니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>학습 목표 안내</b>
+<i>2분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">오늘의 탐구 질문을 제시한다. 깃발로 수를 나타내기 → 계산 규칙 비교하기 → 받아올림 경로 찾기 순서로 활동한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “계산기의 덧셈을 사람의 깃발 동작으로 설명할 수 있을까요?”<br>
+<strong>[예상 학생 반응]</strong> “각 사람이 정해진 규칙에 따라 깃발을 바꾸면 될 것 같습니다.”</div>
+</div>
+</td>
+<td>
+<div class="plan-note-card">
+<span>학생의 예상은 먼저 듣고, 실행 결과로 확인한다.</span>
+</div>
+</td>
+</tr>
+<tr>
+<td style="text-align:center;vertical-align:middle">
+<strong>전개</strong>
+</td>
+<td colspan="3">
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>깃발로 수 나타내기</b>
+<i>10분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">① 「깃발로 숫자」에서 오른쪽부터 1·2·4·8의 자리를 확인한다.<br>② 3을 만들고(0011), 4를 만들 때(0100) 어떤 깃발을 바꾸는지 기록한다.<br>③ 0011을 십진수 3으로 읽고, 왼쪽으로 갈수록 자리 값이 두 배가 되는 규칙을 설명한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “0011에서 맨 오른쪽 깃발만 내리면 수는 얼마가 될까요?”<br>
+<strong>[예상 학생 반응]</strong> “0010이 되므로 2입니다. 오른쪽 끝은 1의 자리입니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>게이트와 받아올림</b>
+<i>15분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">① 「게이트」에서 AND와 XOR의 입력을 00·01·10·11로 바꿔 활동지 표를 완성한다.<br>② 「사람 계산기」에서 기본 입력 3+1을 실행하고, 1의 자리 답과 받아올림을 구별한다.<br>③ 입력 깃발을 눌러 1+1로 바꿔 실행한다. 두 입력이 모두 1일 때 XOR의 출력 0과 AND의 출력 1이 각각 어디에 쓰이는지 신호 경로로 짚는다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “1+1에서 XOR는 0인데, 왜 계산 결과가 0으로 끝나지 않을까요?”<br>
+<strong>[예상 학생 반응]</strong> “AND가 받아올림 1을 다음 자리로 보내므로 이진수 10, 즉 2가 됩니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>계산 규칙에서 실제 장치로</b>
+<i>10분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">① 3+1을 다시 실행해 1의 자리에서 2의 자리, 4의 자리까지 받아올림이 이어지는 경로를 추적한다.<br>② 「버튼 계산기」에서 3+1=4를 확인하고 같은 계산 규칙이 연결되는지 살핀다.<br>③ 「트랜지스터」에서 입력을 바꾸며 전류가 통과하거나 막히는 모습을 관찰한다. 깃발의 두 상태와 대응시켜 설명한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “실제 컴퓨터 안에서 작은 사람들이 깃발을 들고 있을까요?”<br>
+<strong>[예상 학생 반응]</strong> “사람과 깃발은 비유입니다. 실제 회로는 전압과 전류로 구별되는 상태를 사용합니다.”</div>
+</div>
+</td>
+<td>
+<div class="plan-note-card">
+<span>자리 값이 어려운 학생에게 오른쪽부터 1·2·4·8을 적은 보조표를 제공한다. 입력을 바꾸기 전에 값을 말하게 한다.</span>
+</div>
+<div class="plan-note-card">
+<span>AND는 둘 다 1일 때 1, XOR는 둘이 다를 때 1이다. 11 입력에서 두 출력의 역할을 말로 구별하는지 확인한다.</span>
+</div>
+<div class="plan-note-card">
+<span>3+1의 결과는 100이다. 1의 자리 출력 0만 보고 답을 판단하지 않도록 세 자리 답을 함께 읽게 한다.</span>
+</div>
+</td>
+</tr>
+<tr>
+<td style="text-align:center;vertical-align:middle">
+<strong>정리</strong>
+</td>
+<td colspan="3">
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>핵심 정리와 확인</b>
+<i>3분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">활동지의 AND·XOR 표와 1+1·3+1의 이진수 결과를 확인한다. 학생이 받아올림 신호 한 경로를 짚으며 설명하도록 한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “1+1의 자리 답과 받아올림은 각각 무엇인가요?”<br>
+<strong>[예상 학생 반응]</strong> “자리 답은 0이고 받아올림은 1입니다. 답은 10=2입니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>다음 차시 연결</b>
+<i>2분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">다음 시간에는 깃발 대신 이온의 두 상태를 쓰고, 손 대신 레이저로 상태를 바꾼다는 탐구 문제를 제시한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “원자를 손으로 건드리지 않고 상태를 바꾸려면 무엇을 이용할까요?”<br>
+<strong>[예상 학생 반응]</strong> “빛으로 원자의 상태를 바꿀 수 있는지 알아보고 싶습니다.”</div>
+</div>
+</td>
+<td>
+<div class="plan-note-card">
+<span>설명 확인: 조작 결과를 나열하는 데서 그치지 않고 계산 규칙과 연결하는지 살핀다.</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="chrome-tab-panel" role="tabpanel">
+<div style="margin-bottom:.75rem">
+<h3 style="color:#1e293b;font-size:1.2rem;margin:0">[4차시] 이온트랩 양자 프로세서 해부: 레이저는 어떻게 답을 남길까?</h3>
+</div>
+<table class="data-table" style="font-size:.88rem;margin:.5rem 0 1.25rem;background:#fff;color:#111827">
+<colgroup>
+<col style="width:7%">
+<col style="width:41%">
+<col style="width:8%">
+<col style="width:23%">
+<col style="width:21%">
+</colgroup>
+<tbody>
+<tr>
+<th style="white-space:nowrap;text-align:center">성취기준</th>
+<td colspan="4">
+<strong>[9과11-02]</strong> 원자를 구성하는 입자와 원자 모형 탐구 연계<br>
+<strong>[9정01-03]</strong> 2진수 데이터 표현<br>
+<strong>[9정02-02]</strong> 문제 해결 알고리즘과 시뮬레이션 모델링</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">학습 목표</th>
+<td colspan="4">이온의 준비·조작·측정을 구별하고, 원자 세 개로 1+1을 계산하며 받아올림과 자리 답을 만드는 순서가 중요한 까닭을 설명할 수 있다.</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">탐구방법</th>
+<td>3차원 장치 관찰, 단계별 상태 기록, 연산 순서 비교, 선택한 원자에 빛 쏘기</td>
+<th style="white-space:nowrap;text-align:center">준비물</th>
+<td colspan="2">인터넷 연결 기기(개인 또는 2인 1대), 활동지, 필기도구</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">주의사항</th>
+<td>이터븀 이온의 두 초미세 상태를 0·1로 쓰는 모형이다. 둘 다 전자 바닥 상태에 속한다. 구슬 높이는 에너지 차이를 나타내며 실제 위치가 아니다. 빛의 표시색과 시간은 설명용이다. 1+1의 성공이 양자 컴퓨터의 속도 우위를 뜻하지 않음을 구별한다.</td>
+<th style="white-space:nowrap;text-align:center">수업자료</th>
+<td colspan="2">
+<div style="display:flex;gap:.45rem;flex-wrap:wrap">
+<button class="plan-material-btn primary" onclick="openWorksheetModal('quantum',4,'student')">활동지</button>
+<button class="plan-material-btn btn-presentation" onclick="openPresentationModal('quantum',4)">슬라이드</button>
+<button class="plan-material-btn btn-virtual-lab" onclick="openVirtualLabModal('q4')">가상실험실</button>
+</div>
+</td>
+</tr>
+<tr>
+<th style="white-space:nowrap;text-align:center">단계</th>
+<th colspan="3">교수·학습 활동</th>
+<th style="white-space:nowrap;text-align:center">지도상 유의점 및 평가</th>
+</tr>
+<tr>
+<td style="text-align:center;vertical-align:middle">
+<strong>도입</strong>
+</td>
+<td colspan="3">
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>전 차시 연결</b>
+<i>3분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">전 시간의 1+1에서 자리 답 0과 받아올림 1을 확인한다. 사람의 동작과 이온 장치의 동작을 연결해 오늘의 문제를 제시한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “깃발을 바꾸던 손을 레이저가 대신한다면, 답은 어디에 남을까요?”<br>
+<strong>[예상 학생 반응]</strong> “원자의 0·1 상태에 남을 것 같습니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>학습 목표 안내</b>
+<i>2분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">탐구 순서를 안내한다. 장치 관찰 → 1+1 따라 하기 → 순서 비교 → 원자 하나에 빛 쏘기. 세부 파장과 진동 전달은 선택 심화로 둔다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “무엇을 준비하고, 무엇을 바꾸고, 마지막에 무엇을 읽을까요?”<br>
+<strong>[예상 학생 반응]</strong> “원자를 준비하고 빛으로 상태를 바꾼 뒤 0과 1을 읽습니다.”</div>
+</div>
+</td>
+<td>
+<div class="plan-note-card">
+<span>학생의 예상은 먼저 듣고, 실행 결과로 확인한다.</span>
+</div>
+</td>
+</tr>
+<tr>
+<td style="text-align:center;vertical-align:middle">
+<strong>전개</strong>
+</td>
+<td colspan="3">
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>원자와 레이저 관찰</b>
+<i>8분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">① 첫 번째 탭 「원자와 레이저」에서 진공 통·전극·원자 줄·카메라를 찾아본다.<br>② 「원자 식히기」를 눌러 큰 떨림이 작아지는 모습을 관찰한다. 이어 「상태 준비하기」를 눌러 0으로 맞추는 일과 구별한다.<br>③ 레이저로 상태를 바꾼 뒤 「확인용 빛 비추기」를 눌러 카메라가 결과를 읽는 과정을 살핀다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “식히기만 하면 원자의 상태도 모두 0이 될까요?”<br>
+<strong>[예상 학생 반응]</strong> “아닙니다. 떨림을 줄이는 일과 0으로 맞추는 일은 다릅니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>원자 세 개로 1+1</b>
+<i>15분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">① 두 번째 탭 「레이저로 1+1 계산하기」에서 첫째 수·둘째 수(나중의 자리 답)·받아올림 역할을 확인한다.<br>② 하단에서 원자 식히기 → 상태 준비하기 → 계산 넣기 순서로 실행한다. 계산이 진행되는 동안 000 → 입력 110 → 받아올림 111 → 자리 답 101의 변화를 기록한다. 이 숫자는 첫째·둘째·받아올림 순서이다.<br>③ 마지막에는 입력을 보관한 첫째 원자를 제외한다. 받아올림을 왼쪽, 자리 답을 오른쪽으로 읽어 10=2를 확인한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “원자에 101이 남았는데 답을 5라고 읽으면 왜 안 될까요?”<br>
+<strong>[예상 학생 반응]</strong> “첫째 원자는 입력 1을 보관합니다. 답은 받아올림 원자와 자리 답 원자만 읽으므로 10=2입니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>순서와 조사 시간 비교</b>
+<i>10분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">① 하단 계산 선택에서 「순서 바꾸기」를 고른 뒤 「계산 넣기」를 누른다. 자리 답을 먼저 만들 때 110 → 100 → 100이 되는 이유를 예측하고 확인한다.<br>② 두 입력이 모두 1이라는 정보가 사라져 받아올림을 만들지 못함을 설명한다.<br>③ 상태 준비 뒤 그림의 원자를 눌러 선택한다. 0에서 10μs를 쏜 결과와, 다시 0으로 준비해 5μs를 쏜 결과를 비교한다. 여유가 있으면 5μs를 두 번 연속 쏜다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “다른 규칙을 쓴 것이 아닌데, 순서만 바꿔도 답이 달라진 까닭은 무엇인가요?”<br>
+<strong>[예상 학생 반응]</strong> “자리 답을 먼저 바꾸면 둘째 입력이 0이 됩니다. 받아올림 규칙이 두 입력 1·1을 확인할 수 없습니다.”</div>
+</div>
+</td>
+<td>
+<div class="plan-note-card">
+<span>장치를 회전할 때 화면 속 부품 명칭을 찾는 데 집중한다. 기존 첫 탭의 비밀번호 찾기는 선택 탐구이며 필수 수업 시간에는 실행하지 않아도 된다.</span>
+</div>
+<div class="plan-note-card">
+<span>세 원자의 상태 기록 순서와 답의 자리 순서를 구별하도록 지도한다. 답을 읽는 두 원자를 손가락으로 먼저 짚게 한다.</span>
+</div>
+<div class="plan-note-card">
+<span>5μs 후의 중첩은 측정 전 상태이다. 측정 결과는 0 또는 1 하나이다. 이 화면의 두 5μs 펄스는 같은 위상으로 연속 적용한다.</span>
+</div>
+</td>
+</tr>
+<tr>
+<td style="text-align:center;vertical-align:middle">
+<strong>정리</strong>
+</td>
+<td colspan="3">
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>설명으로 확인</b>
+<i>5분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">준비·조작·측정의 역할을 한 문장씩 쓰게 한다. 1+1의 정순·역순 결과를 나란히 놓고, 받아올림을 먼저 남겨야 하는 까닭을 확인한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “이 작은 덧셈이 성공하면 양자 컴퓨터가 모든 계산에서 더 빠르다고 할 수 있나요?”<br>
+<strong>[예상 학생 반응]</strong> “아닙니다. 이 예는 상태를 바꾸고 읽는 방법을 보여줍니다. 속도 이점을 증명한 것은 아닙니다.”</div>
+</div>
+<div class="plan-card">
+<div class="plan-card-header">
+<span class="plan-card-badge">
+<b>확장 탐구 안내</b>
+<i>2분</i>
+</span>
+</div>
+<p style="margin:0 0 .4rem;line-height:1.75;color:#111827">빠르게 마친 학생은 하단 계산 선택에서 「진동 전달」을 골라 진동 0칸·1칸을 비교한다. 기본 수업에서는 줄의 공동 진동이 전달자가 될 수 있다는 수준으로 정리한다.</p>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:.5rem .65rem;line-height:1.65;color:#111827">
+<strong>[교사 발문]</strong> “실제 줄이 원자들을 연결하고 있나요?”<br>
+<strong>[예상 학생 반응]</strong> “실제 끈은 없습니다. 전기를 띤 이온들의 상호작용으로 함께 움직일 수 있습니다.”</div>
+</div>
+</td>
+<td>
+<div class="plan-note-card">
+<span>설명 확인: 조작 결과를 나열하는 데서 그치지 않고 계산 규칙과 연결하는지 살핀다.</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>`;

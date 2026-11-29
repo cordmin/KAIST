@@ -302,7 +302,8 @@ function openVirtualLabModal(lessonNum = 2) {
     2: ['oled/fluorescence-3d.html', '형광빛의 원리 가상실험실'],
     4: ['oled/molecule-rescue.html', '4차시 분자 가상실험실'],
     q2: ['quantum/coin-qubit.html', '동전 팽이와 큐비트 중첩 가상실험실'],
-    q3: ['quantum/flag-computer.html', '깃발 사람 계산기 가상실험실']
+    q3: ['quantum/flag-computer.html', '깃발 사람 계산기 가상실험실'],
+    q4: ['quantum/ion-processor.html', '이온트랩 양자 프로세서 해부']
   };
   const [page, title] = LABS[lessonNum] || LABS[2];
   const iframe = modal.querySelector('iframe');

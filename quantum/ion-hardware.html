@@ -1,0 +1,424 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>원자와 레이저 · 이온트랩 탐구</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+    :root { color-scheme: dark; font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif; --ink: #f4f1ea; --dim: #9d988d; --line: rgba(244, 241, 234, .12); --gold: #e2bd72; --flag: #f0c75e; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; background: #05060a; color: var(--ink); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .stage { position: relative; height: 100vh; min-height: 600px; overflow: hidden; background: radial-gradient(ellipse 70% 45% at 50% 82%, #1d1a14 0%, #0a0a0d 60%, #05060a 100%); }
+    /* 7번 3D 장면: 그림 판(svg) 아래에 깔리고, 이름표는 3D 위치를 따라다님 */
+    canvas.three { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .lab3, .dig3 { position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap; z-index: 1; }
+    .lab3 { color: #d9d4c8; font-size: 1rem; font-weight: 800; text-shadow: 0 1px 4px #000; }
+    .lab3.left { transform: translate(6px, -50%); } /* 물체 바로 오른쪽에 붙는 이름표 */
+    .cam3 { position: absolute; transform: translate(10px, -50%); padding: 10px 14px 14px; border-radius: 6px; background: #050608; box-shadow: 0 0 0 1px rgba(244,241,234,.18), 0 8px 20px rgba(0,0,0,.6); pointer-events: none; z-index: 1; }
+    .cam3 small { display: block; margin-bottom: 8px; color: #9d988d; font-size: .9rem; font-weight: 800; }
+    .cam3 div { display: flex; gap: 12px; }
+    .cam3 i { width: 18px; height: 18px; border-radius: 50%; background: #1c1e24; }
+    .cam3 i.on { background: #fff; box-shadow: 0 0 8px 3px rgba(150,190,255,.9); }
+    .lab3.timer3 { color: #b9d4ff; font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .qstate { display: flex; align-items: center; gap: 10px; padding: 0 14px 0 0; margin-right: 2px; border-right: 1px solid rgba(244,241,234,.12); }
+    .qstate small { color: #c9c4b8; font-size: .85rem; font-weight: 800; white-space: nowrap; }
+    .qrow { display: flex; align-items: stretch; gap: 5px; height: 40px; width: 150px; }
+    .qlg { display: flex; flex-direction: column; justify-content: space-between; margin-right: 2px; font-size: .8rem; font-weight: 900; }
+    .qlg b:first-child { color: var(--flag); } .qlg b:last-child { color: #ff6a55; }
+    .qstate i { position: relative; flex: 1; border-radius: 4px; background: #b8443a; overflow: hidden; }
+    .qstate i b { position: absolute; left: 0; right: 0; top: 0; background: var(--flag); }
+    .dig3 { font-size: 1.5rem; font-weight: 900; text-shadow: 0 0 3px #000, 0 1px 6px #000; }
+    #scene { position: absolute; left: 0; top: 64px; width: 100%; height: calc(100% - 64px); display: block; } /* 위쪽 장면 목록 아래부터 그림 (창이 가로로 길어도 제목이 목록을 가리지 않게) */
+    .title { position: absolute; left: 28px; top: 22px; pointer-events: none; }
+    .title small { color: var(--gold); font-size: .78rem; font-weight: 800; }
+    .title h1 { margin: .25rem 0 0; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 900; letter-spacing: -.04em; }
+    .sound { position: absolute; right: 24px; top: 24px; z-index: 2; display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(12, 13, 18, .7); color: var(--dim); font-size: .8rem; font-weight: 800; }
+    .sound svg { width: 12px; height: 12px; fill: currentColor; }
+
+    /* 장면 고르기: 위쪽 진행 막대 한 곳에서만 넘어감. 지나온 칸은 금색으로 참 */
+    .steps { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(8, 108px); gap: 6px; margin: 0; padding: 0; list-style: none; z-index: 2; }
+    .steps button { width: 100%; display: grid; gap: 9px; justify-items: center; padding: 0; border: 0; background: none; color: rgba(244, 241, 234, .45); font-size: .88rem; font-weight: 800; white-space: nowrap; transition: color .2s; }
+    .steps button::before { content: ""; justify-self: stretch; height: 5px; border-radius: 3px; background: rgba(244, 241, 234, .14); transition: background .25s; }
+    .steps button.done::before { background: rgba(226, 189, 114, .5); }
+    .steps button[aria-current="true"]::before { background: var(--gold); }
+    .steps button[aria-current="true"], .steps button:hover { color: var(--ink); }
+    .steps button:hover:not([aria-current="true"])::before { background: rgba(244, 241, 234, .35); }
+    .steps b { font-weight: 800; color: rgba(244, 241, 234, .35); margin-right: .3rem; }
+    .steps button[aria-current="true"] b { color: var(--gold); }
+    @media (max-width: 1350px) { .steps { grid-template-columns: repeat(8, 88px); } .steps button { font-size: .78rem; } }
+
+    /* SVG 글자 */
+    .person { transition: opacity .5s; }
+    .person.click { cursor: pointer; }
+    .person.click:hover .body, .person.click:focus-visible .body { filter: brightness(1.2); }
+    .person.click:focus, .pick:focus { outline: none; }
+    .person.gone { opacity: .25; }
+    .halo { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 10; opacity: 0; transition: opacity .4s; transform-box: fill-box; transform-origin: center; animation: turn 5s linear infinite; }
+    .spin .halo { opacity: .75; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    .digit { font-size: 56px; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: #05060a; stroke-width: 6px; }
+    .tag { font-size: 22px; font-weight: 800; fill: var(--ink); text-anchor: middle; }
+    .tag.sub { font-size: 17px; font-weight: 700; fill: var(--dim); }
+    .h1 { font-size: 38px; font-weight: 900; fill: var(--ink); text-anchor: middle; letter-spacing: -.03em; }
+    .h2 { font-size: 21px; font-weight: 700; fill: var(--dim); text-anchor: middle; }
+    .wire { fill: none; stroke: rgba(244, 241, 234, .22); stroke-width: 2; stroke-dasharray: 3 6; }
+    .cap { font-size: 16px; font-weight: 700; fill: var(--dim); text-anchor: middle; }
+    .big { font-size: 40px; font-weight: 900; text-anchor: middle; fill: var(--ink); font-variant-numeric: tabular-nums; }
+    .sum { font-size: 54px; font-weight: 900; text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .tbl { font-size: 20px; font-weight: 800; text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .pick { cursor: pointer; transition: opacity .3s; }
+    .pick:hover { opacity: .85 !important; }
+    .qrow { transition: opacity .6s, transform .9s cubic-bezier(.2, .8, .2, 1); }
+    .hl { fill: var(--flag); opacity: 0; transition: opacity .8s; }
+
+    /* 아래 조작 막대 */
+    .dock { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 20px; border: 1px solid var(--line); border-radius: 999px; background: rgba(12, 13, 18, .82); backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0, 0, 0, .5); white-space: nowrap; z-index: 3; }
+    .dock:empty { display: none; }
+    /* 7번 3D 장면: 단추를 맨 위 가로줄로 (왼쪽부터 차례대로) */
+    .dock.top { top: 104px; bottom: auto; padding: 8px 10px 8px 16px; }
+    .act { padding: .75rem 1.4rem; border: 0; border-radius: 999px; background: linear-gradient(180deg, #f1d9a4, #c29b52); color: #0b0b10; font-weight: 900; font-size: .95rem; box-shadow: 0 0 22px rgba(226, 189, 114, .35); }
+    .act:disabled { opacity: .4; cursor: default; box-shadow: none; }
+    .ghost { padding: .65rem 1.05rem; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--dim); font-weight: 800; font-size: .9rem; }
+    .ghost:hover, .ghost.on { color: var(--ink); }
+    .ghost.on { border-color: rgba(226, 189, 114, .7); }
+
+    /* 사람 계산기 시동 단추: 검은 받침 + 가는 금빛 테두리, 그 안에 검은 단추와 금빛 글씨 */
+    .start { position: absolute; transform: translate(-50%, 0); z-index: 3; width: 132px; height: 132px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #2a2b30 60%, #111216 61%, #0a0a0c 100%); box-shadow: 0 0 0 4px #1a1b1f, 0 0 0 6px rgba(240, 199, 94, .4), 0 16px 34px rgba(0, 0, 0, .75); animation: breathe 2.2s ease-in-out infinite; }
+    .start span { width: 100px; height: 100px; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 2px; color: var(--flag); background: radial-gradient(circle at 50% 30%, #3a3c42, #15161a 70%); box-shadow: inset 0 2px 2px rgba(255, 255, 255, .18), inset 0 -6px 10px rgba(0, 0, 0, .6), 0 4px 8px rgba(0, 0, 0, .6); text-shadow: 0 0 10px rgba(240, 199, 94, .6); transition: transform .08s, box-shadow .08s; }
+    .start b { font-size: 1.6rem; font-weight: 900; line-height: 1; }
+    .start small { font-size: .62rem; font-weight: 800; letter-spacing: .3em; margin-right: -.3em; opacity: .7; }
+    .start:hover span { filter: brightness(1.15); }
+    .start:active span { transform: scale(.96) translateY(2px); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .8); }
+    .start:disabled { cursor: default; animation: none; }
+    .start:disabled span { opacity: .45; }
+    @keyframes breathe { 50% { box-shadow: 0 0 0 4px #1a1b1f, 0 0 0 6px rgba(240, 199, 94, .95), 0 0 30px rgba(240, 199, 94, .6), 0 16px 34px rgba(0, 0, 0, .75); } }
+
+    /* 진짜 전자계산기 */
+    .calc { position: absolute; left: 83%; top: 52%; transform: translate(-50%, -50%); width: 330px; padding: 24px 22px 20px; border-radius: 30px; background: linear-gradient(160deg, #34363c, #1b1c20 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 0 rgba(0, 0, 0, .4), 0 30px 60px rgba(0, 0, 0, .6); z-index: 2; }
+    .calc .brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: #8d8f96; font-size: .7rem; font-weight: 800; }
+    .calc .solar { width: 74px; height: 18px; border-radius: 3px; background: repeating-linear-gradient(90deg, #2a1d14 0 17px, #120c08 17px 18px); box-shadow: inset 0 0 0 1px #000; }
+    .lcd { height: 110px; padding: 10px 14px; border-radius: 8px; background: linear-gradient(180deg, #b9c3a1, #a5b08c); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .45), 0 0 0 3px #111; color: #1d2418; text-align: right; font-family: "Consolas", "D2Coding", monospace; overflow: hidden; }
+    .lcd small { display: block; height: 1.3em; font-size: .9rem; font-weight: 700; opacity: .7; white-space: nowrap; }
+    .lcd strong { display: block; font-size: 3rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+    /* ?edit 때만 나오는 위치 값 상자: 평소엔 왼쪽 아래 작은 띠로 접혀 있다가 마우스를 올리면 펼쳐짐 */
+    .editpane { position: absolute; left: 8px; bottom: 8px; width: 160px; height: 22px; z-index: 5; font: 12px/1.4 monospace; background: #111; color: #eee; border: 1px solid #555; opacity: .6; resize: none; overflow: hidden; }
+    .editpane:hover, .editpane:focus { width: min(720px, 60%); height: 150px; opacity: 1; overflow: auto; }
+    .lcd strong:has(i) { display: flex; justify-content: flex-end; align-items: center; } /* 나누기 답: 몫: ○ 나머지: ○ (글자와 숫자 세로 가운데) */
+    .lcd strong i { font-size: 1.5rem; font-style: normal; margin: 0 .3em 0 .7em; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+    .keys button { height: 56px; border: 0; border-radius: 11px; background: linear-gradient(180deg, #4b4d54, #393b41); color: #f1efe9; font-size: 1.25rem; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 3px 0 #141518, 0 5px 8px rgba(0, 0, 0, .4); transition: transform .06s; }
+    .keys button:active, .keys button.press { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 1px 0 #141518; }
+    .keys .op { background: linear-gradient(180deg, #d8b673, #b8924a); color: #17130b; }
+    .keys .op.on { outline: 2px solid #f6e2b4; }
+    .keys .eq { background: linear-gradient(180deg, #e6c98d, #c49d55); color: #17130b; }
+    .keys .eq { grid-column: span 3; }
+    .keys .clr { background: linear-gradient(180deg, #8b4a40, #6c362f); }
+    /* 게이트에 마우스를 올리면 뜨는 말풍선 */
+    .tip { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% - 14px)); padding: .55rem .9rem; border-radius: 12px; background: #f4f1ea; color: #15161a; font-size: .92rem; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 10px 24px rgba(0, 0, 0, .5); }
+    .tip::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -7px; /* 1px 겹쳐서 화면 배율에 따라 틈이 생기지 않게 */ border: 7px solid transparent; border-bottom: 0; border-top-color: #f4f1ea; }
+    .calc .limit { margin-top: 12px; color: #8d8f96; font-size: .74rem; font-weight: 700; text-align: center; }
+
+  .stage{min-height:0;height:100vh} #scene{top:0;height:100%} .dock{top:auto!important;bottom:12px!important;width:max-content;max-width:calc(100% - 40px);padding:8px 10px;border-radius:12px;flex-wrap:wrap;justify-content:center;gap:8px;white-space:normal} .dock .act{font-size:14px;padding:10px 12px} .h1{font-size:28px} .sound{top:12px;right:12px}.ion-embedded .sound{top:24px;right:24px}@media(max-width:1000px){.ion-embedded #scene{top:70px;height:calc(100% - 70px)}}
+.qstate .energy-row{display:flex;gap:3px;height:40px;width:150px}.qstate .energy-legend{display:flex;flex-direction:column;justify-content:space-between;width:34px;flex-shrink:0;font-size:10px}.qstate .energy-legend b:first-child{color:var(--gold)}.qstate .energy-legend b:last-child{color:#b6b1a7}
+.qstate .energy-track{position:relative;flex:1;background:none;overflow:visible;border-radius:0;font-style:normal}.qstate .energy-track:before,.qstate .energy-track:after{content:'';position:absolute;top:8px;left:0;right:0;height:1px;background:#a89b7455}.qstate .energy-track:after{top:34px}
+.qstate .energy-track b,.qstate .energy-track em{position:absolute;left:50%;right:auto;top:3px;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9dc,#dfbd72 48%,#8e6b30);box-shadow:0 0 6px #e2bd7255;transition:transform .2s,opacity .2s;z-index:1}.qstate .energy-track em{transform:translateY(26px);opacity:0}
+</style><section class="stage" id="stage" aria-label="이온트랩 탐구"><svg id="scene" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" aria-live="polite"></svg><button class="sound" id="sound" type="button"></button><div class="dock" id="dock"></div></section><script type="module">
+import {audio,sfx,soundButton} from '../oled/lab-sound.js';
+const $=id=>document.getElementById(id),svg=$('scene'),stage=$('stage'),dock=$('dock'),FLAG='#f0c75e';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let token=0,extras=[];
+const H=[112,150,180].map((y,i)=>{const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',600);t.setAttribute('y',y);t.setAttribute('class',i?'h2':'h1');svg.append(t);return t});
+function headline(a,b='',c=''){[a,b,c].forEach((t,i)=>H[i].textContent=t)}
+function dockAt(y){const place=()=>{const m=svg.getScreenCTM(),r=stage.getBoundingClientRect();dock.style.top=`${m.f+y*m.d-r.top}px`;dock.style.bottom='auto'};place();addEventListener('resize',place)}
+function btn(cls,label,fn,parent=dock){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=()=>{audio();fn(b)};parent.append(b);return b}
+    // ---------- 8. 양자 컴퓨터 (3D): 진공 통 속 이온 덫. 레이저를 비추고, 확인용 빛으로 빛나는지 확인 ----------
+    // 레이저는 정해진 시간만큼만 쏨: 뒤집기 = θ를 π만큼, 중첩 = 그 절반(π/2). 확인하면 1이 나올 가능성 = sin²(θ/2)
+    function sceneQubit() {
+      const my = token, N = 7, FLIP = 1.2, GAP = .3; // FLIP: 화면에서 '뒤집기'(100만분의 10초) 레이저를 켜 두는 시간(초)
+      headline('양자 컴퓨터: 진공 통 속에 띄운 원자', '3D 장면을 불러오는 중이에요');
+      svg.style.pointerEvents = 'none'; // 마우스로 3D를 돌릴 수 있게 (글자 그림은 위에 그대로)
+      const canvas = document.createElement('canvas'); canvas.className = 'three';
+      stage.insertBefore(canvas, svg);
+      const labels = document.createElement('div'); stage.appendChild(labels);
+      dockAt(632); // 단추 줄은 5·6번 장면과 같은 높이 (아래)
+      H[1].style.display = H[2].style.display = 'none'; // 큰 제목 한 줄만 맨 위에
+      extras.push(canvas, labels, { remove: () => { svg.style.pointerEvents = ''; } });
+      (async () => {
+        let T, OrbitControls, EffectComposer, RenderPass, OutputPass, RoomEnvironment; // 빛 번짐 효과는 금빛 전극까지 하얗게 만들어 뺌
+        try {
+          [T, { OrbitControls }, { EffectComposer }, { RenderPass }, { OutputPass }, { RoomEnvironment }] = await Promise.all([
+            import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/postprocessing/EffectComposer.js'),
+            import('three/addons/postprocessing/RenderPass.js'),
+            import('three/addons/postprocessing/OutputPass.js'), import('three/addons/environments/RoomEnvironment.js')]);
+        } catch { if (my === token) headline('3D 장면을 불러오지 못했어요', '인터넷 연결을 확인해 주세요'); return; }
+        if (my !== token) return;
+        const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .75;
+        const scene = new T.Scene();
+        scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
+        const camera = new T.PerspectiveCamera(32, 1, .1, 100);
+        camera.position.set(4.8, 3.2, 16.5);
+        const controls = new OrbitControls(camera, canvas);
+        controls.target.set(0, .5, 0); controls.enableDamping = true; controls.enablePan = false; // 바라보는 점을 올려서 장면이 화면 가운데보다 조금 아래로 (위 제목 자리 비움)
+        controls.minDistance = 6; controls.maxDistance = 20;
+        scene.add(new T.HemisphereLight('#dfe6f2', '#1a1712', .6));
+        const key = new T.DirectionalLight('#ffffff', 1.6); key.position.set(4, 6, 5); scene.add(key);
+        const mesh = (geo, mat, x = 0, y = 0, z = 0, parent = scene) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+        const steel = new T.MeshPhysicalMaterial({ color: '#8f949c', metalness: 1, roughness: .38, side: T.DoubleSide });
+        const darkSteel = new T.MeshPhysicalMaterial({ color: '#5c6169', metalness: 1, roughness: .45 });
+        const gold = new T.MeshPhysicalMaterial({ color: '#b8903f', metalness: 1, roughness: .4 }) // 빛 번짐에 금색이 하얗게 날아가지 않게 조금 어둡고 덜 반짝이게;
+        const ceramic = new T.MeshPhysicalMaterial({ color: '#bdb6a8', roughness: .85 });
+        const black = new T.MeshPhysicalMaterial({ color: '#16171b', roughness: .5, metalness: .4 });
+        // 진공 통: 앞쪽 절반을 잘라 속이 보이게 한 쇠 통 + 바닥판 + 위 테두리와 볼트
+        const R = 3.1, H = 3;
+        mesh(new T.CylinderGeometry(R, R, H, 96, 1, true, Math.PI / 2, Math.PI), steel);
+        mesh(new T.CylinderGeometry(R + .25, R + .25, .2, 96), steel, 0, -H / 2 - .1);
+        for (const y of [H / 2, -H / 2 + .02]) {
+          const ring = mesh(new T.TorusGeometry(R + .05, .09, 16, 120, Math.PI), steel, 0, y); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI;
+        }
+        for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; mesh(new T.CylinderGeometry(.07, .07, .12, 6), darkSteel, Math.cos(a) * (R + .05), H / 2 + .09, Math.sin(a) * (R + .05)); }
+        // 이온 덫: 금빛 칼날 전극 4장이 X자로 원자 줄을 감쌈 + 양 끝 도자기 받침
+        for (const a of [1, 3, 5, 7].map(k => k * Math.PI / 4)) {
+          const b = mesh(new T.BoxGeometry(3.4, .5, .05), gold, 0, Math.cos(a) * .42, Math.sin(a) * .42); b.rotation.x = a;
+        }
+        for (const x of [-1.85, 1.85]) {
+          for (const y of [.37, -.37]) mesh(new T.BoxGeometry(.22, .5, 1.25), ceramic, x, y, 0); // 가운데 틈 = 확인용 빛이 지나가는 길
+          mesh(new T.CylinderGeometry(.08, .08, H / 2 - .62, 16), ceramic, x, -(H / 2 + .62) / 2, 0);
+        }
+        // 원자 7개: 작은 흰 공 + 번지는 빛
+        const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.3, 'rgba(170,205,255,.85)'); r.addColorStop(1, 'rgba(90,150,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+        const ions = Array.from({ length: N }, (_, i) => {
+          const x = (i - (N - 1) / 2) * GAP;
+          const core = mesh(new T.SphereGeometry(.04, 16, 12), new T.MeshBasicMaterial({ color: '#ffffff' }), x);
+          const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .5 }));
+          glow.position.set(x, 0, 0); glow.scale.setScalar(.22); scene.add(glow);
+          const d = document.createElement('b'); d.className = 'dig3'; labels.appendChild(d);
+          return { x, core, glow, d, th: Math.random() < .5 ? 0 : Math.PI, ph: Math.random() * 6, target: .22, op: .5 }; // th: 원자마다 상태 각도 (0 = 0 상태, π = 1 상태, 그 사이 = 중첩)
+        });
+        // 상태를 바꾸는 레이저: 앞쪽 장치에서 원자마다 한 줄씩
+        const beamMat = (color, op) => new T.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false });
+        const gate = new T.Group(); gate.visible = false; scene.add(gate);
+        const along = (m) => { m.rotation.x = Math.PI / 2; return m; }; // 원기둥을 앞뒤(z) 방향으로 눕힘
+        // 원자마다 한 줄씩 따로 켤 수 있음 (계산 넣기에서는 고른 원자만 콕 쏨)
+        const beam = (o, parent, thin, wide) => { const g = new T.Group(); parent.add(g); along(mesh(new T.CylinderGeometry(.018, .018, 6.6, 8), beamMat(thin, .9), o.x, 0, .3, g)); along(mesh(new T.CylinderGeometry(.06, .06, 6.6, 12), beamMat(wide, .25), o.x, 0, .3, g)); return g; }; // 원자를 지나 뒤 벽까지
+        const ionBeam = ions.map(o => beam(o, gate, '#cfe2ff', '#4f8cff'));
+        // 원자끼리 영향을 주는 레이저(주황): 여러 원자에 동시에 쏘아 함께 흔듦
+        const pairArm = new T.Group(); pairArm.visible = false; scene.add(pairArm);
+        const pairBeam = ions.map(o => beam(o, pairArm, '#ffe0c2', '#ff8a3d'));
+        // 함께 흔들린 원자들을 잇는 빛 줄 (얽힘: 이제 원자 하나씩 따로 말할 수 없음)
+        const QI = [4, 5, 6], link = mesh(new T.CylinderGeometry(.012, .012, ions[6].x - ions[4].x, 8), beamMat('#ffb36b', .7), (ions[4].x + ions[6].x) / 2, 0, 0);
+        link.rotation.z = Math.PI / 2; link.visible = false;
+        mesh(new T.BoxGeometry(2.3, .3, .35), black, 0, 0, 3.8);
+        ions.forEach(o => along(mesh(new T.CylinderGeometry(.05, .05, .05, 16), new T.MeshBasicMaterial({ color: '#6aa8ff' }), o.x, 0, 3.58)));
+        // 확인용 빛: 왼쪽 장치에서 원자 줄을 따라 곧게 지나가 7개를 모두 비춤 (도자기 받침의 틈으로 지나감)
+        const probe = new T.Group(); probe.visible = false; scene.add(probe);
+        // 원자를 식히는 보라색 레이저: 앞왼쪽에서 비스듬히(약간 아래에서 위로) 들어와 원자 줄 전체를 넓게 덮음
+        // 비스듬히 넣어야 좌우·위아래·앞뒤 세 방향 떨림이 모두 줄어듦
+        const coolArm = new T.Group(); coolArm.rotation.set(0, Math.PI / 4, .12); scene.add(coolArm);
+        const cool = new T.Group(); cool.visible = false; coolArm.add(cool);
+        // 장치 쪽은 가늘고, 원자 쪽으로 갈수록 넓어져 원자 7개를 모두 덮음 (원기둥을 눕히면 위쪽 끝이 장치 쪽)
+        for (const [r0, r1, c, op] of [[.05, .05, '#e6dcff', .55], [.22, .85, '#9d7bff', .1]]) mesh(new T.CylinderGeometry(r0, r1, 6.4, 24), beamMat(c, op), -.2, 0, 0, cool).rotation.z = Math.PI / 2;
+        mesh(new T.BoxGeometry(.8, .6, .6), black, -3.8, 0, 0, coolArm); // 통 바로 바깥
+        for (const [r, c, op] of [[.02, '#ffffff', .8], [.06, '#dfe8ff', .1]]) { const m = mesh(new T.CylinderGeometry(r, r, 7.9, 12), beamMat(c, op), -1.05, 0, 0, probe); m.rotation.z = Math.PI / 2; }
+        const dev = new T.Group(); scene.add(dev); // 확인용 빛 장치는 늘 보이게
+        mesh(new T.BoxGeometry(.8, .7, .7), black, -5.4, 0, 0, dev);
+        mesh(new T.CylinderGeometry(.16, .16, 1.95, 24), steel, -4.05, 0, 0, dev).rotation.z = Math.PI / 2;
+        // 위에서 원자를 내려다보는 카메라
+        mesh(new T.CylinderGeometry(.42, .42, 1.1, 32), black, 0, H / 2 + .75, 0);
+        mesh(new T.CylinderGeometry(.3, .3, .06, 32), new T.MeshPhysicalMaterial({ color: '#3a6ea8', metalness: .2, roughness: .05, clearcoat: 1 }), 0, H / 2 + .19, 0);
+        // 이름표 (3D 위치를 따라다님)
+        const tag = (str, x, y, z, left) => { const e = document.createElement('span'); e.className = left ? 'lab3 left' : 'lab3'; e.textContent = str; labels.appendChild(e); return { e, p: new T.Vector3(x, y, z) }; };
+        const tags = [tag('카메라', .5, H / 2 + .75, 0, true), tag('확인용 빛', -5.4, .62, 0), tag('식히는 레이저', -2.67, -.95, 2.67), tag('레이저', 0, -.32, 3.8), tag('금빛 전극', 1.45, .72, 0), tag('진공 통', -2.4, H / 2 + .45, -1.6)];
+        const composer = new EffectComposer(renderer);
+        composer.addPass(new RenderPass(scene, camera));
+        composer.addPass(new OutputPass());
+        const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+        size(); addEventListener('resize', size);
+        const put = (el, p) => { const v = p.clone().project(camera); el.style.left = `${Math.round((v.x + 1) / 2 * stage.clientWidth)}px`; el.style.top = `${Math.round((1 - v.y) / 2 * stage.clientHeight)}px`; }; // 정수 픽셀: 글자 떨림 방지
+        // 원자 상태판: 단추 막대 맨 위. 원자마다 막대 하나 (위 금색 = 1, 아래 빨강 = 0, 섞이면 중첩)
+        const board = document.createElement('div'); board.className = 'qstate';
+        board.title='구슬 높이는 상태를 나타내는 모형이며 실제 원자의 위치가 아닙니다.';
+        board.innerHTML = `<div class="energy-row"><span class="energy-legend"><b>상태 1</b><b>상태 0</b></span>${'<i class="energy-track"><b></b><em></em></i>'.repeat(N)}</div>`;
+        dock.appendChild(board);
+        const energyTracks = [...board.querySelectorAll('.energy-track')];
+        let amp = .09; // 원자가 떠는 크기: 처음엔 뜨거워서 크게, 식히면 거의 0
+        // 빛나는 원자는 둥근 빛 물결을 사방으로 내보냄 (퍼지면서 흐려짐). 확인용 빛이 켜진 동안 계속
+        const ringTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(160,200,255,0)'); r.addColorStop(.62, 'rgba(160,200,255,.05)'); r.addColorStop(.82, 'rgba(225,238,255,.9)'); r.addColorStop(1, 'rgba(160,200,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+        const waves = [];
+        function pulse(o) {
+          const s = new T.Sprite(new T.SpriteMaterial({ map: ringTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+          s.position.copy(o.core.position); scene.add(s);
+          waves.push({ s, t0: performance.now(), dur: 1000 });
+        }
+        // 카메라가 모으는 빛: 원자 줄에서 위 렌즈로 좁아지는 옅은 빛 기둥
+        const funnel = mesh(new T.CylinderGeometry(.32, 1.15, H / 2 + .1, 32, 1, true), new T.MeshBasicMaterial({ color: '#9fc4ff', transparent: true, opacity: .1, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), 0, (H / 2 + .1) / 2 + .05, 0);
+        funnel.visible = false;
+        // 카메라 화면: 카메라 옆에 뜨는 작은 검은 화면. 찍힌 원자 7개가 밝은 점·어두운 점으로 보임
+        const screen = document.createElement('div'); screen.className = 'cam3'; screen.hidden = true;
+        screen.innerHTML = `<small>카메라 화면</small><div>${'<i></i>'.repeat(N)}</div>`;
+        labels.appendChild(screen);
+        const dots = [...screen.querySelectorAll('i')], CAMP = new T.Vector3(.75, H / 2 + 1.15, 0);
+        (function loop(now) {
+          if (my !== token) { removeEventListener('resize', size); renderer.dispose(); return; }
+          controls.update(); camera.updateMatrixWorld(); // 이름표보다 카메라를 먼저 움직여야 글자가 3D를 정확히 따라감
+          ions.forEach(o => {
+            const s = o.glow.scale.x + (o.target - o.glow.scale.x) * .2;
+            o.glow.scale.setScalar(s); o.glow.material.opacity += (o.op - o.glow.material.opacity) * .2;
+            const p = [o.x + Math.sin(now / 47 + o.ph) * amp, Math.sin(now / 61 + o.ph * 2) * amp, Math.cos(now / 53 + o.ph) * amp];
+            o.core.position.set(...p); o.glow.position.set(...p);
+            put(o.d, new T.Vector3(o.x, -.24, 0)); // 원자 바로 아래
+          });
+          tags.forEach(t => put(t.e, t.p)); put(screen, CAMP);
+          ions.forEach((o,i)=>{
+            const p=Math.sin(o.th/2)**2,moving=gate.visible||cool.visible,both=!moving&&p>.02&&p<.98;
+            const [bead,other]=energyTracks[i].children;
+            bead.style.transform=`translateY(${both?0:(1-p)*26}px)`;
+            bead.style.opacity=both?String(p):'1';other.style.opacity=both?String(1-p):'0';
+            energyTracks[i].setAttribute('aria-label',`원자 ${i+1} ${both?'중첩':p>.98?'1':'0'}`);
+          });
+          for (let i = waves.length - 1; i >= 0; i--) {
+            const w = waves[i], k = (now - w.t0) / w.dur;
+            if (k >= 1) { scene.remove(w.s); waves.splice(i, 1); continue; }
+            w.s.scale.setScalar(.15 + 2.1 * k); w.s.material.opacity = 1 - k;
+          }
+          composer.render();
+          requestAnimationFrame(loop);
+        })(performance.now());
+
+        // ---- 조작 ----
+        let busy = false;
+        const p1 = o => Math.sin(o.th / 2) ** 2; // 확인하면 1이 나올 가능성
+        const neutral = () => { ions.forEach(o => { o.target = .22; o.op = .5; o.d.textContent = ''; }); timer.e.textContent = ''; screen.hidden = true; dots.forEach(d => d.className = ''); };
+        // 먼저 식히기: 원자가 떨면 계산이 틀려서, 식힌 뒤에야 나머지 단추를 쓸 수 있음
+        // 1) 식히기: 떨림만 줄어듦. 원자 속 상태(0·1)는 여전히 제각각
+        const cb = btn('act', '원자 식히기', async () => {
+          if (busy || amp < .01) return; busy = true; sfx.rise(); cool.visible = true;
+          headline('보라색 레이저로 원자를 식히는 중이에요');
+          const a0 = amp, t0 = performance.now();
+          await new Promise(res => (function f(now) { const k = Math.min(1, (now - t0) / 1800); amp = a0 + (.006 - a0) * k; if (k < 1 && my === token) requestAnimationFrame(f); else res(); })(t0));
+          if (my !== token) return;
+          cool.visible = false; busy = false; ready(1); sfx.coin();
+          headline('원자가 멈췄어요. 그런데 상태는 아직 제각각이에요');
+        });
+        // 2) 상태 준비: 청록색 빛을 비춰 모든 원자를 0으로 맞춤. 확인한 뒤 다시 할 수도 있음
+        const COOL = ['#9d7bff', '#e6dcff'], INIT = ['#4fd1e8', '#d9f7ff'];
+        const tint = c => cool.children.forEach(m => m.material.color.set(m.geometry.parameters.radiusBottom > .1 ? c[0] : c[1]));
+        // 모든 원자를 0으로 (끝까지 마치면 true)
+        const prepare = async () => {
+          neutral(); tint(INIT); cool.visible = true; sfx.rise(); prog = null; link.visible = false;
+          headline('청록색 빛으로 모든 원자를 0 상태로 맞춰요');
+          const from = ions.map(o => o.th), t1 = performance.now();
+          await new Promise(res => (function f(now) { const k = Math.min(1, (now - t1) / 1200); ions.forEach((o, i) => o.th = from[i] * (1 - k)); if (k < 1 && my === token) requestAnimationFrame(f); else res(); })(t1));
+          if (my !== token) return false;
+          cool.visible = false; tint(COOL); fresh = true; sfx.coin(); return true;
+        };
+        const pb = btn('act', '상태 준비하기', async () => {
+          if (busy) return; busy = true;
+          if (!(await prepare())) return;
+          busy = false; ready(2);
+          headline('모두 0 상태예요. 이제 레이저를 쏴 보세요');
+        });
+        // 실험실처럼 컴퓨터가 정한 시간만큼만 레이저를 쏨: 뒤집기 시간 = θ를 π만큼, 그 절반 = π/2 (중첩)
+        // 실제 이온 덫: 약 10μs(100만분의 10초) 쏘면 0과 1이 뒤집히고, 그 절반(100만분의 5초)이면 중첩
+        // 화면에서는 100만분의 1초를 0.12초로 늘려 보여 주고, 레이저 장치 아래 시계가 켜진 시간을 셈
+        const US = 10, timer = tag('', 0, -.78, 3.8); timer.e.classList.add('timer3'); tags.push(timer);
+        // 지금 원자들이 어떤 상태인지 한마디로 (쏘기 전 상태에 따라 결과가 달라서, 규칙 대신 결과를 보여 줌)
+        const stateWord = () => {
+          const ps = ions.map(p1);
+          if (ps.every(p => p < .02)) return '모두 0 상태가 됐어요';
+          if (ps.every(p => p > .98)) return '모두 1 상태가 됐어요';
+          if (ps.every(p => p > .02 && p < .98)) return '0과 1이 중첩됐어요';
+          return '원자마다 상태가 달라졌어요';
+        };
+        async function shine(us) {
+          if (busy) return; busy = true; neutral(); audio(); sfx.rise(); ionBeam.forEach(g => g.visible = true); gate.visible = true; prog = null; link.visible = false;
+          headline(''); // 쏘는 동안은 제목 비움
+          const from = ions.map(o => o.th), turn = us / US, ms = FLIP * 1000 * turn, t0 = performance.now();
+          await new Promise(res => (function f(now) {
+            const k = Math.min(1, (now - t0) / ms);
+            ions.forEach((o, i) => o.th = (from[i] + Math.PI * turn * k) % (2 * Math.PI));
+            timer.e.textContent = `켜진 시간 ${(us * k).toFixed(1)}μs`;
+            if (k < 1 && my === token) requestAnimationFrame(f); else res();
+          })(t0));
+          if (my !== token) return;
+          gate.visible = false; busy = false; fresh = false; // 원자가 0이 아니게 됨 → 계산 넣기를 누르면 상태 준비부터 다시
+          headline(stateWord());
+        }
+        const hb = btn('act', '레이저 5μs 쏘기', () => shine(5));
+        const fb = btn('act', '레이저 10μs 쏘기', () => shine(10));
+        const mb = btn('act', '확인용 빛 비추기', async () => {
+          if (busy) return; busy = true;
+          neutral(); probe.visible = true; sfx.rise();
+          await wait(400);
+          let k = 0;
+          if (my !== token) return;
+          // 넓은 빛이 7개를 한꺼번에 비춤 → 1인 원자만 빛남 → 그 빛이 카메라로 → 카메라 화면에 밝은 점·어두운 점 → 0·1로 읽음
+          let pick = -1;
+          if (prog) { let r = Math.random(); for (pick = 0; pick < 7 && r > prog[pick] ** 2; pick++) r -= prog[pick] ** 2; }
+          const res = ions.map((o, i) => { const one = pick >= 0 && QI.includes(i) ? (pick >> (6 - i)) & 1 : +(Math.random() < p1(o)); k += one; o.target = one ? .5 : .08; o.op = one ? .9 : .15; return one; });
+          prog = null; link.visible = false;
+          funnel.visible = true;
+          // 실제로는 확인용 빛이 켜진 내내 1 상태 원자가 쉬지 않고 빛을 냄 → 물결을 끊임없이 내보냄
+          for (let r = 0; r < 11; r++) ions.forEach((o, i) => { if (res[i]) setTimeout(() => my === token && pulse(o), r * 100); });
+          await wait(1100); if (my !== token) return;
+          funnel.visible = false; screen.hidden = false; dots.forEach((d, i) => d.className = res[i] ? 'on' : ''); sfx.tick();
+          await wait(500); if (my !== token) return;
+          ions.forEach((o, i) => { o.d.textContent = res[i]; o.d.style.color = res[i] ? FLAG : '#ff6a55'; o.th = res[i] ? Math.PI : 0; });
+          probe.visible = false;
+          sfx.coin();
+          const num = parseInt(res.join(''), 2);
+          headline(pick >= 0 ? (num === 6 ? `비밀번호 6을 찾았어요: ${res.join('')} = 6` : `${res.join('')} = ${num} · 20번에 1번꼴로 이렇게 다른 답이 나와요`) : `원자 7개가 쓴 수: ${res.join('')} = ${num}`); // 왼쪽 원자가 가장 큰 자리 (1번 장면의 깃발 숫자와 같은 방식)
+          fresh = false; ready(2);
+          busy = false;
+        });
+        // ---- 계산 넣기: 6번 장면과 같은 '비밀번호 6 찾기'를 오른쪽 원자 3개(110 = 6)로 ----
+        // 세 원자가 함께 가진 8가지 크기(진폭). 칸 번호의 세 자리 = 원자 4·5·6번의 0·1
+        let prog = null, fresh = false; // fresh: 상태 준비 직후(모든 원자 0)인지
+        const BIT = { 4: 4, 5: 2, 6: 1 };
+        const opH = (a, b) => a.map((x, i) => i & b ? (a[i ^ b] - x) / Math.SQRT2 : (x + a[i | b]) / Math.SQRT2);
+        const opX = (a, b) => a.map((x, i) => a[i ^ b]);
+        const opCCZ = a => a.map((x, i) => i === 7 ? -x : x);
+        const apply = (a, [g, q]) => g === 'H' ? opH(a, BIT[q]) : g === 'X' ? opX(a, BIT[q]) : opCCZ(a);
+        const HHH = [['H', 4], ['H', 5], ['H', 6]], XXX = [['X', 4], ['X', 5], ['X', 6]];
+        const MARK = [[['X', 6]], [['CCZ']], [['X', 6]]]; // 자물쇠: 110일 때만 거꾸로 (0인 자리를 잠깐 뒤집고, 셋 다 1일 때 뒤집고, 되돌림)
+        const GROW = [HHH, XXX, [['CCZ']], XXX, HHH]; // 키우기: 평균선 거울
+        const PROGRAM = [['중첩', '원자 3개를 반쯤 돌려 8가지 번호를 한꺼번에 품어요', [HHH]], ['자물쇠', '자물쇠 레이저: 6(110)일 때만 몰래 거꾸로 뒤집혀요', MARK], ['키우기', '키우기 레이저: 맞는 번호가 나올 가능성을 키워요', GROW], ['자물쇠', '한 번 더 자물쇠 레이저', MARK], ['키우기', '한 번 더 키우기 레이저', GROW]];
+        { let a = [1, 0, 0, 0, 0, 0, 0, 0]; for (const [, , ls] of PROGRAM) for (const l of ls) for (const op of l) a = apply(a, op); console.assert(Math.abs(a[6] ** 2 - .9453) < .001, '원자 계산 오류'); }
+        const p1of = (a, b) => a.reduce((t, x, i) => t + (i & b ? x * x : 0), 0);
+        async function runProgram() {
+          if (busy) return; busy = true; audio();
+          if (!fresh && !(await prepare())) return; // 계산은 늘 '모두 0'에서 시작: 아니면 상태 준비부터 저절로
+          fresh = false; neutral();
+          prog = [1, 0, 0, 0, 0, 0, 0, 0]; link.visible = false;
+          headline('레이저로 "비밀번호 찾기" 계산을 원자에 넣고 있어요');
+          for (let m = 0; m < PROGRAM.length; m++) {
+            const [, say, layers] = PROGRAM[m];
+            // 단계마다 제목을 바꾸지 않음 (읽기 어려워서). 계산 내내 한 문장만
+            for (const layer of layers) {
+              if (layer[0][0] === 'CCZ') { // 원자 셋에 주황 레이저를 동시에: 함께 흔들림
+                ions.forEach((o, i) => pairBeam[i].visible = QI.includes(i)); pairArm.visible = true; link.visible = true; sfx.rise();
+                const a0 = amp; amp = .03; await wait(520); amp = a0;
+                pairArm.visible = false;
+              } else { // 고른 원자만 파란 레이저로 하나씩 콕콕 (뾰·뵤·뵹)
+                ionBeam.forEach(g => g.visible = false); gate.visible = true;
+                for (const [, q] of layer) { ionBeam[q].visible = true; sfx.tick(); await wait(110); if (my !== token) return; }
+                await wait(220);
+                gate.visible = false;
+              }
+              if (my !== token) return;
+              prog = layer.reduce(apply, prog);
+              QI.forEach(i => ions[i].th = 2 * Math.asin(Math.sqrt(Math.min(1, p1of(prog, BIT[i]))))); // 원자 하나만 보면 1이 나올 가능성 (상태판 막대)
+              await wait(120);
+            }
+          }
+          headline('계산을 다 넣었어요. 확인용 빛을 비춰 보세요'); busy = false; ready(3);
+        }
+        const gb = btn('act', '계산 넣기', runProgram);
+        dock.insertBefore(gb, mb);
+        function ready(stage) { cb.disabled = stage > 0; pb.disabled = stage < 1; fb.disabled = hb.disabled = stage !== 2; gb.disabled = stage < 1 || stage === 3; mb.disabled = stage < 2; } // 0 뜨거움 → 1 식힘 → 2 상태 준비 끝 → 3 계산 넣음
+        btn('ghost', '처음으로', () => { if (busy) return; prog = null; link.visible = false; ions.forEach(o => o.th = Math.random() < .5 ? 0 : Math.PI); amp = .09; neutral(); ready(0); start0(); });
+        const start0 = () => headline('원자 7개가 떨고 있어요. 먼저 식혀 주세요');
+        ready(0); start0();
+      })();
+    }
+
+soundButton($('sound'));sceneQubit();addEventListener('pagehide',()=>token++);</script></html>

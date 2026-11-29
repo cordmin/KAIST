@@ -617,320 +617,66 @@ window.presentationModalData.quantum = {
     },
 
     // -----------------------------------------------------------------------
-    // 양자 3차시: 환상의 2인 3각 달리기
-    // -----------------------------------------------------------------------
     3: {
-      lessonTitle: '[3차시] 환상의 2인 3각 달리기: 두 컴퓨터가 함께 찾는 화학 결합의 바닥 상태',
-      badge: '양자 3차시 · 바닥 상태와 2인 3각 계산',
-      design: 'stage',
-      slides: [
-        {
-          title: '이번 시간에는?',
-          layout: 'cover',
-          content: `
-            <div class="ps-cover-bg"><img src="${qImg('quantum_trapped_ion_coulomb_crystal_hd.jpg')}" alt="분자를 계산하는 양자 컴퓨터 장치"></div>
-            <div class="ps-cover-txt">
-              <div class="ps-kicker">양자 3차시 · 바닥 상태와 2인 3각 계산</div>
-              <div class="ps-ask">이번 시간에는?</div>
-              <h1 style="font-size:104px">환상의<br>2인 3각 달리기</h1>
-            </div>
-          `
-        },
-        {
-          title: '안개 속 골짜기 찾기',
-          content: `
-            <h2>안개 속 골짜기 찾기</h2>
-            <div class="ps-body ps-split">
-              <figure>${qValley()}</figure>
-              <div class="txt">
-                <div><h3>언덕 위의 공</h3>
-                  <p>언덕 위에 놓인 공은 스스로 굴러 <strong>가장 낮은 곳</strong>으로 갑니다. 분자도 에너지가 가장 낮은 상태에서 가장 안정합니다.</p></div>
-                <p class="ps-q2" style="font-size:48px">“안개로 앞이 안 보이는 산에서 <em>가장 낮은 골짜기</em>를 어떻게 찾을까?”</p>
-              </div>
-            </div>
-          `
-        },
-        {
-          title: '학습 목표',
-          content: `
-            <h2>학습 목표</h2>
-            <p class="ps-goal" style="font-size:64px">분자는 에너지가 가장 낮은 <u>바닥 상태</u>에서 가장 안정함을 이해하고, 양자 컴퓨터와 일반 컴퓨터가 함께 바닥 상태를 찾아가는 <u>2인 3각 계산</u>을 역할극으로 설명할 수 있다.</p>
-          `
-        },
-        {
-          title: '탐구 준비물',
-          content: `
-            <h2>탐구 준비물</h2>
-            <div class="ps-body">
-              <div class="ps-tools4">
-                <figure><div class="ps-ph">${qToolArt('band')}</div><h3><span class="n">1</span>2인 3각 벨크로 밴드</h3><p>짝과 발을 묶는 끈</p></figure>
-                <figure><div class="ps-ph">${qToolArt('mat')}</div><h3><span class="n">2</span>에너지 지형도 매트</h3><p>골짜기 바닥 찾기 판</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('q_lab_vqe.jpg')}" alt="2인 3각 계산 시뮬레이터 화면" style="object-fit:contain;background:#0b1220"></div><h3><span class="n">3</span>태블릿 가상실험실</h3><p>바닥 상태 찾기 시뮬레이터</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('q_ws3.jpg')}" alt="3차시 활동지" style="object-position:top"></div><h3><span class="n">4</span>활동지</h3><p>2인 3각 계산 순서도 기록</p></figure>
-              </div>
-            </div>
-          `
-        },
-        {
-          title: '탐구활동 시 주의 사항',
-          content: `
-            <h2>탐구활동 시 주의 사항</h2>
-            <div class="ps-body ps-cols3" style="align-content:center">
-              <figure><div class="ps-bignum">1</div><h3>넘어짐 방지</h3>
-                <p>통로의 가방과 의자를 정리하고, 절대 뛰지 않으며 천천히 호흡을 맞춰 걷습니다.</p></figure>
-              <figure><div class="ps-bignum">2</div><h3>구령 맞추기</h3>
-                <p>양자 컴퓨터 역할(에너지 재기)과 일반 컴퓨터 역할(다음 걸음 정하기)이 “하나, 둘” 신호를 주고받습니다.</p></figure>
-              <figure><div class="ps-bignum">3</div><h3>값 기록하기</h3>
-                <p>반복할 때마다 에너지 값이 어떻게 낮아지는지 활동지에 차례로 적습니다.</p></figure>
-            </div>
-          `
-        },
-        {
-          title: '바닥 상태',
-          content: `
-            <h2>바닥 상태</h2>
-            <div class="ps-body">
-              <div style="margin:auto 0">${qH2Curve()}</div>
-              <p class="ps-def"><b>바닥 상태란?</b>원자핵끼리 밀어내는 힘과, 전자와 원자핵이 끌어당기는 힘이 균형을 이루어 에너지가 가장 낮은 상태. 수소 분자는 두 원자가 약 0.074 nm 떨어졌을 때 가장 안정합니다.</p>
-            </div>
-          `
-        },
-        {
-          title: '2인 3각 역할극',
-          content: `
-            <h2>2인 3각 역할극</h2>
-            <div class="ps-body">
-              <div style="margin:auto 0">${qLoop()}</div>
-              <p class="ps-def"><b>2인 3각 계산이란?</b>계산하기 어려운 분자의 에너지는 양자 컴퓨터가 재고, 다음 걸음은 일반 컴퓨터가 정하며 번갈아 반복해 바닥 상태를 찾는 협동 계산법입니다.</p>
-            </div>
-          `
-        },
-        {
-          title: '2인 3각 계산 기록표',
-          content: `
-            <h2>2인 3각 계산 기록표</h2>
-            <div class="ps-body">
-              <table class="ps-table">
-                <thead><tr><th style="width:22%">반복</th><th style="width:24%">두 원자 사이 거리</th><th style="width:20%">에너지</th><th>상태</th></tr></thead>
-                <tbody>
-                  <tr><td>처음</td><td>0.18 nm</td><td>-0.63</td><td style="color:#cfcac0">높은 산 중턱</td></tr>
-                  <tr><td>10번째</td><td>약 0.10 nm</td><td>-1.03</td><td style="color:#cfcac0">골짜기로 내려가는 중</td></tr>
-                  <tr><td>마지막</td><td>0.074 nm</td>
-                    <td><div class="ps-reveal" style="--c:#e2bd72" onclick="this.classList.toggle('revealed')"><button type="button">결과 확인</button><span class="res"><i></i>-1.137</span></div></td>
-                    <td><div class="ps-reveal" style="--c:#e2bd72" onclick="this.classList.toggle('revealed')"><button type="button">결과 확인</button><span class="res"><i></i>바닥 상태 도착</span></div></td></tr>
-                </tbody>
-              </table>
-              <p class="ps-foot">가상실험실 수소 분자 기준 · 에너지 단위는 생략합니다.</p>
-            </div>
-          `
-        },
-        {
-          title: '2인 3각 계산의 안전장치',
-          content: `
-            <h2>2인 3각 계산의 안전장치</h2>
-            <div class="ps-body">
-              <div class="ps-wide" style="flex:none;height:560px;background:#0b1220"><img src="${getToolAsset('q_lab_vqe.jpg')}" alt="가상실험실에서 바닥 상태에 도착한 화면"></div>
-              <div class="ps-cols3" style="margin-top:8px">
-                <figure><h3>낮게는 나오지 않는다</h3>
-                  <p>이 방법의 계산값은 진짜 바닥 상태보다 낮게 나올 수 없어, <strong>더 낮은 값이 나올수록 정답에 가깝습니다</strong>.</p></figure>
-                <figure><h3>작은 웅덩이 조심</h3>
-                  <p>중간의 작은 웅덩이에 갇힐 수 있으므로 여러 출발점에서 시도해 봅니다.</p></figure>
-                <figure><h3>왜 2인 3각일까?</h3>
-                  <p>지금의 양자 컴퓨터는 아직 작고 오류가 많아, 일반 컴퓨터와 일을 나누어 함께 계산합니다.</p></figure>
-              </div>
-            </div>
-          `
-        },
-        {
-          title: '3차시 핵심 배움 정리',
-          content: `
-            <h2>3차시 핵심 배움 정리</h2>
-            <div class="ps-body ps-cols3" style="align-content:center">
-              <figure><div class="ps-bignum">1</div><h3>바닥 상태</h3>
-                <p>분자는 에너지가 가장 낮은 바닥 상태에서 가장 안정하게 결합합니다.</p></figure>
-              <figure><div class="ps-bignum">2</div><h3>2인 3각 계산</h3>
-                <p>양자 컴퓨터가 에너지를 재고 일반 컴퓨터가 다음 걸음을 정하며 반복합니다.</p></figure>
-              <figure><div class="ps-bignum">3</div><h3>안전장치</h3>
-                <p>계산값은 진짜 바닥보다 낮게 나오지 않으므로, 낮아질수록 정답에 가까워집니다.</p></figure>
-            </div>
-          `
-        },
-        {
-          title: '다음 시간에는?',
-          content: `
-            <div class="ps-next-bg"><img src="${qImg('quantum_carbon_capture_mof.jpg')}" alt="이산화 탄소를 붙잡는 분자 구조"></div>
-            <div class="ps-next-txt">
-              <h2>다음 시간에는?</h2>
-              <p class="ps-q3">“비커와 시험관 없이, 컴퓨터로 지구의 문제를 풀 분자를 설계할 수 있을까?”</p>
-              <p>비료, 배터리, 신약 중 하나를 골라 미래 분자 설계 스타트업을 기획합니다.</p>
-            </div>
-          `
-        }
-      ]
+  "lessonTitle": "[3차시] 깃발 사람 계산기: 깃발은 어떻게 계산이 될까?",
+  "badge": "양자 3차시",
+  "design": "stage",
+  "slides": [
+    {
+      "title": "깃발은 어떻게 계산이 될까?",
+      "content": "<h2>깃발은 어떻게 계산이 될까?</h2><div class=\"ps-body ps-split\"><figure><img src=\"image/tools/quantum_flag_people.png?v=20261129-teen\" alt=\"올림과 내림, 두 상태\" style=\"width:100%;height:100%;object-fit:contain\"></figure><div class=\"txt\"><div><h3>올림과 내림, 두 상태</h3><p>이번 시간에는 깃발로 수를 나타내고, 계산 규칙을 연결해 받아올림을 추적합니다.</p></div></div></div>"
     },
-
-    // -----------------------------------------------------------------------
-    // 양자 4차시: 분자 설계 스타트업 프로젝트
-    // -----------------------------------------------------------------------
-    4: {
-      lessonTitle: '[4차시] 양자 화학 시뮬레이션 기반 분자 설계 프로젝트',
-      badge: '양자 4차시 · 분자 설계 프로젝트',
-      design: 'stage',
-      slides: [
-        {
-          title: '이번 시간에는?',
-          layout: 'cover',
-          content: `
-            <div class="ps-cover-bg"><img src="${qImg('quantum_carbon_capture_mof.jpg')}" alt="이산화 탄소를 붙잡는 분자 구조"></div>
-            <div class="ps-cover-txt">
-              <div class="ps-kicker">양자 4차시 · 분자 설계 프로젝트</div>
-              <div class="ps-ask">이번 시간에는?</div>
-              <h1 style="font-size:104px">지구를 구할<br>분자를<br>설계하라</h1>
-            </div>
-          `
-        },
-        {
-          title: '컴퓨터 속 가상 실험실',
-          content: `
-            <h2>컴퓨터 속 가상 실험실</h2>
-            <div class="ps-body ps-split">
-              <figure><img src="${qImg('oled_quantum_sim_lab.jpg')}" alt="컴퓨터 화면 속 분자 모형"></figure>
-              <div class="txt">
-                <div><h3>지금의 화학 실험</h3>
-                  <p>수많은 물질을 직접 만들고 시험해야 해서 시간과 비용이 많이 들고, 위험한 약품도 다룹니다.</p></div>
-                <div><h3>컴퓨터 속 가상 실험</h3>
-                  <p>분자를 컴퓨터로 정확히 계산할 수 있다면, 좋은 분자 후보를 <strong>미리 골라낸 뒤</strong> 실제로 만들어 볼 수 있습니다. 양자 컴퓨터는 아직 발전 중인 기술입니다.</p></div>
-                <p class="ps-q2" style="font-size:44px">“위험한 약품 없이 컴퓨터 속에서 지구 온난화를 멈출 분자를 찾는다면?”</p>
-              </div>
-            </div>
-          `
-        },
-        {
-          title: '학습 목표',
-          content: `
-            <h2>학습 목표</h2>
-            <p class="ps-goal" style="font-size:64px">양자 컴퓨터를 이용한 분자 계산이 <u>3대 지구 과제</u> 해결에 도움을 줄 수 있음을 알고, 모둠별로 <u>미래 분자 설계 스타트업 기획서</u>를 작성·발표할 수 있다.</p>
-          `
-        },
-        {
-          title: '탐구 준비물',
-          content: `
-            <h2>탐구 준비물</h2>
-            <div class="ps-body">
-              <div class="ps-tools4">
-                <figure><div class="ps-ph"><img src="${getToolAsset('tool_tablet.jpg')}" alt="스마트기기"></div><h3><span class="n">1</span>스마트기기</h3><p>자료 조사</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('q_ws4.jpg')}" alt="스타트업 기획서 양식" style="object-position:top"></div><h3><span class="n">2</span>스타트업 기획서 양식</h3><p>모둠 기획서 작성</p></figure>
-                <figure><div class="ps-ph">${qToolArt('rubric')}</div><h3><span class="n">3</span>발표 평가 기준표</h3><p>모의 투자 심사</p></figure>
-                <figure><div class="ps-ph">${qToolArt('brief')}</div><h3><span class="n">4</span>3대 과제 안내 자료</h3><p>비료 · 배터리 · 신약</p></figure>
-              </div>
-            </div>
-          `
-        },
-        {
-          title: '탐구활동 시 주의 사항',
-          content: `
-            <h2>탐구활동 시 주의 사항</h2>
-            <div class="ps-body ps-cols3" style="align-content:center">
-              <figure><div class="ps-bignum">1</div><h3>역할 나누기와 경청</h3>
-                <p>대표, 양자 화학 연구원, 분자 설계 담당, 환경 가치 평가 담당을 나누어 맡고 서로의 의견을 경청합니다.</p></figure>
-              <figure><div class="ps-bignum">2</div><h3>과학 원리와 연결</h3>
-                <p>막연한 상상이 아니라 1~3차시에 배운 지수 폭발, 중첩, 바닥 상태와 연결하여 기획합니다.</p></figure>
-              <figure><div class="ps-bignum">3</div><h3>환경·사회 가치</h3>
-                <p>설계한 분자가 온실가스, 식량, 질병 문제에 어떤 도움을 주는지 분명히 씁니다.</p></figure>
-            </div>
-          `
-        },
-        {
-          title: '3대 지구 과제',
-          content: `
-            <h2>3대 지구 과제</h2>
-            <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph">${qChallenge('n2')}</div><h3 style="color:#7fd36b">친환경 비료</h3>
-                <p>지금은 400~500℃, 200기압 안팎에서 질소를 비료 원료로 바꾸며 세계 에너지의 약 1~2%를 씁니다. 콩과 식물 뿌리의 세균처럼 <strong>상온에서 질소의 세 겹 결합을 끊는 촉매</strong>를 찾습니다.</p></figure>
-              <figure><div class="ps-ph">${qChallenge('li')}</div><h3 style="color:#e2bd72">안전한 배터리</h3>
-                <p>불이 붙기 쉬운 액체 대신, <strong>리튬 이온이 잘 지나가는 고체</strong>를 찾아 화재 위험을 크게 줄입니다.</p></figure>
-              <figure><div class="ps-ph">${qChallenge('drug')}</div><h3 style="color:#c79bff">맞춤형 신약</h3>
-                <p>질병을 일으키는 단백질의 <strong>홈에 꼭 맞는 약 분자</strong>를 컴퓨터로 미리 찾아 개발 기간과 비용을 줄입니다.</p></figure>
-            </div>
-          `
-        },
-        {
-          title: '스타트업 프로젝트 3단계',
-          content: `
-            <h2>스타트업 프로젝트 3단계</h2>
-            <div class="ps-body">
-              <div class="ps-rail"><span>1단계</span><span>2단계</span><span>3단계</span></div>
-              <div class="ps-cols3 ps-steps" style="align-content:start">
-                <figure><div class="ps-ph">${qToolArt('brief')}</div><h3>과제 고르기</h3>
-                  <p>비료, 배터리, 신약 중 하나를 골라 지금 기술의 어려운 점을 살펴봅니다.</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('q_ws4.jpg')}" alt="기획서 양식" style="object-position:top"></div><h3>분자 아이디어 설계</h3>
-                  <p>회사 이름을 짓고, 분자 아이디어의 과학 원리와 사회·환경적 기대 효과를 기획서에 씁니다.</p></figure>
-                <figure><div class="ps-ph">${qToolArt('rubric')}</div><h3>2분 발표와 모의 투자</h3>
-                  <p>모둠별로 2분 동안 발표하고, 평가 기준표로 다른 모둠에 모의 투자 점수를 줍니다.</p></figure>
-              </div>
-              <p class="ps-foot" style="margin-top:auto">4인 1조 · 대표, 양자 화학 연구원, 분자 설계 담당, 환경 가치 평가 담당</p>
-            </div>
-          `
-        },
-        {
-          title: '기획서 예시',
-          content: `
-            <h2>기획서 예시</h2>
-            <div class="ps-body">
-              <table class="ps-table">
-                <thead><tr><th style="width:24%">기획서 항목</th><th>예시 · 가상 회사 ‘퀀텀 카탈리스트’</th></tr></thead>
-                <tbody>
-                  <tr><td>해결할 과제</td>
-                    <td><div class="ps-reveal" style="--c:#7fd36b" onclick="this.classList.toggle('revealed')"><button type="button">예시 보기</button><span class="res" style="color:#f4f1ea;font-weight:600"><i></i>친환경 비료 · 고온·고압으로 에너지를 많이 쓰는 지금의 비료 생산 방식 바꾸기</span></div></td></tr>
-                  <tr><td>분자 아이디어</td>
-                    <td><div class="ps-reveal" style="--c:#5aa9ff" onclick="this.classList.toggle('revealed')"><button type="button">예시 보기</button><span class="res" style="color:#f4f1ea;font-weight:600"><i></i>콩과 식물 뿌리 세균의 비밀을 양자 컴퓨터로 계산해 상온에서 질소를 바꾸는 촉매 설계</span></div></td></tr>
-                  <tr><td>기대 효과</td>
-                    <td><div class="ps-reveal" style="--c:#e2bd72" onclick="this.classList.toggle('revealed')"><button type="button">예시 보기</button><span class="res" style="color:#f4f1ea;font-weight:600"><i></i>비료 공장의 에너지와 온실가스를 줄이고, 값싼 비료로 식량 문제 해결에 기여</span></div></td></tr>
-                </tbody>
-              </table>
-            </div>
-          `
-        },
-        {
-          title: '모의 투자 심사 기준',
-          content: `
-            <h2>모의 투자 심사 기준</h2>
-            <div class="ps-body">
-              <table class="ps-table" style="font-size:32px">
-                <thead><tr><th style="width:20%">평가 영역</th><th style="width:27%">A · 탁월</th><th style="width:27%">B · 보통</th><th>C · 노력 필요</th></tr></thead>
-                <tbody>
-                  <tr><td>과학적 타당성</td><td class="note">분자 결합과 양자 컴퓨터 계산 원리를 논리적으로 연결함</td><td class="note">과제는 이해했으나 분자 설명이 다소 막연함</td><td class="note">과학 원리 없이 아이디어만 나열함</td></tr>
-                  <tr><td>환경·사회 가치</td><td class="note">탄소 중립, 환경, 사람들의 삶과의 연결을 설득력 있게 제시함</td><td class="note">사회적 효과를 단편적으로 언급함</td><td class="note">기대 효과 분석이 부족함</td></tr>
-                </tbody>
-              </table>
-            </div>
-          `
-        },
-        {
-          title: '미래 융합 진로',
-          content: `
-            <h2>미래 융합 진로</h2>
-            <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph"><img src="${qImg('quantum_laser_manipulation.jpg')}" alt="양자 칩"></div><h3>양자 소프트웨어 개발자</h3>
-                <p>양자 컴퓨터가 풀 문제를 계산 순서로 바꾸어 프로그램을 만듭니다.</p></figure>
-              <figure><div class="ps-ph"><img src="${qImg('oled_quantum_sim_lab.jpg')}" alt="분자 계산 화면"></div><h3>계산 화학자</h3>
-                <p>컴퓨터로 분자를 계산해 새 물질과 신약 후보를 찾습니다.</p></figure>
-              <figure><div class="ps-ph"><img src="${qImg('quantum_carbon_capture_mof.jpg')}" alt="이산화 탄소를 붙잡는 분자 구조"></div><h3>녹색 기술 창업가</h3>
-                <p>환경을 살리는 기술로 회사를 세워 세상의 문제를 해결합니다.</p></figure>
-            </div>
-          `
-        },
-        {
-          title: '완주를 축하합니다!',
-          layout: 'light',
-          content: `
-            <figure><img src="${getToolAsset('kaist_mascot_celebrate.jpg')}" alt="신나게 축하하는 KAIST 넙죽이와 거위"></figure>
-            <div class="ps-light-txt">
-              <h2>완주를 축하합니다!</h2>
-              <p class="ps-q3">지수 폭발에서 큐비트, 2인 3각 계산, 분자 설계 프로젝트까지 모두 마쳤습니다!</p>
-            </div>
-          `
-        }
-      ]
+    {
+      "title": "01 깃발로 수 나타내기",
+      "content": "<h2>01 깃발로 수 나타내기</h2><div class=\"ps-body ps-split\"><figure><img src=\"image/tools/quantum_flag_people.png?v=20261129-teen\" alt=\"오른쪽부터 1 · 2 · 4 · 8\" style=\"width:100%;height:100%;object-fit:contain\"></figure><div class=\"txt\"><div><h3>오른쪽부터 1 · 2 · 4 · 8</h3><p>3은 0011, 4는 0100입니다.<br>0011의 맨 오른쪽 깃발을 내리면 얼마일까요?</p></div></div></div>"
+    },
+    {
+      "title": "02 두 계산 규칙 비교",
+      "content": "<h2>02 두 계산 규칙 비교</h2><div class=\"ps-body\"><table class=\"q-calc-table\"><thead><tr><th>입력</th><th>AND · 둘 다 1이면 1</th><th>XOR · 서로 다르면 1</th></tr></thead><tbody><tr><td>0 0</td><td>0</td><td>0</td></tr><tr><td>0 1</td><td>0</td><td>1</td></tr><tr><td>1 0</td><td>0</td><td>1</td></tr><tr><td>1 1</td><td>1 · 받아올림</td><td>0 · 자리 답</td></tr></tbody></table><p class=\"ps-question\">1+1의 답이 왜 0으로 끝나지 않을까요?</p></div>"
+    },
+    {
+      "title": "03 받아올림 경로 찾기",
+      "content": "<h2>03 받아올림 경로 찾기</h2><div class=\"ps-body ps-split\"><figure><img src=\"image/tools/quantum_flag_people.png?v=20261129-teen\" alt=\"1+1=10 · 3+1=100\" style=\"width:100%;height:100%;object-fit:contain\"></figure><div class=\"txt\"><div><h3>1+1=10 · 3+1=100</h3><p>사람 계산기를 실행하고 AND의 출력을 따라가세요.<br>현재 자리의 답과 다음 자리로 보내는 1을 구별합니다.</p></div></div></div>"
+    },
+    {
+      "title": "04 실제 장치와 연결하기",
+      "content": "<h2>04 실제 장치와 연결하기</h2><div class=\"ps-body ps-split\"><figure><img src=\"image/tools/quantum_flag_people.png?v=20261129-teen\" alt=\"사람은 비유, 실제는 전기적 상태\" style=\"width:100%;height:100%;object-fit:contain\"></figure><div class=\"txt\"><div><h3>사람은 비유, 실제는 전기적 상태</h3><p>버튼 계산기로 3+1을 확인하세요.<br>트랜지스터의 통과·차단을 깃발의 두 상태와 비교합니다.</p></div></div></div>"
+    },
+    {
+      "title": "오늘의 설명",
+      "content": "<h2>오늘의 설명</h2><div class=\"ps-goal\">XOR는 자리 답 0<br>AND는 받아올림 1<br>함께 읽으면 10 = 2</div><p class=\"ps-question\">다음 시간: 깃발 대신 원자, 손 대신 레이저</p>"
     }
-  };
+  ]
+},
+    4: {
+  "lessonTitle": "[4차시] 이온트랩 양자 프로세서 해부: 레이저는 어떻게 답을 남길까?",
+  "badge": "양자 4차시",
+  "design": "stage",
+  "slides": [
+    {
+      "title": "레이저는 어떻게 답을 남길까?",
+      "content": "<h2>레이저는 어떻게 답을 남길까?</h2><div class=\"ps-body ps-split\"><figure><img src=\"image/quantum_trapped_ion_chip.jpg\" alt=\"깃발을 바꾸던 손 대신, 빛\" style=\"width:100%;height:100%;object-fit:contain\"></figure><div class=\"txt\"><div><h3>깃발을 바꾸던 손 대신, 빛</h3><p>원자를 준비하고 상태를 바꾼 뒤 답을 읽습니다.<br>오늘도 계산할 문제는 1+1입니다.</p></div></div></div>"
+    },
+    {
+      "title": "01 준비와 측정 구별하기",
+      "content": "<h2>01 준비와 측정 구별하기</h2><div class=\"ps-body ps-split\"><figure><img src=\"image/quantum_trapped_ion_chip.jpg\" alt=\"식히기 → 0으로 준비 → 상태 조작 → 측정\" style=\"width:100%;height:100%;object-fit:contain\"></figure><div class=\"txt\"><div><h3>식히기 → 0으로 준비 → 상태 조작 → 측정</h3><p>원자와 레이저 탭에서 순서대로 실행하세요.<br>떨림을 줄이는 것과 0으로 맞추는 것은 다릅니다.</p></div></div></div>"
+    },
+    {
+      "title": "02 세 원자의 역할",
+      "content": "<h2>02 세 원자의 역할</h2><div class=\"ps-goal\">첫째 원자: 입력 1 보관<br>둘째 원자: 입력 1 → 자리 답 0<br>셋째 원자: 받아올림 0 → 1</div><p class=\"ps-question\">답은 셋째 → 둘째 순서로 읽습니다.</p>"
+    },
+    {
+      "title": "03 한 단계씩 상태 기록하기",
+      "content": "<h2>03 한 단계씩 상태 기록하기</h2><div class=\"ps-body\"><table class=\"q-calc-table\"><thead><tr><th>단계</th><th>첫째 수</th><th>둘째 수 → 자리 답</th><th>받아올림</th></tr></thead><tbody><tr><td>0으로 준비</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1과 1 넣기</td><td>1</td><td>1</td><td>0</td></tr><tr><td>받아올림 만들기</td><td>1</td><td>1</td><td>1</td></tr><tr><td>자리 답 만들기</td><td>1</td><td>0</td><td>1</td></tr></tbody></table><p class=\"ps-question\">101 전체가 답일까요? 받아올림 1 · 자리 답 0 → 10 = 2</p></div>"
+    },
+    {
+      "title": "04 순서를 바꿔 비교하기",
+      "content": "<h2>04 순서를 바꿔 비교하기</h2><div class=\"ps-body ps-split\"><div class=\"txt\"><h3>받아올림 먼저</h3><p>110 → 111 → 101<br>답은 10 = 2</p></div><div class=\"txt\"><h3>자리 답 먼저</h3><p>110 → 100 → 100<br>답은 00 = 0</p></div></div><p class=\"ps-question\">둘째 수를 바꾸기 전에 무엇을 남겨야 할까요?</p>"
+    },
+    {
+      "title": "05 고른 원자에 빛 쏘기",
+      "content": "<h2>05 고른 원자에 빛 쏘기</h2><div class=\"ps-goal\">0에서 10μs → 1<br>0에서 5μs → 중첩</div><p class=\"ps-question\">중첩을 읽으면 0 또는 1 하나가 나옵니다.<br>이 작은 덧셈은 속도 이점을 보여주는 예가 아닙니다.</p>"
+    }
+  ]
+}
+};

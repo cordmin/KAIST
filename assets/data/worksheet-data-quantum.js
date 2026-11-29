@@ -239,194 +239,321 @@ window.worksheetModalData.quantum = {
       </div>
     `
   },
-  3: {
-    title: '[3차시] 두 컴퓨터의 2인 3각 계산',
-    badge: '양자컴퓨터 모듈 3차시 | 성취기준 [9과16-01] [9과16-06] [9정02-02]',
-    student: `
-      <div class="ws-student-meta">
-        <span>제 3 학년 <input type="text" class="ws-mini-input" style="width:36px;"> 반</span>
-        <span><input type="text" class="ws-mini-input" style="width:36px;"> 번</span>
-        <span>이름: <input type="text" class="ws-mini-input" style="width:84px;"></span>
-      </div>
+  3: {title:"[3차시] 깃발 사람 계산기: 깃발은 어떻게 계산이 될까?",badge:'양자 3차시 · 관찰과 설명',student:`<div class="ws-student-meta">
+<span><input class="ws-mini-input" style="width:36px" aria-label="학년"> 학년</span>
+<span><input class="ws-mini-input" style="width:36px" aria-label="반"> 반</span>
+<span>번호 <input class="ws-mini-input" style="width:36px" aria-label="번호"></span>
+<span>이름 <input class="ws-mini-input" style="width:100px" aria-label="이름"></span>
+</div>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">1. 깃발의 자리 값을 확인하세요.</h3>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>관찰할 수</th>
+<th>왼쪽부터 네 깃발</th>
+<th>십진수로 바꾸기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0011" aria-label="관찰 결과 입력">
+</td>
+<td>0×8 + 0×4 + 1×2 + 1×1 = 3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0100" aria-label="관찰 결과 입력">
+</td>
+<td>0×8 + 1×4 + 0×2 + 0×1 = 4</td>
+</tr>
+</tbody>
+</table>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">2. 시뮬레이션의 「2 게이트」에서 왼쪽 A·B 학생의 깃발을 바꾸고 결과를 기록하세요.</h3>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>A 학생의 깃발</th>
+<th>B 학생의 깃발</th>
+<th>AND · 둘 다 1</th>
+<th>XOR · 서로 다름</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (내림)</td>
+<td>0 (내림)</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>0 (내림)</td>
+<td>1 (올림)</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>1 (올림)</td>
+<td>0 (내림)</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>1 (올림)</td>
+<td>1 (올림)</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+</tr>
+</tbody>
+</table>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">3. 덧셈의 자리 답과 받아올림을 추적하세요.</h3>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>계산</th>
+<th>이진수 결과</th>
+<th>우리가 읽는 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1+1</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="10" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="2" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>3+1</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="100" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="4" aria-label="관찰 결과 입력">
+</td>
+</tr>
+</tbody>
+</table>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">4. 1+1에서 AND의 출력 1과 XOR의 출력 0은 각각 어디에 쓰이나요?</h3>
+<textarea class="ws-textarea" rows="3" style="width:100%" aria-label="받아올림과 자리 답 설명" data-answer="AND의 1은 다음 자리로 보내는 받아올림이고, XOR의 0은 현재 자리 답이다.">
+</textarea>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">5. 실제 회로에서는 무엇이 깃발의 두 상태를 대신하나요?</h3>
+<textarea class="ws-textarea" rows="2" style="width:100%" aria-label="전기적 상태 설명" data-answer="실제 회로는 전압과 전류로 구별되는 두 상태를 사용한다.">
+</textarea>`,teacher:`<h3>관찰 결과와 예시 답안</h3>
+<p>1. 3=0011, 4=0100. 오른쪽부터 1·2·4·8의 자리이다.</p>
+<p>2. 입력 00·01·10·11에 대한 AND 출력은 0·0·0·1, XOR 출력은 0·1·1·0이다.</p>
+<p>3. 1+1=10(2), 3+1=100(4).</p>
+<p>4. AND의 1은 다음 자리로 보내는 받아올림, XOR의 0은 현재 자리 답이다.</p>
+<p>5. 전압과 전류로 구별되는 두 상태를 사용한다. 트랜지스터 화면의 통과·차단은 이를 이해하기 위한 모형이다.</p>
+<h3>확인할 점</h3>
+<p>학생이 입력 11에서 두 규칙의 출력을 구별하고, 받아올림이 윗자리로 전달되는 경로를 직접 짚는지 확인한다.</p>`},
+  4: {title:"[4차시] 이온트랩 양자 프로세서 해부: 레이저는 어떻게 답을 남길까?",badge:'양자 4차시 · 관찰과 설명',student:`<div class="ws-student-meta">
+<span><input class="ws-mini-input" style="width:36px" aria-label="학년"> 학년</span>
+<span><input class="ws-mini-input" style="width:36px" aria-label="반"> 반</span>
+<span>번호 <input class="ws-mini-input" style="width:36px" aria-label="번호"></span>
+<span>이름 <input class="ws-mini-input" style="width:100px" aria-label="이름"></span>
+</div>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">1. 「1 원자와 레이저」에서 아래 버튼을 눌러 보고, 하는 일을 쓰세요.</h3>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>화면의 버튼</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>원자 식히기</td>
+<td>
+<input class="ws-mini-input" style="width:180px;max-width:100%;text-align:center" data-answer="떨림 줄이기" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>상태 준비하기</td>
+<td>
+<input class="ws-mini-input" style="width:180px;max-width:100%;text-align:center" data-answer="0으로 맞추기" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>레이저 5μs 쏘기 / 레이저 10μs 쏘기</td>
+<td>
+<input class="ws-mini-input" style="width:180px;max-width:100%;text-align:center" data-answer="상태 바꾸기" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>확인용 빛 비추기</td>
+<td>
+<input class="ws-mini-input" style="width:180px;max-width:100%;text-align:center" data-answer="결과 읽기" aria-label="관찰 결과 입력">
+</td>
+</tr>
+</tbody>
+</table>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">2. 「2 레이저로 1+1 계산하기」에서 계산 전후의 상태를 기록하세요.</h3>
+<p>「원자 식히기」 → 「상태 준비하기」를 누르고 첫 행을 쓰세요. 계산 선택에서 「1+1」을 고른 뒤 「계산 넣기」를 누르고, 동작이 끝나면 둘째 행을 쓰세요.</p>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>단계</th>
+<th>왼쪽 원자<br>첫째 수</th>
+<th>가운데 원자<br>둘째 수 → 자리 답</th>
+<th>오른쪽 원자<br>받아올림</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상태 준비하기 후</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+</tr>
 
-      <p style="font-size:0.95rem; color:#1e293b; margin:1.25rem 0 0.8rem; font-weight:700;">1. 다음 빈칸에 알맞은 말을 쓰시오.</p>
-      <div class="answer-box" style="padding:0.85rem 1rem; line-height:1.8; margin-bottom:2.25rem;">
-        분자는 에너지가 가장 ( <input type="text" class="ws-mini-input" style="width:70px; text-align:center;" data-answer="낮은"> ) 상태인 ( <input type="text" class="ws-mini-input" style="width:130px; text-align:center;" data-answer="바닥 상태"> )에서 가장 안정하게 결합합니다.
-      </div>
 
-      <p style="font-size:0.95rem; color:#1e293b; margin:2.25rem 0 0.8rem; font-weight:700;">2. 양자 컴퓨터와 일반 컴퓨터의 2인 3각 계산 순서도의 빈칸을 채우시오.</p>
-      <div class="answer-box" style="line-height:2.2; padding:0.85rem 1rem; margin-bottom:2.25rem;">
-        <div>[ 1단계: <strong>양자 컴퓨터의 임무</strong> ] 큐비트로 분자의 현재 ( <input type="text" class="ws-mini-input" style="width:110px; text-align:center;" data-answer="에너지 값"> ) 계산하기</div>
-        <div style="color:#64748b; font-size:0.88rem; padding-left:1.5rem;">⬇ 계산된 수치 전달</div>
-        <div>[ 2단계: <strong>일반 컴퓨터의 임무</strong> ] 골짜기 바닥으로 내려가도록 원자 사이 거리를 ( <input type="text" class="ws-mini-input" style="width:130px; text-align:center;" data-answer="조금씩 조정"> )하기</div>
-        <div style="color:#64748b; font-size:0.88rem; padding-left:1.5rem;">⬇ 반복 피드백 루프</div>
-        <div>[ 3단계: <strong>최종 목표 달성</strong> ] 골짜기 바닥(바닥 상태) 도달! <i data-lucide="arrow-right"></i> 가장 안정한 <strong>분자 구조</strong> 확인!</div>
-      </div>
-
-      <p style="font-size:0.95rem; color:#1e293b; margin:2.25rem 0 0.8rem; font-weight:700;">3. 다음 설명이 맞으면 O, 틀리면 X를 선택하시오.</p>
-      <div class="ws-ox-quiz" style="margin-bottom:2rem;">
-        <div class="ws-ox-item">
-          <span class="ws-ox-statement">(1) 양자 컴퓨터 혼자서 모든 계산과 장비 제어를 100% 독립적으로 처리하는 것이 가장 효율적이다.</span>
-          <div class="ws-ox-group" data-answer="X">
-            <button type="button" class="ws-ox-btn" data-choice="O">O</button>
-            <button type="button" class="ws-ox-btn" data-choice="X">X</button>
-          </div>
-        </div>
-        <div class="ws-ox-item">
-          <span class="ws-ox-statement">(2) 양자 컴퓨터(에너지 계산)와 일반 컴퓨터(다음 걸음 결정)가 서로 값을 주고받으며 함께 바닥 상태를 찾는다.</span>
-          <div class="ws-ox-group" data-answer="O">
-            <button type="button" class="ws-ox-btn" data-choice="O">O</button>
-            <button type="button" class="ws-ox-btn" data-choice="X">X</button>
-          </div>
-        </div>
-        <div class="ws-ox-item">
-          <span class="ws-ox-statement">(3) 공이 골짜기 바닥으로 굴러 떨어지듯 최저 바닥 상태를 찾아갈 때 분자는 가장 단단하고 안정하게 결합한다.</span>
-          <div class="ws-ox-group" data-answer="O">
-            <button type="button" class="ws-ox-btn" data-choice="O">O</button>
-            <button type="button" class="ws-ox-btn" data-choice="X">X</button>
-          </div>
-        </div>
-      </div>
-
-    `,
-    teacher: `
-      <h4 style="color:#059669; margin:1.25rem 0 0.8rem;">1. 문항 예시 답안</h4>
-      <div class="callout-box" style="background:#fff1f2; border-left-color:#e11d48; margin-bottom:2.25rem;">
-        <span class="answer-arrow"><i data-lucide="corner-down-right"></i></span> 분자는 에너지가 가장 (<strong class="model-answer">&nbsp;낮은&nbsp;</strong>) 상태인 (<strong class="model-answer">&nbsp;바닥 상태&nbsp;</strong>)에서 가장 안정하게 결합합니다.
-      </div>
-
-      <h4 style="color:#059669; margin:2.25rem 0 0.8rem;">2. 순서도 예시 답안</h4>
-      <div class="callout-box" style="background:#fff1f2; border-left-color:#e11d48; line-height:2; margin-bottom:2.25rem;">
-        [ 1단계: <strong>양자 컴퓨터</strong> ] 큐비트로 분자의 현재 ( <strong class="model-answer">에너지 값</strong> ) 계산<br>
-        ⬇ 값 전달<br>
-        [ 2단계: <strong>일반 컴퓨터</strong> ] 골짜기 바닥으로 내려가도록 원자 사이 거리를 ( <strong class="model-answer">조금씩 조정</strong> )<br>
-        ⬇ 반복<br>
-        [ 3단계: <strong>목표 달성</strong> ] 골짜기 바닥(수소 분자: -1.137) 도달! <i data-lucide="arrow-right"></i> 가장 안정한 <strong>분자 구조</strong> 확인!
-      </div>
-
-      <h4 style="color:#059669; margin:2.25rem 0 0.8rem;">3. O / X 퀴즈 정답 및 해설</h4>
-      <div class="callout-box" style="background:#fff1f2; border-left-color:#e11d48; font-size:0.9rem; line-height:1.75; margin-bottom:2rem;">
-        (1) <strong>X</strong> : 지금의 양자 컴퓨터는 아직 작고 오류가 많아, 일반 컴퓨터와 함께 일하는 2인 3각 계산이 쓰입니다.<br>
-        (2) <strong>O</strong> : 양자 컴퓨터는 계산하기 어려운 분자의 에너지를 맡고, 다음 걸음을 정하는 일은 일반 컴퓨터가 맡습니다.<br>
-        (3) <strong>O</strong> : 분자는 에너지가 가장 낮을 때 가장 안정하므로 골짜기 바닥(바닥 상태)을 찾는 것이 목표입니다.
-      </div>
-    `
-  },
-  4: {
-    title: '[4차시] 양자 화학 시뮬레이션 기반 분자 설계 기획서',
-    badge: '양자컴퓨터 모듈 4차시 | 성취기준 [9과01-02] [9과16-01] [9과23-01]',
-    student: `
-      <div class="ws-student-meta">
-        <span>제 3 학년 <input type="text" class="ws-mini-input" style="width:36px;"> 반</span>
-        <span><input type="text" class="ws-mini-input" style="width:36px;"> 번</span>
-        <span>이름: <input type="text" class="ws-mini-input" style="width:84px;"></span>
-      </div>
-
-      <p style="font-size:0.95rem; color:#1e293b; margin:1.25rem 0 0.8rem; font-weight:700;">1. 컴퓨터를 이용한 양자 화학 시뮬레이션 기반 분자 설계 기획서를 작성하시오.</p>
-
-      <table class="data-table" style="margin-bottom:2.25rem;">
-        <tr>
-          <th style="width:22%;">프로젝트 과제명</th>
-          <td style="width:28%;"><input type="text" class="ws-table-input" data-answer="퀀텀 카탈리스트 (Quantum Catalyst)"></td>
-          <th style="width:22%;">작성자(연구원)</th>
-          <td style="width:28%;"><input type="text" class="ws-table-input" data-answer="이양자 외 3명"></td>
-        </tr>
-        <tr>
-          <th>해결할 과제 및 선정 이유</th>
-          <td colspan="3">
-            <textarea class="ws-textarea-input" rows="2" data-answer="친환경 상온 비료 촉매 개발: 400~500℃의 고온과 200기압 안팎의 고압을 쓰는 지금의 비료 생산 방식이 세계 에너지의 약 1~2%를 쓰고 이산화 탄소를 많이 내보내기 때문."></textarea>
-          </td>
-        </tr>
-        <tr>
-          <th>양자 컴퓨터 기반<br>분자 설계 아이디어</th>
-          <td colspan="3">
-            <textarea class="ws-textarea-input" rows="3" data-answer="콩과 식물 뿌리의 세균이 상온에서 질소의 세 겹 결합(N≡N)을 끊는 비밀을 양자 컴퓨터로 계산하여, 상온에서도 질소를 비료 원료로 바꾸는 촉매 분자를 설계함."></textarea>
-          </td>
-        </tr>
-        <tr>
-          <th>기대 효과</th>
-          <td colspan="3">
-            <textarea class="ws-textarea-input" rows="2" data-answer="비료 공장의 에너지 사용과 온실가스 배출을 줄이고, 값싸고 안전한 비료 공급으로 식량 문제 해결에 기여."></textarea>
-          </td>
-        </tr>
-      </table>
-
-      <p style="font-size:0.95rem; color:#1e293b; margin:2.25rem 0 0.8rem; font-weight:700;">2. 다음 설명이 맞으면 O, 틀리면 X를 선택하시오.</p>
-      <div class="ws-ox-quiz" style="margin-bottom:2rem;">
-        <div class="ws-ox-item">
-          <span class="ws-ox-statement">(1) 위험한 화학 시약과 비커 없이도 컴퓨터 속 가상 실험으로 여러 분자 후보를 미리 시험해 볼 수 있다.</span>
-          <div class="ws-ox-group" data-answer="O">
-            <button type="button" class="ws-ox-btn" data-choice="O">O</button>
-            <button type="button" class="ws-ox-btn" data-choice="X">X</button>
-          </div>
-        </div>
-        <div class="ws-ox-item">
-          <span class="ws-ox-statement">(2) 지금의 비료 생산 방식은 높은 온도와 압력을 쓰지 않으므로 에너지를 거의 쓰지 않는다.</span>
-          <div class="ws-ox-group" data-answer="X">
-            <button type="button" class="ws-ox-btn" data-choice="O">O</button>
-            <button type="button" class="ws-ox-btn" data-choice="X">X</button>
-          </div>
-        </div>
-        <div class="ws-ox-item">
-          <span class="ws-ox-statement">(3) 양자 컴퓨터는 이미 완성된 기술이어서 지금 바로 모든 신약을 컴퓨터로만 개발할 수 있다.</span>
-          <div class="ws-ox-group" data-answer="X">
-            <button type="button" class="ws-ox-btn" data-choice="O">O</button>
-            <button type="button" class="ws-ox-btn" data-choice="X">X</button>
-          </div>
-        </div>
-      </div>
-    `,
-    teacher: `
-      <h4 style="color:#d97706; margin:1.25rem 0 0.8rem;">1. 분자 설계 기획서 예시 답안</h4>
-      <table class="data-table" style="margin-bottom:2.25rem;">
-        <tr>
-          <th style="width:22%;">프로젝트 과제명</th>
-          <td style="width:28%;"><strong class="model-answer">퀀텀 카탈리스트 (Quantum Catalyst)</strong></td>
-          <th style="width:22%;">작성자(연구원)</th>
-          <td style="width:28%;"><strong class="model-answer">이양자 외 3명</strong></td>
-        </tr>
-        <tr>
-          <th>해결할 과제 및 선정 이유</th>
-          <td colspan="3"><strong class="model-answer">[친환경 상온 비료 촉매]: 400~500℃, 200기압 안팎을 쓰는 지금의 비료 생산 방식(세계 에너지의 약 1~2% 사용)을 상온 방식으로 바꾸기 위함</strong></td>
-        </tr>
-        <tr>
-          <th>양자 컴퓨터 기반<br>분자 설계 아이디어</th>
-          <td colspan="3"><strong class="model-answer">콩과 식물 뿌리의 세균이 상온에서 질소의 세 겹 결합(N≡N)을 끊는 비밀을 양자 컴퓨터로 계산하여, 상온에서도 작동하는 촉매 분자를 설계.</strong></td>
-        </tr>
-        <tr>
-          <th>기대 효과</th>
-          <td colspan="3"><strong class="model-answer">비료 공장의 에너지 사용과 온실가스 배출 감소, 값싸고 안전한 비료 공급으로 식량 문제 해결에 기여.</strong></td>
-        </tr>
-      </table>
-
-      <h4 style="color:#d97706; margin:2.25rem 0 0.8rem;">2. O / X 퀴즈 정답 및 해설</h4>
-      <div class="callout-box" style="background:#fff1f2; border-left-color:#e11d48; font-size:0.9rem; line-height:1.75; margin-bottom:2.25rem;">
-        (1) <strong>O</strong> : 컴퓨터 속 가상 실험으로 실험실 폐기물 없이 여러 분자 후보를 미리 걸러 낼 수 있습니다.<br>
-        (2) <strong>X</strong> : 지금의 비료 생산은 높은 온도와 압력이 필요해 세계 에너지의 약 1~2%를 쓰고 이산화 탄소를 많이 내보냅니다.<br>
-        (3) <strong>X</strong> : 양자 컴퓨터는 아직 발전 중인 기술입니다. 앞으로 분자 계산이 정확해지면 개발 기간과 비용을 줄이는 데 도움을 줄 것으로 기대됩니다.
-      </div>
-
-      <h4 style="color:#d97706; margin:2.25rem 0 0.8rem;">3. 평가 기준표</h4>
-      <table class="data-table" style="font-size:0.88rem; margin-bottom:2rem;">
-        <thead>
-          <tr><th style="width:20%;">평가 영역</th><th style="width:26%;">탁월 (A)</th><th style="width:27%;">보통 (B)</th><th style="width:27%;">노력요함 (C)</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>과학적 타당성</strong></td>
-            <td>분자 결합 및 양자 컴퓨터 시뮬레이션 원리를 논리적으로 접목함</td>
-            <td>해결할 과제는 이해했으나 분자 시뮬레이션 설명이 다소 추상적임</td>
-            <td>양자역학 원리 접목 없이 단순 아이디어만 나열함</td>
-          </tr>
-          <tr>
-            <td><strong>생태전환 가치</strong></td>
-            <td>탄소 중립, 환경, 인류 복지와의 연계성을 설득력 있게 제시함</td>
-            <td>사회적 파급 효과가 단편적으로 언급됨</td>
-            <td>사회적 기대 효과 분석이 미흡함</td>
-          </tr>
-        </tbody>
-      </table>
-    `
-  }
+<tr>
+<td>계산 넣기 후</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
+</td>
+</tr>
+</tbody>
+</table>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">3. 「확인용 빛 비추기」를 누르고 답을 읽으세요.</h3>
+<p>오른쪽 원자의 받아올림 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력"> · 가운데 원자의 자리 답 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력"> → 이진수 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="10" aria-label="관찰 결과 입력"> = 십진수 <input class="ws-mini-input" style="width:90px;text-align:center" data-answer="2" aria-label="관찰 결과 입력">
+</p>
+<p>답은 오른쪽 원자(받아올림)를 앞자리, 가운데 원자(자리 답)를 뒷자리로 읽습니다. 왼쪽 원자의 1을 답에 포함하지 않는 까닭을 쓰세요.</p>
+<textarea class="ws-textarea" rows="2" style="width:100%" aria-label="첫째 원자의 역할" data-answer="첫째 원자는 입력 1을 보관한다. 답은 받아올림과 자리 답 두 원자만 읽는다.">
+</textarea>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">4. 계산 선택을 「순서 바꾸기」로 바꾸면 답이 어떻게 달라지나요?</h3>
+<p>「순서 바꾸기」를 고르고 「계산 넣기」 → 「확인용 빛 비추기」를 누르세요. 앞서 실행한 「1+1」과 비교하세요. 세 원자 상태는 화면의 왼쪽 → 가운데 → 오른쪽 순서로 적으세요.</p>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>순서</th>
+<th>마지막 세 원자 상태</th>
+<th>읽은 답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1+1<br>받아올림 → 자리 답</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="101" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="2" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>순서 바꾸기<br>자리 답 → 받아올림</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="100" aria-label="관찰 결과 입력">
+</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="0" aria-label="관찰 결과 입력">
+</td>
+</tr>
+</tbody>
+</table>
+<p>가운데 원자가 0으로 바뀌기 전에 받아올림을 남겨야 하는 까닭을 설명하세요.</p>
+<textarea class="ws-textarea" rows="3" style="width:100%" aria-label="순서가 중요한 까닭" data-answer="둘째 입력을 바꾸기 전에 두 입력이 모두 1이라는 정보를 받아올림에 남겨야 한다.">
+</textarea>
+<h3 style="margin:1.8rem 0 .7rem;font-size:1rem">5. 「1+1」로 돌아와 왼쪽 원자를 선택하고 레이저를 쏘세요.</h3>
+<p>매 실험은 「상태 준비하기」로 모두 0으로 맞춘 뒤 시작하세요. 왼쪽 원자를 눌러 선택하고, 아래 시간의 레이저를 한 번 쏘세요. 왼쪽 원자의 상태만 기록하세요. 5μs는 100만분의 5초입니다.</p>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>쏜 시간</th>
+<th>측정 전 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10μs</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="1" aria-label="관찰 결과 입력">
+</td>
+</tr>
+<tr>
+<td>5μs</td>
+<td>
+<input class="ws-mini-input" style="width:90px;text-align:center" data-answer="중첩" aria-label="관찰 결과 입력">
+</td>
+</tr>
+</tbody>
+</table>
+<p>5μs 실험 뒤 「확인용 빛 비추기」를 눌렀을 때 왼쪽 원자에서 읽힌 값: <input class="ws-mini-input" style="width:70px" aria-label="측정 결과 0 또는 1"> (0 또는 1)</p>`,teacher:`<h3>관찰 결과와 예시 답안</h3>
+<p>1. 식히기=큰 열 진동 줄이기, 준비=0으로 맞추기, 레이저=상태 조작, 확인용 빛=측정.</p>
+<table class="data-table text-center">
+<thead>
+<tr>
+<th>단계</th>
+<th>왼쪽 원자 · 첫째 수</th>
+<th>가운데 원자 · 둘째 수</th>
+<th>오른쪽 원자<br>받아올림</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0으로 준비</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1과 1 넣기</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>받아올림 만들기</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>자리 답 만들기</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>2. 학생은 준비 후 000, 계산 완료 후 101을 기록한다. 110·111은 자동 진행 중의 상태이므로 별도 버튼으로 멈춰 기록하게 하지 않는다.</p>
+<p>3. 왼쪽 원자는 입력을 보관한다. 답은 오른쪽 원자의 받아올림 1을 앞자리, 가운데 원자의 자리 답 0을 뒷자리로 읽으므로 10=2이다.</p>
+<p>4. 정상 순서는 101을 남기고 답은 2이다. 역순은 100을 남기고 답은 0이다. 둘째를 바꾸기 전에 받아올림을 남겨야 한다.</p>
+<p>5. 0에서 10μs 후에는 1, 5μs 후에는 중첩이다. 중첩을 측정하면 0 또는 1 하나가 나온다. 측정 전 중첩과 측정 결과를 구별한다.</p>
+<h3>오개념 확인</h3>
+<p>세 원자의 기록 101을 정답 5로 읽지 않는다. 1+1은 양자 속도 이점의 증거가 아니다. 진동 전달과 위상은 선택 심화이며 기본 평가에서는 요구하지 않는다.</p>`}
 };
-

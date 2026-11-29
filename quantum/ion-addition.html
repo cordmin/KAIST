@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레이저로 1+1 계산하기</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;font-family:Pretendard,'Malgun Gothic',sans-serif;color:#f4f1ea;background:#050608;--gold:#e2bd72;--dim:#b8b1a5;--line:#f4f1ea30}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:4px}button:disabled{opacity:.4;cursor:default}[hidden]{display:none!important}
+#stage{position:relative;height:100vh;min-height:380px;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#171612,#050608 65%)}canvas.three{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+h1{position:absolute;top:66px;left:20px;right:20px;margin:0;text-align:center;pointer-events:none;font-size:clamp(21px,2.3vw,32px);line-height:1.4;letter-spacing:-.04em;z-index:2}
+#hint{position:absolute;top:108px;left:20px;right:20px;text-align:center;font-size:14px;color:var(--dim);pointer-events:none;z-index:2}
+.lab3,.dig3,.motion3,.camera3{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;z-index:1;text-shadow:0 2px 5px #000}.lab3{font-size:15px;font-weight:800;pointer-events:none;color:#ddd8cd}.lab3.left{transform:translate(6px,-50%)}
+.dig3{background:none;border:0;padding:8px;display:grid;gap:4px;text-align:center;pointer-events:none;color:#f4f1ea}.dig3:disabled{opacity:1}.dig3 small{font-size:clamp(12px,1.1vw,17px);font-weight:700;color:#d9d1c1}.dig3 b{font-size:clamp(23px,2.4vw,34px)}.dig3.pick{pointer-events:auto;cursor:pointer}.dig3.selected b{color:var(--gold)}.dig3.selected:after{content:'';position:absolute;inset:0;border:1px solid #e2bd7270;border-radius:6px}.dig3.excluded{opacity:.4}
+.motion3{font-size:16px;font-weight:800;color:var(--gold);pointer-events:none}.camera3{padding:10px 14px;background:#08090b;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:20px;font-weight:900;color:var(--gold)}.camera3 small{display:block;font-size:13px;margin-bottom:6px;color:var(--dim)}.camera3 div{display:flex;justify-content:center;gap:16px;margin-bottom:7px}.camera3 i{width:12px;height:12px;border-radius:50%;background:#333}.camera3 i.on{background:#fff;box-shadow:0 0 8px #bdd5ff}
+#dock{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);max-width:96%;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;white-space:nowrap;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:#0c0d12df;z-index:3}
+.act{border:0;border-radius:999px;padding:12px 20px;font-weight:900;font-size:15px;background:linear-gradient(#f1d9a4,#c29b52);color:#0b0b10}.ghost{border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;background:none;color:var(--dim)}select{background:#121316;border:1px solid var(--line);padding:8px;border-radius:6px}
+.sound{position:absolute;right:22px;top:14px;z-index:3;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#0c0d12;color:var(--dim);font-size:12px}.sound svg{width:12px;height:12px;fill:currentColor}.sound{display:flex;gap:6px;align-items:center}
+.case{position:absolute;top:150px;width:50%;text-align:center;font-size:17px;font-weight:800;color:var(--gold);z-index:2;pointer-events:none}#case1{left:0}#case2{right:0}.divider{position:absolute;top:155px;bottom:100px;left:50%;border-left:1px solid var(--line);pointer-events:none}
+@media(max-height:650px){h1{top:58px;font-size:23px}#hint{top:93px;font-size:12px}.case{top:120px}#dock{bottom:12px;padding:7px 9px}.act{padding:10px 14px}.ghost{padding:8px 12px}}
+@media(max-width:700px){.sound{display:none}h1{font-size:19px;top:55px}#hint{font-size:11px;top:90px}.lab3{font-size:11px}#dock{border-radius:16px;bottom:10px;gap:6px;width:96%}.act,.ghost{font-size:12px;padding:9px 11px}.dig3 small{font-size:11px}.case{font-size:13px}}
+/* 공통 머리말 아래에는 상태 문구만 둔다. */
+.ion-embedded #status{top:92px}.ion-embedded #hint{top:135px}.ion-embedded .sound{top:24px;right:24px}
+.ion-embedded .case{top:180px}.ion-embedded .divider{top:210px}
+#dock .act{padding:12px 16px;font-size:14px}#dock .ghost{padding:10px 14px;font-size:13px}#dock select{font-size:13px;padding:8px 6px;max-width:120px}
+#dock{flex-wrap:nowrap;gap:8px;padding:10px 12px;overflow-x:auto;max-width:98%}
+.program-options{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3}
+.energy-board{display:flex;align-items:center;gap:8px;padding-right:7px;flex-shrink:0}.energy-board>small{font-size:12px;font-weight:800;color:var(--dim)}
+.energy-row{position:relative;display:flex;gap:6px;height:40px;width:128px;align-items:stretch}.energy-legend{display:flex;flex-direction:column;justify-content:space-between;width:37px;flex-shrink:0;font-size:10px}.energy-legend b:first-child{color:var(--gold)}.energy-legend b:last-child{color:#b6b1a7}
+.energy-track{position:relative;flex:1;font-style:normal}.energy-track:before,.energy-track:after{content:'';position:absolute;left:0;right:0;height:1px;background:#a89b7455;top:8px}.energy-track:after{top:34px}
+.energy-track b,.energy-track em{position:absolute;top:1px;left:50%;margin-left:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9dc,#dfbd72 48%,#8e6b30);box-shadow:0 0 7px #e2bd7255;transition:transform .2s,opacity .2s;z-index:1}.energy-track em{transform:translateY(26px);opacity:0}.energy-track.selected b,.energy-track.selected em{box-shadow:0 0 0 1px #f1deb0,0 0 8px #e2bd7255}
+@media(max-width:1250px){#dock{gap:6px}#dock .act{font-size:12px;padding:11px 12px}#dock .ghost{font-size:12px;padding:10px 11px}#dock select{font-size:12px;padding:8px 3px;max-width:104px}.energy-board>small{font-size:11px}.energy-row{width:118px;gap:5px}.energy-legend{width:34px}}
+@media(max-width:1000px){.ion-embedded #status{top:145px;font-size:22px}.ion-embedded #hint{top:182px}.ion-embedded .case{top:218px}.ion-embedded .divider{top:245px}}
+</style></head><body>
+<section id="stage" aria-label="원본 장치로 계산하는 이온트랩">
+<h1 id="status" aria-live="polite">3차원 장면을 불러오는 중</h1><div id="hint"></div>
+<div id="labels"></div><div id="labels2"></div><div id="case1" class="case" hidden>첫째 수 1</div><div id="case2" class="case" hidden>첫째 수 0</div><div id="divider" class="divider" hidden></div>
+<button class="sound" id="sound" type="button"></button><div id="program-options" class="program-options" hidden></div><div id="dock"></div>
+</section>
+<script type="module">
+import {audio,sfx,soundButton} from '../oled/lab-sound.js';
+const $=id=>document.getElementById(id),stage=$('stage'),labels=$('labels'),dock=$('dock');
+soundButton($('sound'));
+const N=3,GAP=1.1,roles=['첫째 수','둘째 수 · 자리 답','받아올림'];
+const canvas=document.createElement('canvas');canvas.className='three';stage.prepend(canvas);
+let mode='add',step=0,reversed=false,busy=false,readiness=0,manual=false,programRunning=false,selected=0,phonon=0,initial=1,carrier=true,angles=[0,0,0],active='',targets=[],generation=0,pulseStart=0,pulseTime=0,measured=false;
+const sum=(a,b,reverse=false)=>{let c=0;if(reverse){b^=a;c^=a&b}else{c^=a&b;b^=a}return[a,b,c]};
+for(let a=0;a<2;a++)for(let b=0;b<2;b++){const[,s,c]=sum(a,b);console.assert(2*c+s===a+b,'덧셈 검증 실패')}
+console.assert(sum(1,1,true).join('')==='100','역순 검증 실패');
+try{
+ const [T,{OrbitControls},{RoomEnvironment}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/environments/RoomEnvironment.js')]);
+        const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .75;
+        const scene = new T.Scene();
+        scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
+        const camera = new T.PerspectiveCamera(32, 1, .1, 100);
+        camera.position.set(4.8, 3.2, 16.5);
+        const controls = new OrbitControls(camera, canvas);
+        controls.target.set(0, .5, 0); controls.enableDamping = true; controls.enablePan = false; // 바라보는 점을 올려서 장면이 화면 가운데보다 조금 아래로 (위 제목 자리 비움)
+        controls.minDistance = 6; controls.maxDistance = 20;
+        scene.add(new T.HemisphereLight('#dfe6f2', '#1a1712', .6));
+        const key = new T.DirectionalLight('#ffffff', 1.6); key.position.set(4, 6, 5); scene.add(key);
+        const mesh = (geo, mat, x = 0, y = 0, z = 0, parent = scene) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+        const steel = new T.MeshPhysicalMaterial({ color: '#8f949c', metalness: 1, roughness: .38, side: T.DoubleSide });
+        const darkSteel = new T.MeshPhysicalMaterial({ color: '#5c6169', metalness: 1, roughness: .45 });
+        const gold = new T.MeshPhysicalMaterial({ color: '#b8903f', metalness: 1, roughness: .4 }) // 빛 번짐에 금색이 하얗게 날아가지 않게 조금 어둡고 덜 반짝이게;
+        const ceramic = new T.MeshPhysicalMaterial({ color: '#bdb6a8', roughness: .85 });
+        const black = new T.MeshPhysicalMaterial({ color: '#16171b', roughness: .5, metalness: .4 });
+        // 진공 통: 앞쪽 절반을 잘라 속이 보이게 한 쇠 통 + 바닥판 + 위 테두리와 볼트
+        const R = 3.1, H = 3;
+        mesh(new T.CylinderGeometry(R, R, H, 96, 1, true, Math.PI / 2, Math.PI), steel);
+        mesh(new T.CylinderGeometry(R + .25, R + .25, .2, 96), steel, 0, -H / 2 - .1);
+        for (const y of [H / 2, -H / 2 + .02]) {
+          const ring = mesh(new T.TorusGeometry(R + .05, .09, 16, 120, Math.PI), steel, 0, y); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI;
+        }
+        for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; mesh(new T.CylinderGeometry(.07, .07, .12, 6), darkSteel, Math.cos(a) * (R + .05), H / 2 + .09, Math.sin(a) * (R + .05)); }
+        // 이온 덫: 금빛 칼날 전극 4장이 X자로 원자 줄을 감쌈 + 양 끝 도자기 받침
+        for (const a of [1, 3, 5, 7].map(k => k * Math.PI / 4)) {
+          const b = mesh(new T.BoxGeometry(3.4, .5, .05), gold, 0, Math.cos(a) * .42, Math.sin(a) * .42); b.rotation.x = a;
+        }
+        for (const x of [-1.85, 1.85]) {
+          for (const y of [.37, -.37]) mesh(new T.BoxGeometry(.22, .5, 1.25), ceramic, x, y, 0); // 가운데 틈 = 확인용 빛이 지나가는 길
+          mesh(new T.CylinderGeometry(.08, .08, H / 2 - .62, 16), ceramic, x, -(H / 2 + .62) / 2, 0);
+        }
+        // 원자 7개: 작은 흰 공 + 번지는 빛
+        const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.3, 'rgba(170,205,255,.85)'); r.addColorStop(1, 'rgba(90,150,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+        const ions = Array.from({ length: N }, (_, i) => {
+          const x = (i - (N - 1) / 2) * GAP;
+          const core = mesh(new T.SphereGeometry(.06, 24, 16), new T.MeshBasicMaterial({ color: '#ffffff' }), x);
+          const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .5 }));
+          glow.position.set(x, 0, 0); glow.scale.setScalar(.22); scene.add(glow);
+          const d = document.createElement('button'); d.type = 'button'; d.className = 'dig3'; labels.appendChild(d);
+          return { x, core, glow, d, th: Math.random() < .5 ? 0 : Math.PI, ph: Math.random() * 6, target: .22, op: .5 }; // th: 원자마다 상태 각도 (0 = 0 상태, π = 1 상태, 그 사이 = 중첩)
+        });
+        // 상태를 바꾸는 레이저: 앞쪽 장치에서 원자마다 한 줄씩
+        const beamMat = (color, op) => new T.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false });
+        const gate = new T.Group(); gate.visible = false; scene.add(gate);
+        const along = (m) => { m.rotation.x = Math.PI / 2; return m; }; // 원기둥을 앞뒤(z) 방향으로 눕힘
+        // 원자마다 한 줄씩 따로 켤 수 있음 (계산 넣기에서는 고른 원자만 콕 쏨)
+        const beam = (o, parent, thin, wide) => { const g = new T.Group(); parent.add(g); along(mesh(new T.CylinderGeometry(.018, .018, 6.6, 8), beamMat(thin, .9), o.x, 0, .3, g)); along(mesh(new T.CylinderGeometry(.06, .06, 6.6, 12), beamMat(wide, .25), o.x, 0, .3, g)); return g; }; // 원자를 지나 뒤 벽까지
+        const ionBeam = ions.map(o => beam(o, gate, '#cfe2ff', '#4f8cff'));
+        // 원자끼리 영향을 주는 레이저(주황): 여러 원자에 동시에 쏘아 함께 흔듦
+        const pairArm = new T.Group(); pairArm.visible = false; scene.add(pairArm);
+        const pairBeam = ions.map(o => beam(o, pairArm, '#ffe0c2', '#ff8a3d'));
+        // 함께 흔들린 원자들을 잇는 빛 줄 (얽힘: 이제 원자 하나씩 따로 말할 수 없음)
+        const QI = [0, 1, 2], link = mesh(new T.CylinderGeometry(.012, .012, ions[2].x - ions[0].x, 8), beamMat('#ffb36b', .7), (ions[0].x + ions[2].x) / 2, 0, 0);
+        link.rotation.z = Math.PI / 2; link.visible = false;
+        mesh(new T.BoxGeometry(2.3, .3, .35), black, 0, 0, 3.8);
+        ions.forEach(o => along(mesh(new T.CylinderGeometry(.05, .05, .05, 16), new T.MeshBasicMaterial({ color: '#6aa8ff' }), o.x, 0, 3.58)));
+        // 확인용 빛: 왼쪽 장치에서 원자 줄을 따라 곧게 지나가 7개를 모두 비춤 (도자기 받침의 틈으로 지나감)
+        const probe = new T.Group(); probe.visible = false; scene.add(probe);
+        // 원자를 식히는 보라색 레이저: 앞왼쪽에서 비스듬히(약간 아래에서 위로) 들어와 원자 줄 전체를 넓게 덮음
+        // 비스듬히 넣어야 좌우·위아래·앞뒤 세 방향 떨림이 모두 줄어듦
+        const coolArm = new T.Group(); coolArm.rotation.set(0, Math.PI / 4, .12); scene.add(coolArm);
+        const cool = new T.Group(); cool.visible = false; coolArm.add(cool);
+        // 장치 쪽은 가늘고, 원자 쪽으로 갈수록 넓어져 원자 7개를 모두 덮음 (원기둥을 눕히면 위쪽 끝이 장치 쪽)
+        for (const [r0, r1, c, op] of [[.05, .05, '#e6dcff', .55], [.22, .85, '#9d7bff', .1]]) mesh(new T.CylinderGeometry(r0, r1, 6.4, 24), beamMat(c, op), -.2, 0, 0, cool).rotation.z = Math.PI / 2;
+        mesh(new T.BoxGeometry(.8, .6, .6), black, -3.8, 0, 0, coolArm); // 통 바로 바깥
+        for (const [r, c, op] of [[.02, '#ffffff', .8], [.06, '#dfe8ff', .1]]) { const m = mesh(new T.CylinderGeometry(r, r, 7.9, 12), beamMat(c, op), -1.05, 0, 0, probe); m.rotation.z = Math.PI / 2; }
+        const dev = new T.Group(); scene.add(dev); // 확인용 빛 장치는 늘 보이게
+        mesh(new T.BoxGeometry(.8, .7, .7), black, -5.4, 0, 0, dev);
+        mesh(new T.CylinderGeometry(.16, .16, 1.95, 24), steel, -4.05, 0, 0, dev).rotation.z = Math.PI / 2;
+        // 위에서 원자를 내려다보는 카메라
+        mesh(new T.CylinderGeometry(.42, .42, 1.1, 32), black, 0, H / 2 + .75, 0);
+        mesh(new T.CylinderGeometry(.3, .3, .06, 32), new T.MeshPhysicalMaterial({ color: '#3a6ea8', metalness: .2, roughness: .05, clearcoat: 1 }), 0, H / 2 + .19, 0);
+        // 이름표 (3D 위치를 따라다님)
+        const tag = (str, x, y, z, left) => { const e = document.createElement('span'); e.className = left ? 'lab3 left' : 'lab3'; e.textContent = str; labels.appendChild(e); return { e, p: new T.Vector3(x, y, z) }; };
+        const tags = [tag('카메라', .5, H / 2 + .75, 0, true), tag('확인용 빛', -5.4, .62, 0), tag('식히는 레이저', -2.67, -.95, 2.67), tag('레이저', 0, -.32, 3.8), tag('금빛 전극', 1.45, .72, 0), tag('진공 통', -2.4, H / 2 + .45, -1.6)];
+
+ // 원본 장치와 레이저 동작을 하단의 순차 조작 단추로 연결한다.
+ const primary=ions.map(o=>o.d);
+ const secondary=primary.map(el=>{const b=el.cloneNode();$('labels2').append(b);return b});
+ const motionTags=[tag('',0,-1.5,0),tag('',0,-1.5,0)];
+ const screen=document.createElement('div');screen.className='camera3';screen.hidden=true;labels.append(screen);
+ const capturePoint=new T.Vector3(.9,H/2+.8,0);
+ let screenBits=[],energyBeads=[];
+ const programOptions=$('program-options');
+ function p1(a){return Math.sin(a/2)**2}
+ function setBits(bits){angles=bits.map(v=>v*Math.PI)}
+ function word(a){const p=p1(a);return p<1e-7?'0':p>1-1e-7?'1':'중첩'}
+ function caption(s,h=''){$('status').textContent=s;$('hint').textContent=h}
+ function button(label,fn,primary=false,parent=dock){const b=document.createElement('button');b.type='button';b.className=primary?'act':'ghost';b.textContent=label;b.disabled=busy||programRunning;b.onclick=()=>{audio();fn()};parent.append(b);return b}
+ function choose(list,value,fn,label,parent=dock){const s=document.createElement('select');s.setAttribute('aria-label',label);list.forEach(([v,t])=>s.add(new Option(t,v)));s.value=String(value);s.disabled=busy||programRunning;s.onchange=()=>fn(s.value);parent.append(s);return s}
+ function setCameraScreen(bits,answer){screenBits=bits;screen.innerHTML=`<small>카메라</small><div>${bits.map(b=>`<i class="${b?'on':''}"></i>`).join('')}</div>${answer}`;screen.hidden=false}
+ const states=[[0,0,0],[0,0,0],[0,0,0],[1,1,0],[1,1,1],[1,0,1],[1,0,1]];
+ const wrong=[[0,0,0],[0,0,0],[0,0,0],[1,1,0],[1,0,0],[1,0,0],[1,0,0]];
+ function clearBeams(){active='';targets=[];gate.visible=pairArm.visible=cool.visible=probe.visible=false;link.visible=false}
+ function reset(){generation++;busy=false;programRunning=false;step=0;readiness=0;manual=false;phonon=0;measured=false;screen.hidden=true;clearBeams();setBits([1,0,1]);render()}
+ function animate(ms,fn){const id=generation,t0=performance.now();return new Promise(resolve=>{function frame(t){if(id!==generation){resolve(false);return}const k=Math.min(1,(t-t0)/ms);fn(k);if(k<1)requestAnimationFrame(frame);else resolve(true)}requestAnimationFrame(frame)})}
+ async function light(kind,ids,ms,change=()=>{}){
+  busy=true;active=kind;targets=ids;pulseStart=performance.now();pulseTime=ms;renderButtons();sfx.rise();
+  const ok=await animate(ms,change);if(!ok)return false;
+  clearBeams();busy=false;renderButtons();sfx.tick();return true;
+ }
+ async function coolAtoms(){if(busy||programRunning||readiness!==0)return;if(await light('cool',[0,1,2],1500)){readiness=1;step=1;render()}}
+ async function prepareAtoms(){if(busy||programRunning||readiness<1)return;screen.hidden=true;measured=false;const from=[...angles];if(await light('prepare',[0,1,2],1000,k=>angles=from.map(a=>a*(1-k)))){readiness=2;step=mode==='add'?2:0;phonon=0;manual=false;initial=0;setBits([0,0,0]);render()}}
+ async function next(){
+  if(busy||step>=5)return false;
+  const n=step+1;
+  if(n===3){for(const i of [0,1]){if(!await light('gate',[i],1200,k=>angles[i]=Math.PI*k))return false}}
+  else{const isCarry=(n===4)!==reversed;const i=isCarry?2:1;const from=angles[i],to=(reversed?wrong:states)[n][i]*Math.PI;
+   if(!await light('pair',isCarry?[0,1,2]:[0,1],1100,k=>angles[i]=from+(to-from)*k))return false;
+  }
+  step=n;setBits((reversed?wrong:states)[step]);render();return true;
+ }
+ async function calculate(){
+  if(busy||programRunning||readiness<2)return;
+  if(mode==='motion'){await transfer();return}
+  if(mode==='compare'){await compareNext();return}
+  programRunning=true;manual=false;measured=false;screen.hidden=true;
+  if(angles.some(a=>p1(a)>1e-7)){
+   caption('먼저 0으로 준비해요');const from=[...angles];
+   if(!await light('prepare',[0,1,2],800,k=>angles=from.map(a=>a*(1-k))))return;
+  }
+  step=2;setBits([0,0,0]);render();
+  while(step<5){if(!await next())return;if(!await animate(650,()=>{}))return}
+  programRunning=false;render();
+ }
+ async function shoot(us){if(busy||programRunning||readiness<2)return;manual=true;measured=false;screen.hidden=true;const i=selected,from=angles[i];if(await light('gate',[i],us*120,k=>angles[i]=from+Math.PI*us/10*k))render()}
+ async function measure(){
+  if(busy||programRunning||readiness<2)return;
+  if(await light('measure',[0,1,2],1000)){
+   const bits=angles.map(a=>+(Math.random()<p1(a)));setBits(bits);measured=true;
+   if(mode==='add'&&!manual&&step===5){step=6;setCameraScreen(bits,reversed?'00 = 0':'10 = 2')}
+   else setCameraScreen(bits,bits.join(''));
+   render();
+  }
+ }
+ async function transfer(){
+  if(busy)return;manual=false;screen.hidden=true;const one=p1(angles[0])>.99,old=angles[0];let to=old,nextN=phonon;
+  if(carrier)to=old+Math.PI;else if(one&&phonon===0){to=0;nextN=1}else if(!one&&phonon===1){to=Math.PI;nextN=0}
+  if(await light(carrier?'gate':'pair',[0],1200,k=>angles[0]=old+(to-old)*k)){phonon=nextN;render()}
+ }
+ async function compareNext(){if(busy||step===5)return;const n=step+1;if(await light(n===1||n===5?'pair':n===3?'pair':'gate',[n===1||n===5?0:2],n===2||n===4?600:1000)){step=n;render()}}
+ function selectProgram(value){
+  mode=value==='reverse'?'add':value;reversed=value==='reverse';step=readiness===2&&mode==='add'?2:0;manual=false;phonon=0;initial=0;measured=false;screen.hidden=true;setBits([0,0,0]);render();
+ }
+ function renderButtons(){
+  dock.replaceChildren();programOptions.replaceChildren();programOptions.hidden=mode!=='motion';
+  const board=document.createElement('div');board.className='energy-board';board.title='구슬 높이는 상태를 나타내는 모형이며 실제 원자의 위치가 아닙니다.';
+  board.innerHTML=`${mode==='compare'?'<small>왼쪽 상태</small>':''}<div class="energy-row"><span class="energy-legend"><b>상태 1</b><b>상태 0</b></span>${'<i class="energy-track"><b></b><em></em></i>'.repeat(N)}</div>`;dock.append(board);energyBeads=[...board.querySelectorAll('.energy-track')];
+  button('원자 식히기',coolAtoms,true).disabled=busy||programRunning||readiness!==0;
+  button('상태 준비하기',prepareAtoms,true).disabled=busy||programRunning||readiness<1;
+  button('레이저 5μs 쏘기',()=>shoot(5),true).disabled=busy||programRunning||readiness<2||mode==='compare';
+  button('레이저 10μs 쏘기',()=>shoot(10),true).disabled=busy||programRunning||readiness<2||mode==='compare';
+  choose([['add','1+1'],['reverse','순서 바꾸기'],['motion','진동 전달'],['compare','조건부 뒤집기']],reversed?'reverse':mode,selectProgram,'계산 선택').disabled=busy||programRunning||readiness<2;
+  button(mode==='compare'?'다음 단계':programRunning?'계산 중':'계산 넣기',calculate,true).disabled=busy||programRunning||readiness<2||(mode==='compare'&&step===5);
+  button('확인용 빛 비추기',measure,true).disabled=busy||programRunning||readiness<2||mode==='compare';
+  button('처음으로',reset);
+  if(mode==='motion'){
+   choose([[0,'처음 상태 0'],[1,'처음 상태 1']],initial,v=>{initial=+v;setBits([initial,0,0]);phonon=0;render()},'시작 상태',programOptions).disabled=busy||readiness<2;
+   choose([['carrier','딱 맞는 빛'],['side','비켜 맞춘 빛']],carrier?'carrier':'side',v=>{carrier=v==='carrier';render()},'빛 고르기',programOptions).disabled=busy||readiness<2;
+  }
+ }
+ function render(){
+  const split=mode==='compare';$('case1').hidden=$('case2').hidden=$('divider').hidden=!split;
+  if(readiness<2)caption(readiness===0?'원자 세 개로 1+1':'큰 떨림을 줄였어요','이터븀 이온 모형 · 0과 1 모두 전자 바닥 상태');
+  else if(manual)caption(`${roles[selected].split(' ·')[0]}: ${word(angles[selected])}`);
+  else if(mode==='add'){
+   const normal=['원자 세 개로 1+1','큰 떨림을 줄였어요','모두 0','1 + 1을 넣었어요','둘 다 1 → 받아올림 1','둘째를 뒤집어 자리 답 0','받아올림 1 · 자리 답 0 → 10 = 2'];
+   const reverse=['','','','','자리 답부터: 둘째 1 → 0','둘 다 1이 아니므로 받아올림 0','00 = 0 · 순서를 바꾸니 답이 틀려요'];
+   caption(reversed&&step>=4?reverse[step]:normal[step],step===4||step===5?'이 조작은 실제로 여러 레이저 펄스로 만듭니다.':'');
+  }else if(mode==='motion')caption(carrier?'원자만 바뀌는 빛':phonon?'원자 1 → 0 · 진동 1칸':'진동 0칸 · 원자 1만 진동으로 옮겨요',carrier?'두 빛의 진동수 차이를 0·1 상태의 차이에 맞춤':'진동 1칸만큼 비켜 맞춤 · 두 빛은 한 묶음으로 표시');
+  else caption(['첫째 수가 다르면 결과는?','1. 첫째 수를 진동으로 옮기기','2. 마지막 원자를 반만 돌리기','3. 진동이 있는 쪽만 위상 바꾸기','4. 반대로 반만 돌리면 왼쪽만 1','5. 진동을 돌려주고 첫째 수 복원'][step]);
+  renderButtons();
+ }
+ primary.forEach((b,i)=>{b.onclick=()=>{if(readiness===2&&!busy&&!programRunning&&mode!=='compare'){selected=i;manual=true;render()}}});
+ function updateBeads(){
+  energyBeads.forEach((track,i)=>{
+   const p=mode==='compare'?(i===0?(step===0||step===5?1:0):i===2?(step>=4?1:step>=2?.5:0):0):p1(angles[i]),moving=active==='gate'||active==='prepare';const both=!moving&&p>.02&&p<.98;
+   track.classList.toggle('selected',i===selected);track.setAttribute('aria-label',`${roles[i]} ${readiness<2?'준비 전':word(angles[i])}`);
+   track.children[0].style.transform=`translateY(${both?0:(1-p)*26}px)`;
+   track.children[0].style.opacity=readiness<2?'.35':both?String(p):'1';
+   track.children[1].style.opacity=readiness>=2&&both?String(1-p):'0';
+  });
+ }
+ function place(el,p,x,w,h){const v=p.clone().project(camera);el.style.left=`${Math.round(x+(v.x+1)/2*w)}px`;el.style.top=`${Math.round((1-v.y)/2*h)}px`}
+ 
+ function drawView(now,index,x,w,h){
+  const split=mode==='compare';camera.aspect=w/h;camera.zoom=split?.7:1.12;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const n=split?index===0&&step>=1&&step<5?1:0:mode==='motion'?phonon:active==='pair'?1:0;
+  const bits=split?[step===0||step===5?(index===0?1:0):0,0,step>=4?(index===0?1:0):step>=2?'중첩':0]:null;
+  const ds=index?secondary:primary;
+  const phase=readiness===0?Math.max(.005,.09*(active==='cool'?1-Math.min(1,(now-pulseStart)/1500):1)):.004;
+  ions.forEach((o,i)=>{
+   const wobble=n?Math.sin(now/110)*.055:0;
+   o.core.position.set(o.x+(readiness===0?Math.sin(now/47+o.ph)*phase:wobble),readiness===0?Math.sin(now/61+o.ph)*phase:0,0);o.glow.position.copy(o.core.position);
+   const detected=!split&&measured&&screenBits[i]===1;
+   o.glow.scale.setScalar(detected?.45:.23);o.glow.material.opacity=detected?.95:.5;
+   const unknown=readiness<2;let state=unknown?'?':split?String(bits[i]):word(angles[i]);
+   
+   const name=split?(i===2&&step===3?(index===0?'위상 반전':'위상 유지'):['첫째','둘째','마지막'][i]):mode==='add'&&step===6&&!manual&&i===0?'입력 보관':i===1&&mode==='add'&&step>=5&&!manual?'자리 답':['첫째 수','둘째 수','받아올림'][i];
+   const label=`<small>${name}</small><b>${state}</b>`;if(ds[i].innerHTML!==label)ds[i].innerHTML=label;
+   ds[i].disabled=readiness<2||busy||programRunning||mode==='compare';ds[i].classList.toggle('pick',readiness===2&&mode!=='compare');ds[i].classList.toggle('selected',readiness===2&&mode!=='compare'&&i===selected);ds[i].classList.toggle('excluded',mode==='add'&&step===6&&!manual&&i===0);
+   place(ds[i],new T.Vector3(o.x,-.43,0),x,w,h);
+  });
+  gate.visible=active==='gate';ionBeam.forEach((g,i)=>g.visible=targets.includes(i));
+  pairArm.visible=active==='pair';pairBeam.forEach((g,i)=>g.visible=targets.includes(i));
+  cool.visible=active==='cool'||active==='prepare';cool.children.forEach(m=>m.material.color.set(active==='prepare'?'#7abfc9':m.geometry.parameters.radiusBottom>.1?'#9d7bff':'#e6dcff'));
+  probe.visible=active==='measure';link.visible=false;
+  tags.forEach(t=>{t.e.hidden=split;if(!split)place(t.e,t.p,x,w,h)});
+  motionTags[index].e.textContent=(mode==='motion'||split)?`진동 ${n}칸`:'';place(motionTags[index].e,motionTags[index].p,x,w,h);
+  renderer.setViewport(x,0,w,h);renderer.setScissor(x,0,w,h);renderer.render(scene,camera);
+ }
+ function size(){renderer.setSize(stage.clientWidth,stage.clientHeight,false)}size();new ResizeObserver(size).observe(stage);
+ renderer.setScissorTest(true);
+ let running=true;
+ function loop(now){if(!running)return;const w=stage.clientWidth,h=stage.clientHeight;controls.update();
+  renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.clear();
+  const split=mode==='compare';secondary.forEach(d=>d.hidden=!split);motionTags[1].e.hidden=!split;
+  drawView(now,0,0,split?w/2:w,h);if(split)drawView(now,1,w/2,w/2,h);
+  if(!screen.hidden)place(screen,capturePoint,0,w,h);
+  updateBeads();requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);reset();
+ addEventListener('pagehide',()=>{running=false;generation++;renderer.dispose();controls.dispose()});
+}catch(error){console.error('이온트랩 장면 초기화 실패:',error);$('status').textContent='3차원 장면을 열 수 없어요. 연결을 확인해 주세요.'}
+</script></body></html>
