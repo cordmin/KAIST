@@ -25,6 +25,109 @@ function oledChirpWavePath() {
   return d;
 }
 
+// 원자 모형: 가운데 원자핵(+), 주위에 전자(−)
+function oledAtom() {
+  const e = [[150, 178], [470, 210], [380, 444], [176, 396]];
+  return `<svg viewBox="0 0 640 560" style="width:100%;height:100%;display:block">
+    <defs>
+      <radialGradient id="oAtCloud"><stop offset="0" stop-color="#5aa9ff" stop-opacity=".26"/><stop offset=".75" stop-color="#5aa9ff" stop-opacity=".07"/><stop offset="1" stop-color="#5aa9ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="oAtNuc" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#fbe3ae"/><stop offset="1" stop-color="#b98a35"/></radialGradient>
+    </defs>
+    <circle cx="320" cy="290" r="250" fill="url(#oAtCloud)"/>
+    <circle cx="320" cy="290" r="58" fill="url(#oAtNuc)"/>
+    <text x="320" y="310" font-size="60" font-weight="800" fill="#3a2a08" text-anchor="middle">+</text>
+    ${e.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="24" fill="#5aa9ff"/><text x="${x}" y="${y + 11}" font-size="34" font-weight="800" fill="#06111f" text-anchor="middle">−</text>`).join('')}
+    <path d="M320 348 V500" stroke="#e2bd72" stroke-width="2"/>
+    <text x="320" y="540" font-size="32" font-weight="800" fill="#e2bd72" text-anchor="middle">원자핵 (+)</text>
+    <path d="M488 194 L560 120" stroke="#5aa9ff" stroke-width="2"/>
+    <text x="560" y="104" font-size="32" font-weight="800" fill="#5aa9ff" text-anchor="middle">전자 (−)</text>
+  </svg>`;
+}
+
+// 전자의 에너지 높이: full이면 ① 흡수 ② 열 ③ 형광빛, 아니면 받고(↑) 내보냄(↓ ?)
+function oledLadder(full, axis = true) {
+  const L = 90, R = full ? 820 : 940, hi = 120, mid = 210, lo = 480;
+  const mk = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${c}"/></marker>`;
+  const dot = (x, y, on) => on
+    ? `<circle cx="${x}" cy="${y}" r="16" fill="#5aa9ff" style="filter:drop-shadow(0 0 10px #5aa9ff)"/>`
+    : `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#5aa9ff" stroke-width="3" stroke-dasharray="5 5"/>`;
+  const arrow = (x, y1, y2, c, id, w, dash = '') => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash} marker-end="url(#${id})"/>`;
+  let g = `<defs>${mk('oLdV', '#9b6bff')}${mk('oLdH', '#ff8a6a')}${mk('oLdB', '#5aa9ff')}${mk('oLdG', '#e2bd72')}${mk('oLdM', '#9d988d')}</defs>
+    ${axis ? `<line x1="30" y1="540" x2="30" y2="60" stroke="#9d988d" stroke-width="3" marker-end="url(#oLdM)"/><text x="52" y="58" font-size="26" font-weight="700" fill="#9d988d">에너지</text>` : ''}
+    <line x1="${L}" y1="${hi}" x2="${R}" y2="${hi}" stroke="#f4f1ea" stroke-width="4"/>
+    <line x1="${L}" y1="${lo}" x2="${R}" y2="${lo}" stroke="#f4f1ea" stroke-width="4"/>
+    <text x="${R}" y="${hi - 22}" font-size="30" font-weight="800" fill="#f4f1ea" text-anchor="end">에너지가 높은 상태</text>
+    <text x="${R}" y="${lo + 50}" font-size="30" font-weight="800" fill="#f4f1ea" text-anchor="end">원래 상태</text>`;
+  if (!full) return g + `${dot(220, lo, false)}${arrow(220, lo - 24, hi + 30, '#9b6bff', 'oLdV', 10)}${dot(220, hi, true)}
+    <text x="252" y="286" font-size="32" font-weight="800" fill="#b794ff">빛 에너지를</text>
+    <text x="252" y="328" font-size="32" font-weight="800" fill="#b794ff">받으면</text>
+    ${arrow(660, hi + 24, lo - 30, '#e2bd72', 'oLdG', 8, 'stroke-dasharray="18 12"')}${dot(660, lo, true)}
+    <text x="692" y="286" font-size="32" font-weight="800" fill="#e2bd72">에너지를 내보내며</text>
+    <text x="692" y="328" font-size="32" font-weight="800" fill="#e2bd72">원래 상태로</text>
+    <text x="692" y="430" font-size="84" font-weight="800" fill="#e2bd72">?</text>`;
+  return g + `<line x1="380" y1="${mid}" x2="${R}" y2="${mid}" stroke="#f4f1ea" stroke-width="2" stroke-dasharray="8 8" opacity=".55"/>
+    ${dot(200, lo, false)}${arrow(200, lo - 24, hi + 30, '#9b6bff', 'oLdV', 10)}${dot(200, hi, true)}
+    <text x="228" y="300" font-size="32" font-weight="800" fill="#b794ff">① 흡수</text>
+    ${arrow(420, hi + 10, mid - 16, '#ff8a6a', 'oLdH', 8)}
+    <path d="M440 176 q8 -10 0 -20 q-8 -10 0 -20 M462 180 q8 -10 0 -20 q-8 -10 0 -20" fill="none" stroke="#ff8a6a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <text x="400" y="182" font-size="30" font-weight="800" fill="#ff8a6a" text-anchor="end">② 열</text>
+    ${dot(660, mid, true)}${arrow(660, mid + 22, lo - 30, '#5aa9ff', 'oLdB', 8)}${dot(660, lo, true)}
+    <text x="636" y="380" font-size="32" font-weight="800" fill="#5aa9ff" text-anchor="end">③ 형광빛</text>`;
+}
+
+// 물결 경로 (파장 lambda, 진폭 amp)
+function oledWave(x0, x1, y, lambda, amp) {
+  let d = '';
+  for (let x = x0; x <= x1; x += 2) d += (x === x0 ? 'M' : 'L') + x + ' ' + (y - amp * Math.sin((x - x0) / lambda * 2 * Math.PI)).toFixed(1);
+  return d;
+}
+
+// 2차시: 들어오는 자외선(365nm) → 전자의 에너지 높이 → 나가는 형광빛(450nm). 물결 간격 비율도 실제와 같게(36 : 44)
+function oledWaveShift() {
+  return `<svg viewBox="0 0 1696 600" style="width:100%;height:auto;display:block;overflow:visible">
+    <defs><marker id="oWsV" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9b6bff"/></marker>
+      <marker id="oWsB" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#5aa9ff"/></marker></defs>
+    <text x="0" y="214" font-size="38" font-weight="800" fill="#b794ff">자외선 365nm</text>
+    <text x="0" y="256" font-size="27" font-weight="600" fill="#cfcac0">파장이 짧고 에너지가 큼</text>
+    <path d="${oledWave(0, 468, 330, 36, 30)}" fill="none" stroke="#9b6bff" stroke-width="5"/>
+    <line x1="470" y1="330" x2="604" y2="330" stroke="#9b6bff" stroke-width="5" marker-end="url(#oWsV)"/>
+    <g transform="translate(440 0)">${oledLadder(true, false)}</g>
+    <line x1="1124" y1="350" x2="1190" y2="350" stroke="#5aa9ff" stroke-width="5"/>
+    <path d="${oledWave(1190, 1630, 350, 44, 30)}" fill="none" stroke="#5aa9ff" stroke-width="5"/>
+    <line x1="1630" y1="350" x2="1690" y2="350" stroke="#5aa9ff" stroke-width="5" marker-end="url(#oWsB)"/>
+    <text x="1696" y="244" font-size="38" font-weight="800" fill="#5aa9ff" text-anchor="end">형광빛 450nm</text>
+    <text x="1696" y="286" font-size="27" font-weight="600" fill="#cfcac0" text-anchor="end">파장이 길고 에너지가 작음</text>
+  </svg>`;
+}
+
+// 작은 에너지 등식 막대: top = [글, 색], parts = [[몫, 색, 글], ...]
+function oledMiniEq(top, parts) {
+  let x = 30, row = '';
+  for (const [v, c, t] of parts) {
+    const w = 340 * v / 100 - 6 * (parts.length - 1) / parts.length;
+    row += `<rect x="${x}" y="180" width="${w}" height="80" rx="4" fill="${c}"/><text x="${x + w / 2}" y="232" font-size="${w < 120 ? 24 : 30}" font-weight="800" fill="#0a0a0a" text-anchor="middle">${t}</text>`;
+    x += w + 6;
+  }
+  return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#0b0d12">
+    <rect x="30" y="40" width="340" height="80" rx="4" fill="${top[1]}"/><text x="200" y="92" font-size="30" font-weight="800" fill="#0a0a0a" text-anchor="middle">${top[0]}</text>
+    <text x="200" y="166" font-size="40" fill="#9d988d" text-anchor="middle">=</text>${row}</svg>`;
+}
+
+// 4차시: 빨강·초록·파랑 빛의 에너지 (파장에 반비례)
+function oledColorEnergy() {
+  const rows = [['빨강', 650, '#ff5a4a'], ['초록', 530, '#4ade80'], ['파랑', 460, '#5aa9ff']];
+  return `<svg viewBox="0 0 900 330" style="width:100%;height:auto;display:block">
+    <text x="0" y="32" font-size="28" font-weight="700" fill="#9d988d">빛의 에너지 · 파장이 짧을수록 큼</text>
+    ${rows.map(([n, nm, c], i) => {
+      const y = 70 + i * 86, w = 520 * 460 / nm;
+      return `<text x="0" y="${y + 40}" font-size="32" font-weight="800" fill="${c}">${n}</text>
+        <text x="90" y="${y + 40}" font-size="24" font-weight="600" fill="#9d988d">${nm}nm</text>
+        <rect x="220" y="${y}" width="${w}" height="56" rx="3" fill="${c}"/>
+        ${i === 2 ? `<text x="${220 + w + 20}" y="${y + 40}" font-size="30" font-weight="800" fill="#5aa9ff">가장 큼</text>` : ''}`;
+    }).join('')}
+  </svg>`;
+}
+
 window.presentationModalData.oled = {
     // -----------------------------------------------------------------------
     // OLED 1차시: 자외선과 형광
@@ -34,7 +137,7 @@ window.presentationModalData.oled = {
       badge: 'OLED 1차시 · 자외선과 형광',
       design: 'stage', // 1920×1080 지면형 (assets/css/presentation-stage.css)
       slides: [
-        // Slide 1: 표지
+        // 1. 이번 시간에는?
         {
           title: '이번 시간에는?',
           layout: 'cover',
@@ -48,7 +151,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 2: UV-A(블랙라이트)를 쬐었더니? (동기 유발)
+        // 2. UV-A(블랙라이트)를 쬐었더니?
         {
           title: 'UV-A(블랙라이트)를 쬐었더니?',
           content: `
@@ -64,16 +167,16 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 3: 학습목표
+        // 3. 학습 목표
         {
-          title: '학습목표',
+          title: '학습 목표',
           content: `
-            <h2>학습목표</h2>
+            <h2>학습 목표</h2>
             <p class="ps-goal"><u>자외선과 가시광선</u>의 파장 및 에너지 차이를 비교하고, 일상 속 <u>형광 물질</u>을 관찰하여 빛 방출 현상을 탐구할 수 있다.</p>
           `
         },
 
-        // Slide 4: 실험 준비물
+        // 4. 실험 준비물
         {
           title: '실험 준비물',
           content: `
@@ -89,7 +192,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 5: 탐구활동 시 주의 사항
+        // 5. 탐구활동 시 주의 사항
         {
           title: '탐구활동 시 주의 사항',
           content: `
@@ -108,7 +211,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 6: 형광 물질 관찰 순서
+        // 6. 형광 물질 관찰 순서
         {
           title: '형광 물질 관찰 순서',
           content: `
@@ -130,7 +233,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 7: 형광 물질 관찰 결과
+        // 7. 형광 물질 관찰 결과
         {
           title: '형광 물질 관찰 결과',
           content: `
@@ -153,7 +256,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 8: 빛의 파장과 에너지
+        // 8. 빛의 파장과 에너지
         {
           title: '빛의 파장과 에너지',
           content: `
@@ -171,6 +274,11 @@ window.presentationModalData.oled = {
                   <text x="1011" y="196" text-anchor="middle">가시광선</text>
                   <text x="1471" y="196" text-anchor="middle" fill="#ff8a7a">적외선</text>
                 </g>
+                <g font-size="26" font-weight="800" text-anchor="middle">
+                  <text x="498" y="182" fill="#b794ff">흡수 365</text><text x="727" y="182" fill="#5aa9ff">방출 450</text>
+                  <path d="M498 196 V232" stroke="#b794ff" stroke-width="3"/><path d="M488 226 L498 240 L508 226 Z" fill="#b794ff"/>
+                  <path d="M727 196 V232" stroke="#5aa9ff" stroke-width="3"/><path d="M717 226 L727 240 L737 226 Z" fill="#5aa9ff"/>
+                </g>
                 <g stroke="rgba(244,241,234,.35)" stroke-width="2" fill="none">
                   <path d="M2 226 V214 H585 V226"/><path d="M587 226 V214 H1435 V226"/><path d="M1439 226 V214 H1694 V226"/>
                 </g>
@@ -181,7 +289,7 @@ window.presentationModalData.oled = {
                   <rect x="587" width="848" height="130" fill="url(#psVis)"/>
                   <rect x="1439" width="257" height="130" fill="url(#psIr)"/>
                   <g font-size="30" font-weight="800" fill="#fff" text-anchor="middle">
-                    <text x="98" y="76">UVC</text><text x="285" y="76">UVB</text><text x="478" y="76">UV-A</text>
+                    <text x="98" y="76">UV-C</text><text x="285" y="76">UV-B</text><text x="478" y="76">UV-A</text>
                     <text x="1011" y="76" style="paint-order:stroke" stroke="rgba(0,0,0,.35)" stroke-width="6">무지개색 (보라 ~ 빨강)</text>
                     <text x="1567" y="76">적외선</text>
                   </g>
@@ -204,7 +312,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 9: 생각해보기
+        // 9. 사라진 에너지는 어디로?
         {
           title: '사라진 에너지는 어디로?',
           content: `
@@ -220,7 +328,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 10: 에너지 보존 법칙
+        // 10. 에너지 보존 법칙
         {
           title: '에너지 보존 법칙',
           content: `
@@ -243,7 +351,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 11: 일상 속 형광 기술 활용
+        // 11. 일상 속 형광 기술 활용
         {
           title: '일상 속 형광 기술 활용',
           content: `
@@ -262,15 +370,15 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 12: 다음 시간에는? (차시 예고)
+        // 12. 다음 시간에는?
         {
           title: '다음 시간에는?',
           content: `
             <div class="ps-next-bg"><img src="${getToolAsset('electron_uv_absorb.jpg')}" alt="자외선을 받은 원자 속 전자"></div>
             <div class="ps-next-txt">
               <h2>다음 시간에는?</h2>
-              <p class="ps-q3">“전자가 자외선 빛 에너지를 받으면 어떤 일이 일어날까?”</p>
-              <p>눈에 보이지 않는 원자 속 전자의 에너지 이동을 가상실험실로 직접 관찰합니다!</p>
+              <p class="ps-q3">“전자는 자외선 에너지를 어떻게 흡수하여 빛과 열로 전달할까?”</p>
+              <p>눈에 보이지 않는 원자 속 전자의 에너지 전달을 가상실험실로 직접 관찰합니다.</p>
             </div>
           `
         }
@@ -285,7 +393,7 @@ window.presentationModalData.oled = {
       badge: 'OLED 2차시 · 전자의 에너지 전달',
       design: 'stage',
       slides: [
-        // Slide 1: 표지
+        // 1. 이번 시간에는?
         {
           title: '이번 시간에는?',
           layout: 'cover',
@@ -299,7 +407,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 2: 동기 유발 & 핵심 질문
+        // 2. 원자 속 전자가 에너지를 받으면?
         {
           title: '원자 속 전자가 에너지를 받으면?',
           content: `
@@ -314,16 +422,31 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 3: 학습목표
+        // 3. 학습 목표
         {
-          title: '학습목표',
+          title: '학습 목표',
           content: `
-            <h2>학습목표</h2>
+            <h2>학습 목표</h2>
             <p class="ps-goal"><u>전자의 에너지 전달 과정</u>을 <u>에너지 보존 법칙</u>으로 설명할 수 있다.</p>
           `
         },
 
-        // Slide 4: 실습 준비물
+        // 4. 원자 속 전자의 에너지 변화
+        {
+          title: '원자 속 전자의 에너지 변화',
+          content: `
+            <h2>원자 속 전자의 에너지 변화</h2>
+            <div class="ps-body">
+              <div style="flex:1;min-height:0;display:grid;grid-template-columns:600px 1fr;gap:72px;align-items:center">
+                <div style="height:100%;max-height:560px">${oledAtom()}</div>
+                <svg viewBox="0 0 980 580" style="width:100%;height:auto;display:block">${oledLadder(false)}</svg>
+              </div>
+              <p class="ps-def"><b>원자 모형</b>원자는 원자핵(+)과 전자(−)로 이루어집니다. 전자는 빛 에너지를 받으면 에너지가 높은 상태가 되고, 에너지를 내보내며 원래 상태로 돌아옵니다.</p>
+            </div>
+          `
+        },
+
+        // 5. 실습 준비물
         {
           title: '실습 준비물',
           content: `
@@ -339,26 +462,26 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 5: 탐구활동 시 주의 사항
+        // 6. 탐구활동 시 주의 사항
         {
           title: '탐구활동 시 주의 사항',
           content: `
             <h2>탐구활동 시 주의 사항</h2>
-            <div class="ps-body ps-cols3" style="align-content:center">
-              <figure><div class="ps-bignum">1</div>
-                <h3>스마트기기 안전 관리</h3>
-                <p>태블릿을 책상 위에 안정적으로 거치하고, 조작 시 충격이나 낙하에 주의합니다.</p></figure>
-              <figure><div class="ps-bignum">2</div>
-                <h3>단계별 시뮬레이션 준수</h3>
-                <p><span class="ps-flow" style="color:#b794ff">자외선 흡수</span> → <span class="ps-flow" style="color:#ff8a6a">열 방출</span> → <span class="ps-flow" style="color:#5aa9ff">형광빛 방출</span> 과정을 순서대로 차근차근 관찰합니다.</p></figure>
-              <figure><div class="ps-bignum">3</div>
-                <h3>모둠원 협력 탐구</h3>
-                <p>시뮬레이터 조작 담당과 관찰 기록 담당을 번갈아 가며 모든 모둠원이 참여합니다.</p></figure>
+            <div class="ps-body ps-cols3">
+              <figure><div class="ps-ph"><img src="${getToolAsset('tool_tablet.jpg')}" alt="책상 위에 둔 태블릿"></div>
+                <h3><span class="n">1</span>기기 바르게 두기</h3>
+                <p>태블릿을 책상 위에 안정적으로 두고, <strong>화면 밝기를 알맞게</strong> 맞춰 눈의 피로를 줄입니다.</p></figure>
+              <figure><div class="ps-ph"><img src="${getToolAsset('lab2_screen.jpg')}" alt="가상실험실 화면"></div>
+                <h3><span class="n">2</span>한 단계씩 관찰</h3>
+                <p>단계 단추를 하나씩 눌러 <strong>전자의 변화를 차근차근</strong> 관찰합니다.</p></figure>
+              <figure><div class="ps-ph"><img src="${getToolAsset('tool_logbook.jpg')}" alt="탐구 활동지"></div>
+                <h3><span class="n">3</span>보고 바로 기록</h3>
+                <p>단계마다 본 변화를 <strong>활동지 표에 바로</strong> 적습니다.</p></figure>
             </div>
           `
         },
 
-        // Slide 6: 가상실험실 전자의 3단계 여정
+        // 7. 가상실험실: 전자의 에너지 전달 3단계
         {
           title: '가상실험실: 전자의 에너지 전달 3단계',
           content: `
@@ -381,20 +504,20 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 7: 시뮬레이션 관찰 결과표
+        // 8. 가상실험실 관찰 결과
         {
-          title: '시뮬레이션 관찰 결과표',
+          title: '가상실험실 관찰 결과',
           content: `
-            <h2>시뮬레이션 관찰 결과표</h2>
+            <h2>가상실험실 관찰 결과</h2>
             <div class="ps-body">
               <table class="ps-table">
-                <thead><tr><th style="width:14%">단계</th><th style="width:24%">에너지 출입 형태</th><th style="width:38%">전자의 에너지 전달 과정</th><th>관찰 결과 및 정답</th></tr></thead>
+                <thead><tr><th style="width:30%">단계</th><th style="width:44%">전자의 변화</th><th>에너지의 형태</th></tr></thead>
                 <tbody>
-                  <tr><td>1단계</td><td>자외선 빛 에너지</td><td>전자가 자외선 빛 에너지를 흡수함</td>
+                  <tr><td><img class="ps-thumb" src="${getToolAsset('lab2_step1.jpg')}" alt="">1단계</td><td class="note">(　?　) 에너지를 흡수해 에너지가 높은 상태가 됨</td>
                     <td><div class="ps-reveal" style="--c:#b794ff" onclick="this.classList.toggle('revealed')"><button type="button">결과 확인</button><span class="res"><i></i>자외선</span></div></td></tr>
-                  <tr><td>2단계</td><td>열(열에너지)</td><td>흡수한 에너지의 일부를 열로 방출함</td>
+                  <tr><td><img class="ps-thumb" src="${getToolAsset('lab2_step2.jpg')}" alt="">2단계</td><td class="note">주변 원자와 부딪히고 진동하며 일부를 (　?　) 형태로 내보냄</td>
                     <td><div class="ps-reveal" style="--c:#ff7a52" onclick="this.classList.toggle('revealed')"><button type="button">결과 확인</button><span class="res"><i></i>열</span></div></td></tr>
-                  <tr><td>3단계</td><td>형광빛(가시광선)</td><td>남은 에너지를 형광빛으로 방출함</td>
+                  <tr><td><img class="ps-thumb" src="${getToolAsset('lab2_step3.jpg')}" alt="">3단계</td><td class="note">남은 에너지를 (　?　)으로 내보내며 원래 상태로 돌아옴</td>
                     <td><div class="ps-reveal" style="--c:#5aa9ff" onclick="this.classList.toggle('revealed')"><button type="button">결과 확인</button><span class="res"><i></i>형광빛</span></div></td></tr>
                 </tbody>
               </table>
@@ -402,19 +525,19 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 8: 빛의 파장과 에너지의 관계
+        // 9. 빛의 파장과 에너지의 관계
         {
           title: '빛의 파장과 에너지의 관계',
           content: `
             <h2>빛의 파장과 에너지의 관계</h2>
             <div class="ps-body">
-              <div class="ps-wide"><img src="${getToolAsset('light_energy_wave.jpg')}" alt="빛의 파장과 에너지 전달 모형"></div>
-              <p class="ps-def"><b>에너지와 파장의 관계</b>흡수한 자외선(365nm) 에너지 중 일부를 열로 방출했기 때문에, 남은 에너지가 형광빛(450nm)으로 나올 때는 에너지가 작아져 파장이 더 긴 가시광선(파란빛)이 됩니다.</p>
+              <div style="margin:auto 0">${oledWaveShift()}</div>
+              <p class="ps-def"><b>에너지와 파장</b>흡수한 자외선 에너지의 일부가 열로 먼저 나가므로, 남은 에너지로 나오는 형광빛은 에너지가 더 작고 파장이 더 긴 파란빛이 됩니다.</p>
             </div>
           `
         },
 
-        // Slide 9: 생각해보기 (질문)
+        // 10. 사라진 에너지는 어디로?
         {
           title: '사라진 에너지는 어디로?',
           content: `
@@ -430,7 +553,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 10: 에너지 보존 법칙 (결과 및 공식)
+        // 11. 에너지 보존 법칙
         {
           title: '에너지 보존 법칙',
           content: `
@@ -453,15 +576,34 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 11: 다음 시간에는? (차시 예고)
+        // 12. 2차시 핵심 배움 정리
+        {
+          title: '2차시 핵심 배움 정리',
+          content: `
+            <h2>2차시 핵심 배움 정리</h2>
+            <div class="ps-body ps-cols3">
+              <figure><div class="ps-ph" style="background:#0b0d12;padding:12px 0">${oledAtom()}</div>
+                <h3><span class="n">1</span>원자 속 전자</h3>
+                <p>전자는 빛 에너지를 받아 <strong>에너지가 높은 상태</strong>가 됩니다.</p></figure>
+              <figure><div class="ps-ph"><img src="${getToolAsset('lab2_step2.jpg')}" alt="열을 내며 떨리는 분자"></div>
+                <h3><span class="n">2</span>흡수 → 열 → 형광빛</h3>
+                <p>받은 에너지의 일부는 <strong>열</strong>로, 나머지는 <strong>형광빛</strong>으로 나갑니다.</p></figure>
+              <figure><div class="ps-ph">${oledMiniEq(['자외선 100', '#9b6bff'], [[75, '#5aa9ff', '형광빛 75'], [25, '#ff6a52', '열 25']])}</div>
+                <h3><span class="n">3</span>에너지 보존</h3>
+                <p>흡수한 에너지 = 형광빛 에너지 + 열에너지</p></figure>
+            </div>
+          `
+        },
+
+        // 13. 다음 시간에는?
         {
           title: '다음 시간에는?',
           content: `
             <div class="ps-next-bg"><img src="${getToolAsset('smartphone_battery_drain.jpg')}" alt="발열과 함께 닳아 버리는 스마트폰 배터리"></div>
             <div class="ps-next-txt">
               <h2>다음 시간에는?</h2>
-              <p class="ps-q3">“스마트폰은 얼마나 배터리를 낭비하고 있을까?”</p>
-              <p>영상이나 게임을 할 때 뜨거워지는 스마트폰의 에너지 전환의 비밀이 공개됩니다!</p>
+              <p class="ps-q3">“스마트폰은 얼마나 에너지를 낭비하고 있을까?”</p>
+              <p>영상이나 게임을 할 때 화면이 뜨거워지고 배터리가 빨리 닳는 까닭을 에너지 전환으로 알아봅니다.</p>
             </div>
           `
         }
@@ -476,7 +618,7 @@ window.presentationModalData.oled = {
       badge: 'OLED 3차시 · 전자의 에너지 방출 & 발열 문제',
       design: 'stage',
       slides: [
-        // Slide 1: 표지
+        // 1. 이번 시간에는?
         {
           title: '이번 시간에는?',
           layout: 'cover',
@@ -490,7 +632,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 2: 동기 유발
+        // 2. 스마트폰을 쓰면 왜 뜨거워질까?
         {
           title: '스마트폰을 쓰면 왜 뜨거워질까?',
           content: `
@@ -505,16 +647,16 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 3: 학습목표
+        // 3. 학습 목표
         {
-          title: '학습목표',
+          title: '학습 목표',
           content: `
-            <h2>학습목표</h2>
-            <p class="ps-goal">스마트폰 화면 속 <u>화소</u>를 관찰하고, 전기 공급 시 <u>75%의 전기가 열로 낭비</u>되는 원인을 설명할 수 있다.</p>
+            <h2>학습 목표</h2>
+            <p class="ps-goal">스마트폰 화면(OLED)에 전류가 흐를 때 일어나는 <u>에너지 전환</u>을 탐구하고, <u>75%의 전기가 열로 낭비</u>되는 원인을 설명할 수 있다.</p>
           `
         },
 
-        // Slide 4: 탐구 준비물
+        // 4. 탐구 준비물
         {
           title: '탐구 준비물',
           content: `
@@ -530,7 +672,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 5: 탐구활동 시 주의 사항
+        // 5. 탐구활동 시 주의 사항
         {
           title: '탐구활동 시 주의 사항',
           content: `
@@ -549,7 +691,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 6: 스마트폰 화면 초근접 관찰
+        // 6. 스마트폰 화면 초근접 관찰
         {
           title: '스마트폰 화면 초근접 관찰',
           content: `
@@ -566,7 +708,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 7: 전기 에너지 전환 결과
+        // 7. 배터리에서 공급된 전기 에너지의 전환 결과
         {
           title: '배터리에서 공급된 전기 에너지의 전환 결과',
           content: `
@@ -578,7 +720,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 8: 에너지 보존 법칙
+        // 8. 에너지 보존 법칙
         {
           title: '에너지 보존 법칙',
           content: `
@@ -601,7 +743,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 9: 75% 열 손실이 스마트폰에 주는 영향
+        // 9. 75% 열 손실이 스마트폰에 주는 영향
         {
           title: '75% 열 손실이 스마트폰에 주는 영향',
           content: `
@@ -620,34 +762,34 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 10: 3차시 핵심 배움 정리
+        // 10. 3차시 핵심 배움 정리
         {
           title: '3차시 핵심 배움 정리',
           content: `
             <h2>3차시 핵심 배움 정리</h2>
-            <div class="ps-body ps-cols3" style="align-content:center">
-              <figure><div class="ps-bignum">1</div>
-                <h3>화소와 빛의 합성</h3>
-                <p>스마트폰 화면은 빨강, 초록, 파랑 스스로 빛을 내는 화소의 빛 합성으로 색을 만듭니다.</p></figure>
-              <figure><div class="ps-bignum">2</div>
-                <h3>에너지 방출 비율</h3>
-                <p>전기를 공급하면 분자 내 전자 활동에 의해 <strong>25%는 빛으로 방출</strong>되고, <strong>75%는 열로 손실</strong>됩니다.</p></figure>
-              <figure><div class="ps-bignum">3</div>
-                <h3>75% 에너지 낭비</h3>
-                <p>빛을 내지 못한 75%가 열로 낭비되어 화면 발열과 배터리 조기 소모를 일으킵니다.</p></figure>
+            <div class="ps-body ps-cols3">
+              <figure><div class="ps-ph"><img src="${getToolAsset('oled_subpixel_macro.jpg')}" alt="빨강·초록·파랑 화소"></div>
+                <h3><span class="n">1</span>화소와 빛의 합성</h3>
+                <p>빨강·초록·파랑 화소의 빛이 합성되어 여러 색을 만듭니다.</p></figure>
+              <figure><div class="ps-ph">${oledMiniEq(['전기 100', '#e2bd72'], [[25, '#5aa9ff', '빛 25'], [75, '#ff6a52', '열 75']])}</div>
+                <h3><span class="n">2</span>빛 25 · 열 75</h3>
+                <p>공급된 전기의 <strong>25%만 빛</strong>이 되고 <strong>75%는 열</strong>로 손실됩니다.</p></figure>
+              <figure><div class="ps-ph"><img src="${getToolAsset('reader_oled_1_heat.jpg')}" alt="뜨거워진 스마트폰"></div>
+                <h3><span class="n">3</span>75% 에너지 낭비</h3>
+                <p>버려진 열이 발열, 배터리 조기 방전, 화면 잔상을 일으킵니다.</p></figure>
             </div>
           `
         },
 
-        // Slide 11: 다음 시간에는? (차시 예고)
+        // 11. 다음 시간에는?
         {
           title: '다음 시간에는?',
           content: `
             <div class="ps-next-bg"><img src="${getToolAsset('oled_fast_energy_transfer.jpg')}" alt="열로 식기 전에 빛으로 바뀌는 분자 모형"></div>
             <div class="ps-next-txt">
               <h2>다음 시간에는?</h2>
-              <p class="ps-q3">“열로 식어버리는 75%의 에너지를 빛으로 구출할 방법은 없을까?”</p>
-              <p>열로 식기 전에 빛으로 되돌리는 대한민국 KAIST의 초고속 에너지 전환 기술이 공개됩니다!</p>
+              <p class="ps-q3">“열로 빠져나가는 75%의 에너지를 빛으로 구출할 방법은 없을까?”</p>
+              <p>에너지가 열로 빠져나가기 전에 빛으로 바꾸는 KAIST의 초고속 에너지 전환 기술을 알아봅니다.</p>
             </div>
           `
         }
@@ -662,7 +804,7 @@ window.presentationModalData.oled = {
       badge: 'OLED 4차시 · 초고속 에너지 전환 & 미래 기술',
       design: 'stage',
       slides: [
-        // Slide 1: 표지
+        // 1. 이번 시간에는?
         {
           title: '이번 시간에는?',
           layout: 'cover',
@@ -676,31 +818,32 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 2: 동기 유발 (번인 현상 & 청색 소자 한계)
+        // 2. 왜 항상 파란색 화소가 먼저 고장 날까?
         {
           title: '왜 항상 파란색 화소가 먼저 고장 날까?',
           content: `
             <h2>왜 항상 파란색 화소가 먼저 고장 날까?</h2>
             <div class="ps-body ps-split portrait">
               <figure><img src="${getToolAsset('real_burnin_display.jpg')}" alt="실제 스마트폰 화면 번인 현상 사진"></figure>
-              <div class="txt">
+              <div class="txt" style="gap:48px">
                 <p class="ps-q2">“스마트폰 화면을 오래 쓰면 왜 항상 <em>파란색 화소가 먼저 타서</em> 누런 잔상이 남을까?”</p>
-                <p>화면이 쉽게 타지 않고 오래 버티게 하려면 어떤 방법이 필요할까?</p>
+                ${oledColorEnergy()}
+                <p style="margin:0;font-size:38px;font-weight:700;color:var(--ink);line-height:1.45">에너지가 가장 큰 파란빛을 내는 분자가 가장 먼저 망가집니다. 화면이 오래 버티게 하려면?</p>
               </div>
             </div>
           `
         },
 
-        // Slide 3: 학습 목표
+        // 3. 학습 목표
         {
           title: '학습 목표',
           content: `
             <h2>학습 목표</h2>
-            <p class="ps-goal">버려지는 열을 빛으로 바꾸는 <u>KAIST 첨단 기술</u>을 탐구하고, 미래 디스플레이 기술이 가져올 <u>우리 삶의 변화</u>를 설명할 수 있다.</p>
+            <p class="ps-goal">버려지는 열을 빛으로 바꾸는 <u>KAIST 첨단 기술</u>을 탐구하고, 첨단 디스플레이 기술이 가져올 <u>미래 사회의 변화와 진로</u>를 탐구할 수 있다.</p>
           `
         },
 
-        // Slide 4: OLED 기술 세대별 발광 효율 비교
+        // 4. OLED 기술 세대별 발광 효율 비교
         {
           title: 'OLED 기술 세대별 발광 효율 비교',
           content: `
@@ -716,7 +859,7 @@ window.presentationModalData.oled = {
                     <td><div style="margin-bottom:16px">금속(이리듐)을 섞어 100% 빛 전환</div><div class="ps-pct" style="--c:#e2bd72"><span><i style="width:100%"></i></span><b>100%</b></div></td>
                     <td class="note" style="color:#e2bd72">비싼 금속 필요, 파란색 화면 수명이 너무 짧음(번인)</td></tr>
                   <tr><td>차세대<small>KAIST</small></td>
-                    <td><div style="margin-bottom:16px">열로 식기 전 100% 빛으로 초고속 전환</div><div class="ps-pct" style="--c:#5aa9ff"><span><i style="width:100%"></i></span><b>100%</b></div></td>
+                    <td><div style="margin-bottom:16px">열로 빠져나가기 전에 100% 빛으로 초고속 전환</div><div class="ps-pct" style="--c:#5aa9ff"><span><i style="width:100%"></i></span><b>100%</b></div></td>
                     <td class="note" style="color:#5aa9ff">비싼 금속 없이 100% 빛 전환과 긴 수명 동시 달성!</td></tr>
                 </tbody>
               </table>
@@ -724,19 +867,24 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 5: KAIST 초고속 에너지 전환 메커니즘
+        // 5. KAIST 초고속 에너지 전환 원리
         {
-          title: 'KAIST 초고속 에너지 전환 메커니즘',
+          title: 'KAIST 초고속 에너지 전환 원리',
           content: `
-            <h2>KAIST 초고속 에너지 전환 메커니즘</h2>
+            <h2>KAIST 초고속 에너지 전환 원리</h2>
             <div class="ps-body">
-              <div class="ps-wide"><img src="${getToolAsset('oled_fast_energy_transfer.jpg')}" alt="KAIST 초고속 에너지 전환 75%에서 100% 구출"></div>
-              <p class="ps-def"><b>초고속 에너지 전환 기술</b>분자의 불필요한 열 진동을 억제하고, 75%의 에너지가 열로 빠져나가기 전에 분자 진동수를 조절하여 <strong style="color:#5aa9ff">열 스트레스 없이 100% 시원한 빛</strong>으로 방출하는 KAIST 원천 기술</p>
+              <div class="ps-compare">
+                <figure><div class="ps-ph"><img src="${getToolAsset('reader_oled_2_vibration.jpg')}" alt="뼈대가 흔들리며 열을 내는 분자" style="object-fit:cover"></div>
+                  <figcaption style="color:#ff8a6a">기존 분자 · 흔들리는 뼈대<span>에너지가 분자의 열 진동으로 빠져나갑니다 · 빛 25 + 열 75</span></figcaption></figure>
+                <figure><div class="ps-ph"><img src="${getToolAsset('oled_fast_energy_transfer.jpg')}" alt="단단한 뼈대로 열 진동을 막고 파란빛을 내는 분자" style="object-fit:cover"></div>
+                  <figcaption style="color:#5aa9ff">KAIST 설계 분자 · 단단한 뼈대<span>열 진동을 줄이고 진동수를 조절해, 열로 빠져나가기 전에 빛으로 · 빛 100</span></figcaption></figure>
+              </div>
+              <p class="ps-def"><b>달라지는 점</b>발열 감소 · 분자 수명 연장(번인 늦춤) · 배터리 사용 시간 최대 2배</p>
             </div>
           `
         },
 
-        // Slide 6: 탐구 준비물
+        // 6. 탐구 준비물
         {
           title: '탐구 준비물',
           content: `
@@ -752,7 +900,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 7: 분자 시뮬레이터 탐구 절차
+        // 7. 분자 시뮬레이터 탐구
         {
           title: '분자 시뮬레이터 탐구',
           content: `
@@ -778,7 +926,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 8: 시뮬레이터 결과 비교
+        // 8. 시뮬레이터 결과 비교
         {
           title: '시뮬레이터 결과 비교',
           content: `
@@ -795,7 +943,7 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 9: 미래 사회 변화 탐구
+        // 9. 미래 디스플레이와 생활의 변화
         {
           title: '미래 디스플레이와 생활의 변화',
           content: `
@@ -806,7 +954,7 @@ window.presentationModalData.oled = {
                 <figure><div class="ps-ph" style="aspect-ratio:16/10"><img src="${getToolAsset('oled_evolution_thinness.jpg')}" alt="얇고 가벼운 화면 패널"></div>
                   <h3>더 가벼운 스마트폰</h3>
                   <p>전력 소모와 발열이 줄어 배터리와 방열 부품의 무게를 줄일 수 있습니다.</p></figure>
-                <figure><div class="ps-ph" style="aspect-ratio:16/10"><img src="${getToolAsset('reader_oled_4_pure_blue.jpg')}" alt="선명한 파란빛을 내는 화면 패널"></div>
+                <figure><div class="ps-ph" style="aspect-ratio:16/10"><img src="${getToolAsset('oled_single_pixel_macro.jpg')}" alt="빨강·초록·파랑 빛을 내는 화소"></div>
                   <h3>오래 쓰는 화면</h3>
                   <p>열로 인한 분자 손상이 줄어 화면 잔상과 번인 발생을 늦출 수 있습니다.</p></figure>
                 <figure><div class="ps-ph" style="aspect-ratio:16/10"><img src="${getToolAsset('oled_evolution_foldable.jpg')}" alt="휘어지는 얇은 화면"></div>
@@ -818,15 +966,36 @@ window.presentationModalData.oled = {
           `
         },
 
-        // Slide 10: 수료 축하
+        // 10. 이 기술을 만드는 사람들: 진로 탐색
         {
-          title: '수료를 축하합니다!',
-          layout: 'light',
+          title: '이 기술을 만드는 사람들: 진로 탐색',
           content: `
-            <figure><img src="${getToolAsset('kaist_mascot_celebrate.jpg')}" alt="신나게 축하하는 KAIST 넙죽이와 거위"></figure>
-            <div class="ps-light-txt">
-              <h2>수료를 축하합니다!</h2>
-              <p class="ps-q3">OLED 탐구 여정을 멋지게 완주했습니다!</p>
+            <h2>이 기술을 만드는 사람들: 진로 탐색</h2>
+            <div class="ps-body">
+              <div class="ps-compare">
+                <figure><div class="ps-ph"><img src="${getToolAsset('../oled_quantum_simulation_main.jpg')}" alt="컴퓨터 화면 속 분자 모형" style="object-fit:cover"></div>
+                  <figcaption style="color:#5aa9ff">계산화학자<span>컴퓨터로 분자를 설계하고 에너지의 흐름을 계산합니다</span></figcaption></figure>
+                <figure><div class="ps-ph"><img src="${getToolAsset('reader_oled_4_pure_blue.jpg')}" alt="휘어지는 파란 화면 패널을 든 연구자의 손" style="object-fit:cover"></div>
+                  <figcaption style="color:#e2bd72">신소재 나노공학자<span>접히고 말리는 차세대 디스플레이 소재를 실제로 만듭니다</span></figcaption></figure>
+              </div>
+            </div>
+          `
+        },
+
+        // 11. OLED 탐구 여정 총정리
+        {
+          title: 'OLED 탐구 여정 총정리',
+          content: `
+            <h2>OLED 탐구 여정 총정리</h2>
+            <div class="ps-body ps-cols3 ps-cols4">
+              <figure><div class="ps-ph"><img src="${getToolAsset('uv_demo_gloves.jpg')}" alt="자외선 아래에서 빛나는 장갑"></div>
+                <h3><span class="n">1</span>자외선 → 형광빛</h3><p>에너지가 큰 자외선을 받아 가시광선으로 내보냅니다.</p></figure>
+              <figure><div class="ps-ph"><img src="${getToolAsset('lab2_step2.jpg')}" alt="열을 내며 떨리는 분자"></div>
+                <h3><span class="n">2</span>흡수 → 열 → 빛</h3><p>전자가 받은 에너지 = 빛 + 열 (에너지 보존)</p></figure>
+              <figure><div class="ps-ph"><img src="${getToolAsset('oled_energy_conversion.jpg')}" alt="빛과 열로 나뉘는 전기 에너지"></div>
+                <h3><span class="n">3</span>빛 25 · 열 75</h3><p>스마트폰 화면은 전기의 75%를 열로 버립니다.</p></figure>
+              <figure><div class="ps-ph"><img src="${getToolAsset('oled_fast_energy_transfer.jpg')}" alt="열 진동을 막고 빛을 내는 분자"></div>
+                <h3 style="color:#5aa9ff"><span class="n">4</span>빛 100</h3><p>KAIST 기술은 열로 빠져나가기 전에 빛으로 바꿉니다.</p></figure>
             </div>
           `
         }
