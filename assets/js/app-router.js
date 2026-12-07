@@ -52,7 +52,6 @@ const viewTitles = {
   'cprl-intro': 'KAIST 화학과 CPRL 소개',
   'cprl-research': 'CPRL 주요 연구 내용',
   'cprl-interview': '화학과 연구원 인터뷰',
-  'cprl-questions': '화학과 인터뷰 검토 페이지',
   'quantum-guide': '[0차시] 수업 전 읽기 자료'
 };
 
@@ -95,9 +94,6 @@ function syncRebuildSidebar() {
   } else if (currentView === 'cprl-interview') {
     const el = document.getElementById('rb-nav-cprl-interview');
     if (el) el.classList.add('active');
-  } else if (currentView === 'cprl-questions') {
-    const el = document.getElementById('rb-nav-cprl-questions');
-    if (el) el.classList.add('active');
   } else if (currentView === 'oled-guide') {
     const el = document.getElementById('rb-tree-oled-guide');
     if (el) el.classList.add('active');
@@ -131,6 +127,7 @@ function setAppState(pkg, view) {
   let normalizedView = (view === 'overview' || isCurriculum) ? 'lesson-plan' : view;
   if (normalizedView === 'cprl-academic' || normalizedView === 'academic') normalizedView = 'lesson-plan';
   currentView = normalizedView;
+  if (normalizedView === 'cprl-interview') window.showInterviewList?.();
   window.location.hash = isGlobalView(normalizedView) 
     ? normalizedView 
     : (normalizedView === 'lesson-plan' 
@@ -335,8 +332,8 @@ function parseHash() {
       }
       setAppState(pkg, view);
       return;
-    } else if (isGlobalView(parts[0])) {
-      setAppState('oled', parts[0]);
+    } else if (isGlobalView(parts[0]) && document.getElementById(`view-${parts[0]}`)) { // 없어진 화면 주소는 첫 화면으로
+      setAppState(currentPkg, parts[0]); // 처음 열 때는 oled, 뒤로 가기로 돌아올 때는 보던 패키지 그대로
       return;
     }
   }
@@ -500,32 +497,48 @@ window.addEventListener('load', () => {
   });
 });
 
-// 화학과 연구원 인터뷰: 지도안과 같은 폭의 지면 + '‹ 1 / N ›' 넘기기
+// 화학과 연구원 인터뷰: 카드로 연구원을 고르면 그 연구원 지면을 '‹ 1 / N ›'으로 넘겨 봄
 (function () {
   const view = document.getElementById('view-cprl-interview');
   if (!view) return;
-  const pages = [...view.querySelectorAll('.iv-src img')].map(img => ({ src: img.getAttribute('src'), alt: img.alt, title: img.dataset.title || '' }));
-  const wrap = view.querySelector('.iv');
-  if (!pages.length || !wrap) return;
-  let cur = 0;
-  const arrow = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  const pick = view.querySelector('.iv-pick'), back = view.querySelector('.iv-back'), pager = view.querySelector('.iv-pager');
+  const persons = view.querySelectorAll('.iv-person');
+  let pages = [], cur = 0;
 
-  function render() {
-    const p = pages[cur];
-    wrap.innerHTML = `<figure class="iv-page"><img src="${p.src}" alt="${p.alt}"></figure>
-      <div class="iv-pager"><button type="button" data-step="-1" aria-label="이전 인터뷰" ${cur === 0 ? 'disabled' : ''}>${arrow('m15 18-6-6 6-6')}</button><span><b>${cur + 1}</b> / ${pages.length}</span><button type="button" data-step="1" aria-label="다음 인터뷰" ${cur === pages.length - 1 ? 'disabled' : ''}>${arrow('m9 18 6-6-6-6')}</button></div>`;
+  function go(i) {
+    cur = Math.min(pages.length - 1, Math.max(0, i));
+    pages.forEach((p, n) => { p.hidden = n !== cur; });
+    pager.querySelector('b').textContent = cur + 1;
+    pager.querySelector('i').textContent = pages.length;
+    pager.querySelector('[data-step="-1"]').disabled = cur === 0;
+    pager.querySelector('[data-step="1"]').disabled = cur === pages.length - 1;
   }
-  wrap.addEventListener('click', e => {
+  function open(person) {
+    const box = view.querySelector(`.iv-person[data-person="${person}"]`);
+    persons.forEach(b => { b.hidden = b !== box; });
+    pages = [...box.children];
+    pick.hidden = true; back.hidden = false; pager.hidden = false;
+    go(0);
+    history.pushState(null, '', location.hash); // 브라우저 '뒤로'를 누르면 연구원 목록으로
+    window.scrollTo({ top: 0 });
+  }
+  // 메뉴에서 이 화면에 들어올 때마다 연구원 목록부터 (setAppState에서 부름)
+  window.showInterviewList = () => {
+    persons.forEach(b => { b.hidden = true; });
+    pages = []; pick.hidden = false; back.hidden = true; pager.hidden = true;
+  };
+
+  view.querySelectorAll('.iv-card').forEach(card => card.addEventListener('click', () => open(card.dataset.person)));
+  back.addEventListener('click', () => history.back());
+  pager.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    cur = Math.min(pages.length - 1, Math.max(0, cur + Number(b.dataset.step)));
-    render();
+    go(cur + Number(b.dataset.step));
     window.scrollTo({ top: 0 }); // 새 지면은 제목부터 보이게
   });
   document.addEventListener('keydown', e => {
-    if (!view.classList.contains('active')) return;
-    if (e.key === 'ArrowRight' && cur < pages.length - 1) { cur++; render(); }
-    if (e.key === 'ArrowLeft' && cur > 0) { cur--; render(); }
+    if (!view.classList.contains('active') || !pages.length) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
   });
-  render();
 })();
