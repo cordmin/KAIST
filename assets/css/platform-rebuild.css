@@ -2131,7 +2131,20 @@ body.presentation-fullscreen-mode .pres-slide-tag,
    아직 만들지 않은 가상실험실 카드: 사진을 어둡게 하고 가운데 '개발 중', 눌러도 열리지 않음
    -------------------------------------------------------------------------- */
 .hub-showcase-card.soon { cursor: default; }
-.hub-showcase-card.soon .hub-card-thumb img { filter: brightness(.42) saturate(.6); }
+.hub-showcase-card.soon .hub-card-thumb img { filter: brightness(.7) saturate(.85); }
+.hub-card-thumb-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.hub-split-pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.hub-split-pane + .hub-split-pane {
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
 .hub-card-soon {
   position: absolute;
   left: 50%;
