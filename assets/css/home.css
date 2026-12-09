@@ -78,7 +78,7 @@
   #view-home .home-journey { min-height: 0; }
   #view-home .home-journey-body { padding: clamp(14px, 2.4vh, 32px) 2rem; }
   #view-home .home-journey h3 { margin-top: 0; font-size: clamp(1.3rem, 3vh, 2.1rem); }
-  #view-home .home-journey p { margin-top: .4rem; font-size: clamp(.85rem, 1.5vh, 1rem); }
+  #view-home .home-journey p { margin-top: .4rem; font-size: min(16px, clamp(.85rem, 1.5vh, 1rem)); }
   #view-home .home-hero h1 { font-size: clamp(2.2rem, 6.4vh, 5rem); }
   #view-home .home-hero p { margin-top: clamp(.5rem, 1.4vh, 1.3rem); }
 }
