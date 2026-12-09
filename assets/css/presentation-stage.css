@@ -1,12 +1,14 @@
 /* ==========================================================================
    발표 슬라이드 - 1920×1080 지면형 덱 (deck.design === 'stage')
    지면을 통째로 확대·축소해 어떤 모니터에서도 같은 구도로 보이게 한다.
+   + 절제된 과학 다큐멘터리·키노트 스타일 모션 그래픽 엔진
    ========================================================================== */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
 .pres-stage-fit { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070707; }
 .pres-stage {
   --bg:#070707; --ink:#f4f1ea; --mute:#9d988d; --line:rgba(244,241,234,.14); --gold:#e2bd72; --uv:#9b6bff; --blue:#5aa9ff; --green:#b8ef3c;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   position: absolute; top: 50%; left: 50%; width: 1920px; height: 1080px; transform: translate(-50%,-50%) scale(.5); transform-origin: center; overflow: hidden;
   background: var(--bg); color: var(--ink); font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; text-align: left;
 }
@@ -19,7 +21,7 @@
 .pres-stage sub { top: .22em; }
 .pres-stage button { font: inherit; color: inherit; cursor: pointer; }
 
-.pres-stage-slide { position: absolute; inset: 0; padding: 92px 112px; display: flex; flex-direction: column; animation: psFade .35s ease; }
+.pres-stage-slide { position: absolute; inset: 0; padding: 92px 112px; display: flex; flex-direction: column; animation: psFade .32s ease; }
 @keyframes psFade { from { opacity: 0; } to { opacity: 1; } }
 .pres-stage h2 { font-size: 68px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; color: var(--ink); }
 
@@ -27,11 +29,12 @@
 
 /* 표지 */
 .pres-stage-slide.cover { padding: 0; }
-.ps-cover-bg { position: absolute; inset: 0 0 0 34%; }
-.ps-cover-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, rgba(7,7,7,.55) 30%, rgba(7,7,7,0) 60%); }
+.ps-cover-bg { position: absolute; inset: 0 0 0 34%; overflow: hidden; }
+.ps-cover-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, rgba(7,7,7,.58) 32%, rgba(7,7,7,0) 64%); }
 .ps-cover-txt { position: relative; margin: auto 0 auto 140px; }
-.ps-kicker { color: var(--gold); font-size: 30px; font-weight: 700; }
-.ps-ask { margin-top: 56px; color: var(--mute); font-size: 40px; font-weight: 600; }
+.ps-kicker { color: var(--gold); font-size: 30px; font-weight: 700; display: inline-flex; flex-direction: column; gap: 22px; }
+.ps-kicker::after { content: ""; display: block; width: 92px; height: 2px; background: var(--gold); }
+.ps-ask { margin-top: 38px; color: var(--mute); font-size: 40px; font-weight: 600; }
 .pres-stage h1 { margin-top: 18px; font-size: 124px; font-weight: 800; line-height: 1.12; letter-spacing: -.045em; }
 
 /* 사진 세 장 이어 붙이기 */
@@ -41,16 +44,29 @@
 .ps-question { margin-top: 48px; font-size: 52px; font-weight: 700; letter-spacing: -.03em; line-height: 1.35; }
 .ps-question .uv { color: var(--uv); } .ps-question .glow { color: var(--green); }
 
-/* 학습목표 */
-.ps-goal { margin: auto 0; font-size: 72px; font-weight: 700; line-height: 1.45; letter-spacing: -.035em; }
-.ps-goal u { text-decoration: none; background: linear-gradient(transparent 72%, rgba(226,189,114,.4) 72%); }
-
-/* 준비물 */
+/* 학습목표 (C안: 좌우 2단 매거진 수평 정렬 + 4px 그라데이션 정밀 언더라인) */
+.ps-goal { margin: auto 0; font-size: 66px; font-weight: 700; line-height: 1.5; letter-spacing: -.035em; color: #ebe7de; }
+.ps-goal u {
+  text-decoration: none; color: #ffffff; font-weight: 800; padding-bottom: 8px;
+  background-image: linear-gradient(90deg, var(--g-accent, #7cc4ff), var(--g-accent-2, #b794ff));
+  background-position: 0 100%; background-repeat: no-repeat; background-size: 100% 4px;
+}
+.pres-stage-slide.goal-slide {
+  --g-accent: #7cc4ff; --g-accent-2: #b794ff;
+  justify-content: center; padding: 92px 120px;
+}
+.pres-stage-slide.goal-slide.is-quantum { --g-accent: #c4a5ff; --g-accent-2: #7cc4ff; }
+.ps-goal-grid { display: grid; grid-template-columns: 360px 1fr; gap: 72px; align-items: start; }
+.ps-goal-left { padding-top: 22px; }
+.ps-goal-left h2 { font-size: 46px; font-weight: 800; color: var(--ink); letter-spacing: -.03em; line-height: 1.15; }
+.ps-goal-badge { display: block; margin-top: 22px; font-size: 26px; font-weight: 600; color: var(--mute); line-height: 1.4; }
+.ps-goal-rule { width: 100%; height: 2px; margin-top: 32px; background: linear-gradient(90deg, var(--g-accent), rgba(244,241,234,.12)); }
+.ps-goal-grid .ps-goal { margin: 0; }
 
 /* 사진 + 설명 세 단 */
 .ps-cols3 { flex: 1; display: grid; grid-template-columns: repeat(3,1fr); gap: 56px; }
 .ps-cols3 figure { display: flex; flex-direction: column; }
-.ps-ph { aspect-ratio: 4/3; overflow: hidden; border-radius: 4px; }
+.ps-ph { aspect-ratio: 4/3; overflow: hidden; border-radius: 4px; background: #101217; }
 .ps-cols3 h3 { margin-top: 34px; font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
 .ps-cols3 h3 .n { color: var(--gold); font-weight: 300; margin-right: .35em; }
 .ps-cols3 p { margin-top: 16px; color: #cfcac0; font-size: 28px; line-height: 1.55; }
@@ -59,7 +75,6 @@
 .ps-rail { display: grid; grid-template-columns: repeat(3,1fr); gap: 56px; margin-bottom: 30px; }
 .ps-rail span { display: flex; align-items: center; gap: 22px; color: var(--gold); font-size: 30px; font-weight: 700; }
 .ps-rail span::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
-.ps-rail span:last-child::after { display: none; }
 
 /* 관찰 결과표 */
 .ps-table { width: 100%; height: 100%; border-collapse: collapse; font-size: 38px; color: var(--ink); background: none; }
@@ -69,8 +84,8 @@
 .ps-table td small { display: block; color: var(--mute); font-size: 24px; margin-top: 6px; }
 .ps-sw { display: inline-block; width: 30px; height: 30px; margin-right: 16px; border-radius: 50%; vertical-align: -4px; }
 .ps-reveal { display: flex; align-items: center; min-height: 80px; cursor: pointer; }
-.ps-reveal button { padding: 16px 34px; border: 1px solid rgba(244,241,234,.45); border-radius: 999px; background: none; font-size: 26px; font-weight: 700; }
-.ps-reveal button:hover { background: rgba(244,241,234,.08); }
+.ps-reveal button { padding: 16px 34px; border: 1px solid rgba(244,241,234,.45); border-radius: 999px; background: none; font-size: 26px; font-weight: 700; transition: background .2s ease, border-color .2s ease, transform .18s ease; }
+.ps-reveal button:hover { background: rgba(244,241,234,.1); border-color: var(--gold); transform: translateY(-2px); }
 .ps-reveal .res { display: none; align-items: center; font-weight: 800; color: var(--c); }
 .ps-reveal .res i { width: 34px; height: 34px; margin-right: 18px; border-radius: 50%; background: var(--c); box-shadow: 0 0 18px var(--c), 0 0 46px var(--c); }
 .ps-reveal.revealed button { display: none; } .ps-reveal.revealed .res { display: flex; }
@@ -101,7 +116,7 @@
 .ps-two strong { color: var(--ink); }
 
 /* 다음 시간 예고 */
-.ps-next-bg { position: absolute; inset: 0 0 0 42%; }
+.ps-next-bg { position: absolute; inset: 0 0 0 42%; overflow: hidden; }
 .ps-next-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg), rgba(7,7,7,0) 45%); }
 .ps-next-txt { position: relative; margin: auto 0; max-width: 1000px; }
 .ps-q3 { margin-top: 48px; font-size: 76px; font-weight: 800; line-height: 1.3; letter-spacing: -.04em; }
@@ -110,7 +125,7 @@
 /* 준비물 네 칸: 준비물마다 사진 한 장 */
 .ps-tools4 { flex: 1; display: grid; grid-template-columns: repeat(4,1fr); gap: 36px; align-content: center; }
 .ps-tools4 figure { display: flex; flex-direction: column; }
-.ps-tools4 .ps-ph { aspect-ratio: 1; overflow: hidden; background: #1a1a1a; border: 2px solid rgba(244,241,234,.32); border-radius: 6px; }
+.ps-tools4 .ps-ph { aspect-ratio: 1; overflow: hidden; background: #14161b; border: 1.5px solid rgba(244,241,234,.22); border-radius: 6px; }
 .ps-tools4 h3 { margin-top: 28px; font-size: 40px; font-weight: 800; line-height: 1.3; letter-spacing: -.03em; }
 .ps-tools4 h3 .n { color: var(--gold); font-weight: 300; margin-right: .35em; }
 .ps-tools4 p { margin-top: 10px; color: var(--mute); font-size: 28px; }
@@ -121,13 +136,12 @@
 
 /* 사진 두 장 */
 .ps-trio.duo { grid-template-columns: 1fr 1fr; }
-/* 준비물 칸 보조 설명 */
 
 /* 단계 줄 색 (--rc) */
 .ps-rail span[style] { color: var(--rc); }
 .ps-rail span[style]::after { background: linear-gradient(90deg, var(--rc), transparent); }
 /* 넓은 그림 + 아래 설명 */
-.ps-wide { flex: 1; min-height: 0; margin: 0 -112px; background: #000; }
+.ps-wide { flex: 1; min-height: 0; margin: 0 -112px; background: #000; overflow: hidden; }
 .ps-wide img { object-fit: contain; }
 /* 왼쪽 사진, 오른쪽 글 */
 .ps-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 80px; margin-left: -112px; }
@@ -157,10 +171,10 @@
 .ps-cols4 p { font-size: 26px; }
 .pres-stage .ps-thumb { display: inline-block; width: 200px; height: 125px; margin-right: 28px; border-radius: 4px; vertical-align: middle; }
 /* 실제로 동작하는 실험실 열기 단추 */
-.pres-stage .ps-cta { flex: none; padding: 26px 48px; border: 0; border-radius: 999px; background: var(--gold); color: #111 !important; font-size: 32px; font-weight: 800; }
-.pres-stage .ps-cta:hover { background: #f0cd86; }
+.pres-stage .ps-cta { flex: none; padding: 26px 48px; border: 0; border-radius: 999px; background: var(--gold); color: #111 !important; font-size: 32px; font-weight: 800; transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+.pres-stage .ps-cta:hover { background: #f0cd86; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(226,189,114,.28); }
 .ps-ask-row { display: flex; align-items: center; gap: 60px; margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--line); }
-.ps-ask-row p { flex: 1; font-size: 36px; font-weight: 600; line-height: 1.45; word-break: keep-all; text-wrap: balance; } /* 두 줄 길이를 고르게 */
+.ps-ask-row p { flex: 1; font-size: 36px; font-weight: 600; line-height: 1.45; word-break: keep-all; text-wrap: balance; }
 .ps-ask-row b { color: var(--gold); margin-right: 14px; }
 /* 결과 화면 두 장 비교 */
 .ps-compare { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
@@ -169,6 +183,332 @@
 .ps-compare figcaption { margin-top: 26px; font-size: 40px; font-weight: 800; }
 .ps-compare figcaption span { display: block; margin-top: 10px; font-size: 30px; font-weight: 600; color: #cfcac0; }
 .ps-compare img { object-fit: contain; background: #0b1220; }
+
+/* ==========================================================================
+   모션 그래픽 시스템 (.pres-stage-slide.is-animated)
+   - 수업 집중을 해치지 않는 절제된 키노트·과학 다큐멘터리 가속도
+   ========================================================================== */
+@keyframes mRevealUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes mRevealLeft {
+  from { opacity: 0; transform: translateX(-26px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes mFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes mScaleX {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes mKenBurns {
+  from { transform: scale(1.075) translate3d(14px, 0, 0); }
+  to   { transform: scale(1.0) translate3d(0, 0, 0); }
+}
+@keyframes mSoftSettle {
+  from { transform: scale(1.045); }
+  to   { transform: scale(1.0); }
+}
+@keyframes mLineRise {
+  to { transform: translateY(0); }
+}
+@keyframes mGoalUnderline {
+  to { background-size: 100% 4px; }
+}
+@keyframes mCellRise {
+  to { opacity: 1; transform: scaleY(1); }
+}
+@keyframes mMissPulse {
+  0%, 100% { border-color: rgba(244,241,234,.28); background: transparent; }
+  50%      { border-color: rgba(255,106,82,.85); background: rgba(255,106,82,.14); }
+}
+@keyframes mGlowReveal {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes mDotBloom {
+  0%   { transform: scale(.3); box-shadow: 0 0 0 var(--c); }
+  55%  { transform: scale(1.22); box-shadow: 0 0 28px var(--c), 0 0 64px var(--c); }
+  100% { transform: scale(1); box-shadow: 0 0 18px var(--c), 0 0 46px var(--c); }
+}
+@keyframes mDashFlow {
+  from { stroke-dashoffset: 48; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes mDrawLine {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes mPopIn {
+  from { opacity: 0; transform: scale(.74); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes mElectronCycle {
+  0%, 10%   { transform: translate(0px, 0px); fill: #5aa9ff; }
+  24%, 34%  { transform: translate(0px, -360px); fill: #b794ff; }
+  48%, 58%  { transform: translate(220px, -270px); fill: #ff8a6a; }
+  70%, 76%  { transform: translate(460px, -270px); fill: #5aa9ff; }
+  88%, 100% { transform: translate(460px, 0px); fill: #5aa9ff; }
+}
+@keyframes mHeatRise {
+  0%   { opacity: .15; transform: translateY(8px); }
+  50%  { opacity: .95; transform: translateY(-6px); }
+  100% { opacity: .15; transform: translateY(-16px); }
+}
+@keyframes mOrbitFloat {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(var(--dx, 6px), var(--dy, -8px)); }
+}
+@keyframes mPeakGrow {
+  to { transform: scaleY(1); }
+}
+@keyframes mFlatShrink {
+  from { transform: scaleY(1); opacity: .78; }
+  to   { transform: scaleY(.24); opacity: .35; }
+}
+@keyframes mLaserFire {
+  0%, 14%   { transform: scaleX(0); opacity: 0; }
+  24%, 64%  { transform: scaleX(1); opacity: 1; }
+  76%, 100% { transform: scaleX(1); opacity: .18; }
+}
+@keyframes mSpinOrbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes mCoinShimmer {
+  0%, 100% { transform: scaleX(1); opacity: .92; }
+  50%      { transform: scaleX(.35); opacity: 1; }
+}
+@keyframes mNeedleSwing {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+@keyframes mFlagFlutter {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50%      { transform: skewY(-2.4deg) scaleX(.97); }
+}
+@keyframes mIonVibrate {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-8px); }
+  75%      { transform: translateX(8px); }
+}
+@keyframes mBarScaleX {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* 공통 헤딩 */
+.pres-stage-slide.is-animated h2 {
+  opacity: 0; animation: mRevealUp .62s var(--ease-out) .04s forwards;
+}
+
+/* 표지 시네마틱 인트로 */
+.pres-stage-slide.cover.is-animated .ps-cover-bg img {
+  transform: scale(1.075);
+  animation: mKenBurns 11s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.pres-stage-slide.cover.is-animated .ps-kicker {
+  opacity: 0; animation: mRevealUp .58s var(--ease-out) .1s forwards;
+}
+.pres-stage-slide.cover.is-animated .ps-kicker::after {
+  transform-origin: left center; transform: scaleX(0);
+  animation: mScaleX .7s var(--ease-out) .24s forwards;
+}
+.pres-stage-slide.cover.is-animated .ps-ask {
+  opacity: 0; animation: mRevealUp .62s var(--ease-out) .3s forwards;
+}
+.m-line-mask { display: block; overflow: hidden; padding-bottom: .06em; }
+.m-line-mask > span {
+  display: block; transform: translateY(108%);
+  animation: mLineRise .78s var(--ease-out) calc(.4s + var(--li, 0) * .11s) forwards;
+}
+
+/* 다음 시간 예고 */
+.is-animated .ps-next-bg img {
+  transform: scale(1.07);
+  animation: mKenBurns 10s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.is-animated .ps-q3 {
+  opacity: 0; animation: mRevealUp .72s var(--ease-out) .22s forwards;
+}
+.is-animated .ps-next-txt > p:last-child {
+  opacity: 0; animation: mRevealUp .65s var(--ease-out) .42s forwards;
+}
+
+/* 학습 목표 (C안 2단 매거진 + 정밀 언더라인 드로잉) */
+.is-animated .ps-goal-left {
+  opacity: 0; animation: mRevealUp .58s var(--ease-out) .06s forwards;
+}
+.is-animated .ps-goal-left h2 { opacity: 1; animation: none; }
+.is-animated .ps-goal-rule {
+  transform-origin: left center; transform: scaleX(0);
+  animation: mScaleX .72s var(--ease-out) .2s forwards;
+}
+.is-animated .ps-goal {
+  opacity: 0; animation: mRevealUp .72s var(--ease-out) .18s forwards;
+}
+.is-animated .ps-goal u {
+  background-size: 0% 4px;
+  animation: mGoalUnderline .8s var(--ease-out) calc(.58s + var(--u, 0) * .32s) forwards;
+}
+
+/* 사진 2~3장 이어 붙이기 & 도입 질문 */
+.is-animated .ps-trio figure {
+  opacity: 0; animation: mRevealUp .65s var(--ease-out) calc(.12s + var(--i, 0) * .12s) forwards;
+}
+.is-animated .ps-trio figure:nth-child(1) { --i: 0; }
+.is-animated .ps-trio figure:nth-child(2) { --i: 1; }
+.is-animated .ps-trio figure:nth-child(3) { --i: 2; }
+.is-animated .ps-trio figure img {
+  animation: mSoftSettle 1.4s var(--ease-out) calc(.12s + var(--i, 0) * .12s) forwards;
+}
+.is-animated .ps-question {
+  opacity: 0; animation: mRevealUp .65s var(--ease-out) .5s forwards;
+}
+
+/* 준비물 / 3·4단 / 스텝 캐스케이드 + 레일 드로잉 */
+.is-animated .ps-tools4 figure,
+.is-animated .ps-cols3 figure {
+  opacity: 0; animation: mRevealUp .6s var(--ease-out) calc(.14s + var(--i, 0) * .1s) forwards;
+}
+.is-animated .ps-tools4 figure:nth-child(1), .is-animated .ps-cols3 figure:nth-child(1) { --i: 0; }
+.is-animated .ps-tools4 figure:nth-child(2), .is-animated .ps-cols3 figure:nth-child(2) { --i: 1; }
+.is-animated .ps-tools4 figure:nth-child(3), .is-animated .ps-cols3 figure:nth-child(3) { --i: 2; }
+.is-animated .ps-tools4 figure:nth-child(4), .is-animated .ps-cols3 figure:nth-child(4) { --i: 3; }
+
+.is-animated .ps-rail span {
+  opacity: 0; animation: mFadeIn .45s ease calc(.08s + var(--i, 0) * .16s) forwards;
+}
+.is-animated .ps-rail span:nth-child(1) { --i: 0; }
+.is-animated .ps-rail span:nth-child(2) { --i: 1; }
+.is-animated .ps-rail span:nth-child(3) { --i: 2; }
+.is-animated .ps-rail span::after {
+  transform-origin: left center; transform: scaleX(0);
+  animation: mScaleX .55s var(--ease-out) calc(.18s + var(--i, 0) * .16s) forwards;
+}
+
+/* 좌우 분할 & 비교 & 넓은 비주얼 */
+.is-animated .ps-split > figure {
+  opacity: 0; animation: mRevealLeft .68s var(--ease-out) .14s forwards;
+}
+.is-animated .ps-split .txt > * {
+  opacity: 0; animation: mRevealUp .62s var(--ease-out) calc(.26s + var(--i, 0) * .16s) forwards;
+}
+.is-animated .ps-compare figure {
+  opacity: 0; animation: mRevealUp .66s var(--ease-out) calc(.14s + var(--i, 0) * .16s) forwards;
+}
+.is-animated .ps-compare figure:nth-child(1) { --i: 0; }
+.is-animated .ps-compare figure:nth-child(2) { --i: 1; }
+.is-animated .ps-wide {
+  opacity: 0; animation: mFadeIn .65s ease .12s forwards;
+}
+.is-animated .ps-wide img {
+  animation: mSoftSettle 1.3s var(--ease-out) .12s forwards;
+}
+.is-animated .ps-def,
+.is-animated .ps-foot,
+.is-animated .ps-ask-row {
+  opacity: 0; animation: mRevealUp .6s var(--ease-out) .52s forwards;
+}
+
+/* 표 & 결과 확인 발광 & 비율 막대 */
+.is-animated .ps-table tbody tr {
+  opacity: 0; animation: mRevealUp .48s var(--ease-out) calc(.12s + var(--r, 0) * .09s) forwards;
+}
+.is-animated .ps-pct span i {
+  transform-origin: left center; transform: scaleX(0);
+  animation: mScaleX .85s var(--ease-out) calc(.36s + var(--bar-i, 0) * .18s) forwards;
+}
+.ps-reveal.revealed .res { animation: mGlowReveal .46s var(--ease-out) forwards; }
+.ps-reveal.revealed .res i { animation: mDotBloom .6s var(--ease-out) forwards; }
+
+/* 100칸 에너지 미터 & 에너지 보존 막대 */
+.is-animated .ps-q2 { opacity: 0; animation: mRevealUp .62s var(--ease-out) .12s forwards; }
+.is-animated .ps-cells i {
+  opacity: 0; transform: scaleY(.12); transform-origin: bottom;
+  animation: mCellRise .4s var(--ease-out) calc(.22s + var(--ci, 0) * .01s) forwards;
+}
+.is-animated .ps-cells i.miss {
+  animation: mCellRise .4s var(--ease-out) calc(.22s + var(--ci, 0) * .01s) forwards,
+             mMissPulse 2.2s ease-in-out 1.55s infinite;
+}
+.is-animated .ps-eq-bar {
+  transform-origin: left center; transform: scaleX(0);
+  animation: mScaleX .75s var(--ease-out) var(--d, .18s) forwards;
+}
+.is-animated .ps-eq-op { opacity: 0; animation: mFadeIn .4s ease .68s forwards; }
+.is-animated .ps-two p {
+  opacity: 0; animation: mRevealUp .6s var(--ease-out) calc(.75s + var(--i, 0) * .16s) forwards;
+}
+
+/* 과학 원리 SVG 모션 클래스 */
+.is-animated .m-wave-flow-fast { stroke-dasharray: 32 16; animation: mDashFlow .65s linear infinite; }
+.is-animated .m-wave-flow-slow { stroke-dasharray: 34 14; animation: mDashFlow 1.05s linear infinite; }
+.is-animated .m-signal-flow    { stroke-dasharray: 14 10; animation: mDashFlow .95s linear infinite; }
+.is-animated .m-draw {
+  stroke-dasharray: var(--len, 600);
+  stroke-dashoffset: var(--len, 600);
+  animation: mDrawLine var(--dur, .85s) var(--ease-out) var(--d, .2s) forwards;
+}
+.is-animated .m-pop {
+  opacity: 0; transform-box: fill-box; transform-origin: center;
+  animation: mPopIn .5s var(--ease-out) var(--d, .2s) forwards;
+}
+.is-animated .m-step-fade {
+  opacity: 0; animation: mFadeIn .5s ease var(--d, .2s) forwards;
+}
+.is-animated .m-bar-grow {
+  transform-box: fill-box; transform-origin: left center; transform: scaleX(0);
+  animation: mBarScaleX .82s var(--ease-out) var(--d, .3s) forwards;
+}
+.is-animated .m-electron-orb { animation: mElectronCycle 4.6s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+.is-animated .m-heat-wisp    { animation: mHeatRise 1.8s ease-in-out infinite; }
+.is-animated .m-orbit-drift  { animation: mOrbitFloat var(--dur, 3.6s) ease-in-out var(--d, 0s) infinite; }
+.is-animated .m-peak-bar {
+  transform-box: fill-box; transform-origin: bottom center; transform: scaleY(.08);
+  animation: mPeakGrow 2.2s var(--ease-out) .45s forwards;
+}
+.is-animated .m-flat-bar {
+  transform-box: fill-box; transform-origin: bottom center;
+  animation: mFlatShrink 2.2s var(--ease-out) .45s forwards;
+}
+.is-animated .m-laser-beam {
+  transform-box: fill-box; transform-origin: left center;
+  animation: mLaserFire 3.4s ease-in-out var(--d, 0s) infinite;
+}
+.is-animated .m-qubit-spin {
+  transform-box: fill-box; transform-origin: center;
+  animation: mSpinOrbit 3.8s linear infinite;
+}
+.is-animated .m-coin-spin {
+  transform-box: fill-box; transform-origin: center;
+  animation: mCoinShimmer 1.1s ease-in-out infinite;
+}
+.is-animated .m-needle-swing {
+  transform-box: fill-box; transform-origin: left center;
+  animation: mNeedleSwing 2.8s ease-in-out infinite;
+}
+.is-animated .m-flag-wave {
+  transform-box: fill-box; transform-origin: left center;
+  animation: mFlagFlutter 2.4s ease-in-out var(--d, 0s) infinite;
+}
+.is-animated .m-ion-shake {
+  transform-box: fill-box; transform-origin: center;
+  animation: mIonVibrate .45s ease-in-out infinite;
+}
+
+/* 인쇄·PDF 캡처·모션 최소화 환경에서는 모든 요소를 최종 정지 상태로 즉시 고정 */
+@media print, (prefers-reduced-motion: reduce) {
+  .pres-stage-slide, .pres-stage-slide *, .pres-stage-slide *::after {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .ps-goal u { background-size: 100% 4px !important; }
+}
 
 /* --- 발표 모달: 지면형 덱일 때 창을 넓히고 테두리 영역을 검게 --- */
 .presentation-modal .presentation-modal-window.pres-stage-deck { max-width: min(96vw, 1720px); max-height: none; height: 92vh; background: #070707; border-color: #1c1c1c; }
@@ -182,9 +522,6 @@
 .presentation-modal .presentation-modal-window.pres-stage-deck .modal-close-btn:hover { background: rgba(239,68,68,.18) !important; color: #ff5a4a !important; }
 .presentation-modal .presentation-modal-window.pres-stage-deck .topbar-btn { background: transparent !important; color: #f4f1ea !important; border: 1px solid rgba(244,241,234,.25) !important; }
 .presentation-modal .presentation-modal-window.pres-stage-deck .topbar-btn.primary { background: #e2bd72 !important; color: #111 !important; border-color: #e2bd72 !important; }
-
-/* --- 발표 슬라이드 페이지(oled/slides.html) --- */
-
 
 /* 3·4차시 계산 비교표: 1920×1080 발표 지면의 글자 크기를 유지한다. */
 .pres-stage .q-calc-table { width:100%; border-collapse:collapse; color:var(--ink); font-size:40px; line-height:1.25; }

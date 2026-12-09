@@ -15,16 +15,50 @@ if (typeof window.presentationModalData === 'undefined') {
   window.presentationModalData = {};
 }
 
-// 1920×1080 지면형 덱(deck.design === 'stage') 렌더링: 지면을 담는 칸 크기에 맞춰 통째로 확대·축소
+// 1920×1080 지면형 덱(deck.design === 'stage') 렌더링: 지면을 담는 칸 크기에 맞춰 통째로 확대·축소 + 모션 인덱스 자동 부여
 let presStageObserver;
+function enhancePresStageMotion(slideEl) {
+  // 1) 표지 대제목 행별 클립 리빌
+  if (slideEl.classList.contains('cover')) {
+    const h1 = slideEl.querySelector('h1');
+    if (h1 && !h1.querySelector('.m-line-mask')) {
+      const lines = h1.innerHTML.split(/<br\s*\/?>/i);
+      h1.innerHTML = lines.map((ln, idx) => `<span class="m-line-mask"><span style="--li:${idx}">${ln}</span></span>`).join('');
+    }
+  }
+  // 2) 학습 목표 밑줄 순차 인덱스
+  slideEl.querySelectorAll('.ps-goal u').forEach((el, i) => el.style.setProperty('--u', i));
+  // 3) 100칸 에너지 미터 순차 인덱스
+  slideEl.querySelectorAll('.ps-cells i').forEach((el, i) => el.style.setProperty('--ci', i));
+  // 4) 표 행 순차 인덱스 & 비율 막대 인덱스
+  slideEl.querySelectorAll('.ps-table tbody tr').forEach((el, i) => el.style.setProperty('--r', i));
+  slideEl.querySelectorAll('.ps-pct span i').forEach((el, i) => el.style.setProperty('--bar-i', i));
+  // 5) 좌우 분할 텍스트 및 하단 2단 텍스트 순차 인덱스
+  slideEl.querySelectorAll('.ps-split .txt > *').forEach((el, i) => el.style.setProperty('--i', i));
+  slideEl.querySelectorAll('.ps-two p').forEach((el, i) => el.style.setProperty('--i', i));
+  // 6) 에너지 보존 등식 막대 순차 타이밍
+  const eqRows = slideEl.querySelectorAll('.ps-eq-row');
+  if (eqRows.length) {
+    eqRows[0].querySelectorAll('.ps-eq-bar').forEach(b => b.style.setProperty('--d', '.2s'));
+    if (eqRows[1]) {
+      eqRows[1].querySelectorAll('.ps-eq-bar').forEach((b, i) => b.style.setProperty('--d', `${(0.84 + i * 0.28).toFixed(2)}s`));
+    }
+  }
+}
+
 function renderPresStageSlide(container, slide) {
-  container.innerHTML = `<div class="pres-stage-fit"><div class="pres-stage"><section class="pres-stage-slide ${slide.layout || ''}">${slide.content}</section></div></div>`;
-  const fit = container.firstElementChild, stage = fit.firstElementChild;
+  container.innerHTML = `<div class="pres-stage-fit"><div class="pres-stage"><section class="pres-stage-slide is-animated ${slide.layout || ''}">${slide.content}</section></div></div>`;
+  const fit = container.firstElementChild, stage = fit.firstElementChild, slideEl = stage.firstElementChild;
+  enhancePresStageMotion(slideEl);
   if (presStageObserver) presStageObserver.disconnect();
   presStageObserver = new ResizeObserver(() => {
     stage.style.transform = `translate(-50%,-50%) scale(${Math.min(fit.clientWidth / 1920, fit.clientHeight / 1080)})`;
   });
   presStageObserver.observe(fit);
+}
+
+function replayPresentationMotion() {
+  renderCurrentPresentationSlide();
 }
 
 let currentPresModule = 'oled';
@@ -45,6 +79,9 @@ function ensurePresentationModalExists() {
           </div>
 
           <div class="pres-header-actions">
+            <button type="button" id="btn-pres-replay" class="topbar-btn" onclick="replayPresentationMotion()" title="현재 슬라이드 모션 다시 재생 (R)">
+              <i data-lucide="rotate-ccw"></i> <span>모션 재생</span>
+            </button>
             <button type="button" id="btn-pres-fullscreen" class="topbar-btn pres-btn-fullscreen" onclick="togglePresentationFullscreen()" title="전체화면 (빔프로젝터/전자칠판 발표 모드)">
               <i data-lucide="maximize-2"></i> <span>전체화면</span>
             </button>
@@ -91,6 +128,9 @@ function ensurePresentationModalExists() {
     } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
       e.preventDefault();
       changePresentationSlide(-1);
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      replayPresentationMotion();
     } else if (e.key === 'Escape') {
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});

@@ -1,7 +1,7 @@
 /**
  * KAIST CPRL - 양자컴퓨터 모듈 슬라이드 데이터 (1~4차시)
  * assets/data/presentation-data-quantum.js
- * 1920×1080 지면형 덱 (assets/css/presentation-stage.css) · 수업지도안(lesson-plan-data-quantum.js) 흐름과 일치
+ * 1920×1080 지면형 덱 (assets/css/presentation-stage.css) · 모션 그래픽 & 전용 이미지 교체 반영
  */
 if (typeof getToolAsset === 'undefined') {
   function getToolAsset(filename) {
@@ -21,51 +21,85 @@ function qImg(f) { return getToolAsset('../' + f); }
 const qSup = n => `<tspan baseline-shift="super" font-size="62%">${n}</tspan>`;
 
 // ---------------------------------------------------------------------------
-// 그림 (SVG)
+// 과학 원리 모션 그래픽 SVG
 // ---------------------------------------------------------------------------
 
-// 체스판과 쌀알: 칸마다 2배씩
+// 1차시: 체스판과 쌀알 (칸마다 2배씩 기하급수적 확산 모션)
 function qChessboard() {
   let cells = '';
   for (let i = 0; i < 64; i++) {
     const r = Math.floor(i / 8), c = i % 8, x = 20 + c * 100, y = 20 + r * 100;
+    const d = (0.14 + i * 0.022).toFixed(3) + 's';
     cells += `<rect x="${x}" y="${y}" width="96" height="96" fill="${(r + c) % 2 ? '#1d1d1d' : '#2a2a2a'}"/>`;
     if (i < 6) {
       const n = 2 ** i, cols = Math.ceil(Math.sqrt(n)), step = 64 / cols;
-      for (let k = 0; k < n; k++) cells += `<ellipse cx="${x + 16 + step / 2 + (k % cols) * step}" cy="${y + 22 + step / 2 + Math.floor(k / cols) * step}" rx="${Math.min(7, step * .32)}" ry="${Math.min(4.2, step * .2)}" fill="#f1e6c8"/>`;
-      cells += `<text x="${x + 8}" y="${y + 18}" font-size="15" font-weight="700" fill="#9d988d">${n}</text>`;
+      let grains = '';
+      for (let k = 0; k < n; k++) grains += `<ellipse cx="${x + 16 + step / 2 + (k % cols) * step}" cy="${y + 22 + step / 2 + Math.floor(k / cols) * step}" rx="${Math.min(7, step * .32)}" ry="${Math.min(4.2, step * .2)}" fill="#f1e6c8"/>`;
+      cells += `<g class="m-step-fade" style="--d:${d}">${grains}<text x="${x + 8}" y="${y + 18}" font-size="15" font-weight="700" fill="#9d988d">${n}</text></g>`;
     } else {
-      cells += `<rect x="${x + 6}" y="${y + 6}" width="84" height="84" rx="4" fill="#f1e6c8" opacity="${(0.12 + 0.88 * (i - 6) / 57).toFixed(2)}"/>`;
+      cells += `<rect class="m-step-fade" style="--d:${d}" x="${x + 6}" y="${y + 6}" width="84" height="84" rx="4" fill="#f1e6c8" opacity="${(0.12 + 0.88 * (i - 6) / 57).toFixed(2)}"/>`;
     }
   }
   return `<svg viewBox="0 0 840 840" style="width:100%;height:100%;display:block">
     <rect width="840" height="840" fill="#111"/>${cells}
-    <rect x="720" y="720" width="96" height="96" fill="none" stroke="#e2bd72" stroke-width="5"/>
-    <text x="768" y="778" font-size="26" font-weight="800" fill="#111" text-anchor="middle">2${qSup(63)}</text>
+    <g class="m-pop" style="--d:1.58s">
+      <rect x="720" y="720" width="96" height="96" fill="none" stroke="#e2bd72" stroke-width="5"/>
+      <text x="768" y="778" font-size="26" font-weight="800" fill="#111" text-anchor="middle">2${qSup(63)}</text>
+    </g>
   </svg>`;
 }
 
-// 전자가 하나 늘 때마다 경우의 수 2배
+// 1차시: 전자가 하나 늘 때마다 경우의 수 2배 (단계별 가지 드로잉 + 노드 점등)
 function qTree() {
-  let g = '', xs = [80, 420, 760, 1100, 1440];
+  let lines = '', nodes = '', labels = '';
+  const xs = [80, 420, 760, 1100, 1440];
   const yOf = (lv, k) => 70 + (k + .5) * (440 / 2 ** lv);
   for (let lv = 0; lv < 4; lv++)
     for (let k = 0; k < 2 ** lv; k++)
       for (const ch of [0, 1]) {
         const k2 = k * 2 + ch;
-        g += `<line x1="${xs[lv]}" y1="${yOf(lv, k)}" x2="${xs[lv + 1]}" y2="${yOf(lv + 1, k2)}" stroke="${ch ? '#ff8a6a' : '#5aa9ff'}" stroke-width="${3 - lv * .5}" opacity=".85"/>`;
+        const x1 = xs[lv], y1 = yOf(lv, k), x2 = xs[lv + 1], y2 = yOf(lv + 1, k2);
+        const len = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
+        const d = (0.22 + lv * 0.36).toFixed(2) + 's';
+        lines += `<line class="m-draw" style="--len:${len};--d:${d};--dur:.55s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ch ? '#ff8a6a' : '#5aa9ff'}" stroke-width="${3.2 - lv * .5}" opacity=".88"/>`;
       }
-  for (let lv = 0; lv <= 4; lv++)
+  for (let lv = 0; lv <= 4; lv++) {
+    const d = (0.1 + lv * 0.36).toFixed(2) + 's';
     for (let k = 0; k < 2 ** lv; k++)
-      g += `<circle cx="${xs[lv]}" cy="${yOf(lv, k)}" r="${lv ? 13 - lv * 2 : 16}" fill="${lv ? '#f4f1ea' : '#e2bd72'}"/>`;
+      nodes += `<circle class="m-pop" style="--d:${d}" cx="${xs[lv]}" cy="${yOf(lv, k)}" r="${lv ? 13 - lv * 2 : 16}" fill="${lv ? '#f4f1ea' : '#e2bd72'}"/>`;
+  }
   const lab = ['', '전자 1개 · 2가지', '전자 2개 · 4가지', '전자 3개 · 8가지', '전자 4개 · 16가지'];
-  for (let lv = 1; lv <= 4; lv++) g += `<text x="${xs[lv]}" y="40" font-size="30" font-weight="800" fill="#f4f1ea" text-anchor="middle">${lab[lv]}</text>`;
-  return `<svg viewBox="0 0 1560 530" style="width:100%;height:auto;display:block">${g}
-    <g font-size="24" font-weight="700"><circle cx="1200" cy="510" r="8" fill="#5aa9ff"/><text x="1216" y="518" fill="#5aa9ff">상태 가</text><circle cx="1340" cy="510" r="8" fill="#ff8a6a"/><text x="1356" y="518" fill="#ff8a6a">상태 나</text></g>
+  for (let lv = 1; lv <= 4; lv++)
+    labels += `<text class="m-step-fade" style="--d:${(0.24 + (lv - 1) * 0.36).toFixed(2)}s" x="${xs[lv]}" y="40" font-size="30" font-weight="800" fill="#f4f1ea" text-anchor="middle">${lab[lv]}</text>`;
+  return `<svg viewBox="0 0 1560 530" style="width:100%;height:auto;display:block">${lines}${nodes}${labels}
+    <g font-size="24" font-weight="700" class="m-step-fade" style="--d:1.65s"><circle cx="1200" cy="510" r="8" fill="#5aa9ff"/><text x="1216" y="518" fill="#5aa9ff">상태 가</text><circle cx="1340" cy="510" r="8" fill="#ff8a6a"/><text x="1356" y="518" fill="#ff8a6a">상태 나</text></g>
   </svg>`;
 }
 
-// 자릿수 사다리: 경우의 수와 비교 대상 (10의 몇 제곱)
+// 1차시 요약 전용 미니 분기 트리 (기존 qCrop 대체)
+function qTreeMini() {
+  const xs = [46, 146, 246, 346];
+  const yOf = (lv, k) => 42 + (k + .5) * (216 / 2 ** lv);
+  let lines = '', nodes = '';
+  for (let lv = 0; lv < 3; lv++)
+    for (let k = 0; k < 2 ** lv; k++)
+      for (const ch of [0, 1]) {
+        const k2 = k * 2 + ch;
+        const x1 = xs[lv], y1 = yOf(lv, k), x2 = xs[lv + 1], y2 = yOf(lv + 1, k2);
+        const len = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
+        lines += `<line class="m-draw" style="--len:${len};--d:${(.22 + lv * .24).toFixed(2)}s;--dur:.45s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ch ? '#ff8a6a' : '#5aa9ff'}" stroke-width="2.6" opacity=".88"/>`;
+      }
+  for (let lv = 0; lv <= 3; lv++)
+    for (let k = 0; k < 2 ** lv; k++)
+      nodes += `<circle class="m-pop" style="--d:${(.14 + lv * .24).toFixed(2)}s" cx="${xs[lv]}" cy="${yOf(lv, k)}" r="${lv ? 7.5 - lv : 9}" fill="${lv ? '#f4f1ea' : '#e2bd72'}"/>`;
+  return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#0b0d12">${lines}${nodes}
+    <text x="146" y="28" font-size="18" font-weight="800" fill="#cfcac0" text-anchor="middle">2</text>
+    <text x="246" y="28" font-size="18" font-weight="800" fill="#cfcac0" text-anchor="middle">4</text>
+    <text x="346" y="28" font-size="18" font-weight="800" fill="#e2bd72" text-anchor="middle">8 … 2${qSup('N')}</text>
+  </svg>`;
+}
+
+// 1차시: 자릿수 사다리 (로그 스케일 순차 점등 모션)
 function qLadder() {
   const X = e => 40 + e * 29.4;
   let t = '';
@@ -75,133 +109,146 @@ function qLadder() {
   }
   const up = [[0.6, '수소 분자', '4가지', '#5aa9ff', 70], [3.0, '물 분자', '1,024가지', '#5aa9ff', 190], [30.7, '카페인', `약 5×10${qSup(30)}가지`, '#ffb347', 110], [53, '페니실린', `약 10${qSup(53)}가지`, '#ff6a52', 110]];
   const down = [[18.9, '지구의 모든 모래알', `약 7.5×10${qSup(18)}개`], [50.1, '지구 전체 원자', `약 10${qSup(50)}개`]];
-  for (const [e, a, b, c, h] of up)
-    t += `<line x1="${X(e)}" x2="${X(e)}" y1="300" y2="${300 - h}" stroke="${c}" stroke-width="3"/><circle cx="${X(e)}" cy="300" r="11" fill="${c}"/>
+  up.forEach(([e, a, b, c, h], idx) => {
+    const d = (0.38 + idx * 0.28).toFixed(2) + 's';
+    t += `<g class="m-step-fade" style="--d:${d}">
+      <line x1="${X(e)}" x2="${X(e)}" y1="300" y2="${300 - h}" stroke="${c}" stroke-width="3"/><circle cx="${X(e)}" cy="300" r="11" fill="${c}"/>
       <text x="${X(e)}" y="${300 - h - 44}" font-size="32" font-weight="800" fill="${c}" text-anchor="${e > 50 ? 'end' : e < 5 ? 'start' : 'middle'}">${a}</text>
-      <text x="${X(e)}" y="${300 - h - 10}" font-size="26" font-weight="600" fill="#f4f1ea" text-anchor="${e > 50 ? 'end' : e < 5 ? 'start' : 'middle'}">${b}</text>`;
-  for (const [e, a, b] of down)
-    t += `<line x1="${X(e)}" x2="${X(e)}" y1="300" y2="400" stroke="#cfcac0" stroke-width="2" stroke-dasharray="6 6"/><rect x="${X(e) - 9}" y="291" width="18" height="18" fill="#cfcac0" transform="rotate(45 ${X(e)} 300)"/>
+      <text x="${X(e)}" y="${300 - h - 10}" font-size="26" font-weight="600" fill="#f4f1ea" text-anchor="${e > 50 ? 'end' : e < 5 ? 'start' : 'middle'}">${b}</text>
+    </g>`;
+  });
+  down.forEach(([e, a, b], idx) => {
+    const d = (0.85 + idx * 0.45).toFixed(2) + 's';
+    t += `<g class="m-step-fade" style="--d:${d}">
+      <line x1="${X(e)}" x2="${X(e)}" y1="300" y2="400" stroke="#cfcac0" stroke-width="2" stroke-dasharray="6 6"/><rect x="${X(e) - 9}" y="291" width="18" height="18" fill="#cfcac0" transform="rotate(45 ${X(e)} 300)"/>
       <text x="${X(e)}" y="440" font-size="28" font-weight="700" fill="#cfcac0" text-anchor="middle">${a}</text>
-      <text x="${X(e)}" y="476" font-size="25" fill="#9d988d" text-anchor="middle">${b}</text>`;
+      <text x="${X(e)}" y="476" font-size="25" fill="#9d988d" text-anchor="middle">${b}</text>
+    </g>`;
+  });
   return `<svg viewBox="0 0 1696 500" style="width:100%;height:auto;display:block;overflow:visible">
     <defs><linearGradient id="qLad" x1="0" x2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset=".55" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6a52"/></linearGradient></defs>
-    <rect x="40" y="296" width="1617" height="8" rx="4" fill="url(#qLad)"/>${t}
+    <rect class="m-bar-grow" style="--d:.16s" x="40" y="296" width="1617" height="8" rx="4" fill="url(#qLad)"/>${t}
     <text x="1657" y="30" font-size="24" fill="#9d988d" text-anchor="end">눈금 한 칸마다 0이 5개씩 더 붙습니다</text>
   </svg>`;
 }
 
-// 누운 동전(face = 0 또는 1) / 도는 동전
-function qCoin(spin, face = '0') {
-  const id = spin ? 's' : face;
-  const bg = `<defs><radialGradient id="qCoinG${id}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".55" stop-color="#b9bcc0"/><stop offset="1" stop-color="#7c8086"/></radialGradient>
-    <radialGradient id="qFloor${id}" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#2b2f36"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient></defs>
-    <rect width="800" height="600" fill="url(#qFloor${id})"/>`;
-  if (!spin) return `<svg viewBox="0 0 800 600" style="width:100%;height:100%;display:block">${bg}
-    <ellipse cx="400" cy="400" rx="230" ry="80" fill="#000" opacity=".5"/>
-    <ellipse cx="400" cy="382" rx="220" ry="78" fill="#6b6f75"/>
-    <ellipse cx="400" cy="366" rx="220" ry="78" fill="url(#qCoinG${id})"/>
-    <ellipse cx="400" cy="366" rx="186" ry="64" fill="none" stroke="#8d9197" stroke-width="4"/>
-    <text x="400" y="366" font-size="120" font-weight="800" fill="${face === '0' ? '#2f6db5' : '#b8553e'}" text-anchor="middle" dominant-baseline="middle" transform="translate(0 366) scale(1 .36) translate(0 -366)">${face}</text>
-  </svg>`;
-  return `<svg viewBox="0 0 800 600" style="width:100%;height:100%;display:block">${bg}
+// 2차시: 도는 동전 (연속 회전 광택 모션)
+function qCoinSpinLarge() {
+  return `<svg viewBox="0 0 800 600" style="width:100%;height:100%;display:block">
+    <defs><radialGradient id="qCoinGs" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".55" stop-color="#b9bcc0"/><stop offset="1" stop-color="#7c8086"/></radialGradient>
+      <radialGradient id="qFloors" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#2b2f36"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient></defs>
+    <rect width="800" height="600" fill="url(#qFloors)"/>
     <ellipse cx="400" cy="500" rx="150" ry="22" fill="#000" opacity=".55"/>
-    <ellipse cx="400" cy="290" rx="190" ry="205" fill="url(#qCoinG${id})" opacity=".08"/>
-    <ellipse cx="400" cy="290" rx="130" ry="205" fill="url(#qCoinG${id})" opacity=".14"/>
-    <ellipse cx="400" cy="290" rx="72" ry="205" fill="url(#qCoinG${id})" opacity=".3"/>
-    <ellipse cx="400" cy="290" rx="24" ry="205" fill="url(#qCoinG${id})"/>
-    <path d="M190 160 Q400 60 610 160" fill="none" stroke="#b794ff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
-    <path d="M592 140 L612 162 L584 172" fill="none" stroke="#b794ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-    <path d="M610 420 Q400 520 190 420" fill="none" stroke="#b794ff" stroke-width="6" stroke-linecap="round" opacity=".5"/>
-    <text x="150" y="300" font-size="88" font-weight="800" fill="#5aa9ff" text-anchor="middle" opacity=".9">0</text>
-    <text x="650" y="300" font-size="88" font-weight="800" fill="#ff8a6a" text-anchor="middle" opacity=".9">1</text>
+    <ellipse cx="400" cy="290" rx="190" ry="205" fill="url(#qCoinGs)" opacity=".08"/>
+    <ellipse cx="400" cy="290" rx="130" ry="205" fill="url(#qCoinGs)" opacity=".14"/>
+    <ellipse class="m-coin-spin" cx="400" cy="290" rx="74" ry="205" fill="url(#qCoinGs)" opacity=".36"/>
+    <ellipse cx="400" cy="290" rx="22" ry="205" fill="url(#qCoinGs)"/>
+    <path class="m-signal-flow" d="M190 160 Q400 60 610 160" fill="none" stroke="#b794ff" stroke-width="6" stroke-linecap="round" opacity=".88"/>
+    <path d="M592 140 L612 162 L584 172" fill="none" stroke="#b794ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".88"/>
+    <path class="m-signal-flow" d="M610 420 Q400 520 190 420" fill="none" stroke="#b794ff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+    <text x="150" y="300" font-size="88" font-weight="800" fill="#5aa9ff" text-anchor="middle" opacity=".92">0</text>
+    <text x="650" y="300" font-size="88" font-weight="800" fill="#ff8a6a" text-anchor="middle" opacity=".92">1</text>
   </svg>`;
 }
 
-// 계산기 화면 1E30 = 10의 30제곱
+// 2차시: 측정 결과 누운 동전 전용 컷 (기존 qCrop 대체)
+function qCoinFlat(face = '0') {
+  return `<svg viewBox="0 0 520 250" style="width:100%;height:100%;display:block;background:#0b0d12">
+    <defs><radialGradient id="qCfG${face}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".55" stop-color="#b9bcc0"/><stop offset="1" stop-color="#7c8086"/></radialGradient></defs>
+    <ellipse cx="260" cy="158" rx="198" ry="66" fill="#000" opacity=".55"/>
+    <ellipse cx="260" cy="140" rx="190" ry="64" fill="#6b6f75"/>
+    <ellipse cx="260" cy="126" rx="190" ry="64" fill="url(#qCfG${face})"/>
+    <ellipse cx="260" cy="126" rx="160" ry="52" fill="none" stroke="#8d9197" stroke-width="3.5"/>
+    <text x="260" y="126" font-size="108" font-weight="800" fill="${face === '0' ? '#2f6db5' : '#b8553e'}" text-anchor="middle" dominant-baseline="middle" transform="translate(0 126) scale(1 .36) translate(0 -126)">${face}</text>
+  </svg>`;
+}
+
+// 1차시: 계산기 화면 1E30 = 10의 30제곱
 function qCalcE() {
-  return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#1a1a1a">
+  return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#101217">
     <rect x="40" y="34" width="320" height="104" rx="8" fill="#c9d3b8"/>
-    <text x="336" y="112" font-size="66" font-weight="700" fill="#1d2418" text-anchor="end" font-family="ui-monospace, Consolas, monospace">1E30</text>
-    <text x="200" y="200" font-size="48" font-weight="800" fill="#e2bd72" text-anchor="middle">= 10${qSup(30)}</text>
-    <text x="200" y="256" font-size="24" font-weight="600" fill="#cfcac0" text-anchor="middle">1 뒤에 0이 30개</text>
+    <text class="m-step-fade" style="--d:.3s" x="336" y="112" font-size="66" font-weight="700" fill="#1d2418" text-anchor="end" font-family="ui-monospace, Consolas, monospace">1E30</text>
+    <text class="m-pop" style="--d:.52s" x="200" y="200" font-size="48" font-weight="800" fill="#e2bd72" text-anchor="middle">= 10${qSup(30)}</text>
+    <text class="m-step-fade" style="--d:.66s" x="200" y="256" font-size="24" font-weight="600" fill="#cfcac0" text-anchor="middle">1 뒤에 0이 30개</text>
   </svg>`;
 }
 
-// 자리 값 표: bits를 places 자리에 놓고 아래에 십진수 결과
+// 3차시: 자리 값 표 (순차 점등)
 function qPlaceValue(bits, places, result) {
   const n = bits.length, w = 300 / n;
   return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#0b0d12">
     ${bits.map((b, i) => {
-      const x = 50 + i * w;
-      return `<text x="${x + w / 2}" y="58" font-size="20" font-weight="700" fill="#9d988d" text-anchor="middle">${places[i]}의 자리</text>
+      const x = 50 + i * w, d = (0.18 + i * 0.12).toFixed(2) + 's';
+      return `<g class="m-step-fade" style="--d:${d}">
+        <text x="${x + w / 2}" y="58" font-size="20" font-weight="700" fill="#9d988d" text-anchor="middle">${places[i]}의 자리</text>
         <rect x="${x + 5}" y="74" width="${w - 10}" height="104" rx="6" fill="${b ? 'rgba(226,189,114,.16)' : '#15171c'}" stroke="${b ? '#e2bd72' : '#444'}" stroke-width="2.5"/>
-        <text x="${x + w / 2}" y="148" font-size="62" font-weight="800" fill="${b ? '#e2bd72' : '#8a857b'}" text-anchor="middle">${b}</text>`;
+        <text x="${x + w / 2}" y="148" font-size="62" font-weight="800" fill="${b ? '#e2bd72' : '#8a857b'}" text-anchor="middle">${b}</text>
+      </g>`;
     }).join('')}
-    <text x="200" y="252" font-size="44" font-weight="800" fill="#f4f1ea" text-anchor="middle">${result}</text>
+    <text class="m-pop" style="--d:.72s" x="200" y="252" font-size="42" font-weight="800" fill="#f4f1ea" text-anchor="middle">${result}</text>
   </svg>`;
 }
 
-// 3차시: 깃발 네 개로 수 나타내기 (오른쪽부터 1·2·4·8의 자리)
+// 3차시: 깃발 네 개로 수 나타내기 (깃발 펄럭임 + 수식 순차 점등)
 function qFlags() {
   const places = [8, 4, 2, 1], X = i => 150 + i * 200;
   const rows = [[[0, 0, 1, 1], '0011', '2 + 1 = 3'], [[0, 1, 0, 0], '0100', '4']];
   let g = places.map((p, i) => `<text x="${X(i) + 30}" y="40" font-size="28" font-weight="700" fill="#9d988d" text-anchor="middle">${p}의 자리</text>`).join('');
   rows.forEach(([bits, bin, eq], r) => {
-    const y = 80 + r * 240;
+    const y = 80 + r * 240, rd = (0.18 + r * 0.45).toFixed(2) + 's';
+    let rowG = '';
     bits.forEach((b, i) => {
       const x = X(i);
-      g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 176}" stroke="#8d9197" stroke-width="7" stroke-linecap="round"/>
+      rowG += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 176}" stroke="#8d9197" stroke-width="7" stroke-linecap="round"/>
         <ellipse cx="${x}" cy="${y + 180}" rx="34" ry="8" fill="#000" opacity=".6"/>
-        ${b ? `<path d="M${x + 4} ${y + 4} L${x + 124} ${y + 34} L${x + 4} ${y + 64} Z" fill="#e2bd72" style="filter:drop-shadow(0 0 14px rgba(226,189,114,.55))"/>`
+        ${b ? `<path class="m-flag-wave" style="--d:${(i * .25).toFixed(2)}s" d="M${x + 4} ${y + 4} L${x + 124} ${y + 34} L${x + 4} ${y + 64} Z" fill="#e2bd72" style="filter:drop-shadow(0 0 14px rgba(226,189,114,.55))"/>`
             : `<path d="M${x + 4} ${y + 112} L${x + 40} ${y + 176} L${x + 4} ${y + 176} Z" fill="#4a4c52"/>`}
         <text x="${x + 30}" y="${y + 228}" font-size="40" font-weight="800" fill="${b ? '#e2bd72' : '#6b6f75'}" text-anchor="middle">${b}</text>`;
     });
-    g += `<text x="1010" y="${y + 104}" font-size="92" font-weight="800" fill="#f4f1ea" letter-spacing="6">${bin}</text>
+    rowG += `<text x="1010" y="${y + 104}" font-size="92" font-weight="800" fill="#f4f1ea" letter-spacing="6">${bin}</text>
       <text x="1010" y="${y + 172}" font-size="50" font-weight="800" fill="#e2bd72">= ${eq}</text>`;
+    g += `<g class="m-step-fade" style="--d:${rd}">${rowG}</g>`;
   });
   return `<svg viewBox="0 0 1696 560" style="width:100%;height:auto;display:block">${g}
     <line x1="930" y1="70" x2="930" y2="540" stroke="rgba(244,241,234,.16)" stroke-width="2"/></svg>`;
 }
 
-// 1차시: 경우의 수와 비교 대상 (10의 몇 제곱인지 막대 길이로)
+// 1차시: 경우의 수 비교 막대 (순차 확장 모션)
 function qPowerBars() {
   const items = [['모래알 수', 18.9, '#8a857b', '10¹⁹'], ['카페인', 30.7, '#ffb347', '10³⁰'], ['지구 원자 수', 50.1, '#8a857b', '10⁵⁰'], ['페니실린', 53, '#ff6a52', '10⁵³']];
   return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#0b0d12">
     ${items.map(([n, e, c, t], i) => {
-      const y = 34 + i * 64, w = 236 * e / 53;
+      const y = 34 + i * 64, w = 236 * e / 53, d = (0.25 + i * 0.16).toFixed(2) + 's';
       return `<text x="128" y="${y + 30}" font-size="21" font-weight="700" fill="${c === '#8a857b' ? '#cfcac0' : c}" text-anchor="end">${n}</text>
-        <rect x="140" y="${y + 4}" width="${w}" height="38" rx="3" fill="${c}"/>
-        <text x="${140 + w - 8}" y="${y + 31}" font-size="20" font-weight="800" fill="#0a0a0a" text-anchor="end">${t}</text>`;
+        <rect class="m-bar-grow" style="--d:${d}" x="140" y="${y + 4}" width="${w}" height="38" rx="3" fill="${c}"/>
+        <text class="m-step-fade" style="--d:${(0.55 + i * 0.16).toFixed(2)}s" x="${140 + w - 8}" y="${y + 31}" font-size="20" font-weight="800" fill="#0a0a0a" text-anchor="end">${t}</text>`;
     }).join('')}
   </svg>`;
 }
 
-// 4차시: 식히기(떨림 줄이기)와 준비(0으로 맞추기)의 차이
+// 4차시: 식히기(떨림 줄이기)와 준비(0으로 맞추기)의 차이 (진동 → 정지 모션)
 function qCoolPrep() {
-  const atom = (x, y, b) => `<circle cx="${x}" cy="${y}" r="20" fill="${b ? '#17253a' : '#14151a'}" stroke="${b ? '#5aa9ff' : '#666'}" stroke-width="2.5"/><text x="${x}" y="${y + 8}" font-size="22" font-weight="800" fill="${b ? '#f4f1ea' : '#8a857b'}" text-anchor="middle">${b}</text>`;
-  const arr = y => `<path d="M178 ${y} H222" stroke="#e2bd72" stroke-width="4"/><path d="M220 ${y - 9} L234 ${y} L220 ${y + 9} Z" fill="#e2bd72"/>`;
+  const atom = (x, y, b, d = '.2s') => `<g class="m-step-fade" style="--d:${d}"><circle cx="${x}" cy="${y}" r="20" fill="${b ? '#17253a' : '#14151a'}" stroke="${b ? '#5aa9ff' : '#666'}" stroke-width="2.5"/><text x="${x}" y="${y + 8}" font-size="22" font-weight="800" fill="${b ? '#f4f1ea' : '#8a857b'}" text-anchor="middle">${b}</text></g>`;
+  const arr = (y, d) => `<g class="m-step-fade" style="--d:${d}"><path d="M178 ${y} H222" stroke="#e2bd72" stroke-width="4"/><path d="M220 ${y - 9} L234 ${y} L220 ${y + 9} Z" fill="#e2bd72"/></g>`;
   return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#0b0d12">
     <text x="24" y="40" font-size="24" font-weight="800" fill="#b794ff">식히기 · 떨림 줄이기</text>
-    ${[-22, 0, 22].map(d => `<circle cx="${100 + d}" cy="92" r="20" fill="none" stroke="#b794ff" stroke-width="2" opacity="${d ? .35 : 1}"/>`).join('')}
+    <g class="m-ion-shake">
+      ${[-20, 0, 20].map(d => `<circle cx="${100 + d}" cy="92" r="20" fill="none" stroke="#b794ff" stroke-width="2" opacity="${d ? .35 : 1}"/>`).join('')}
+    </g>
     <path d="M60 122 q40 14 80 0" fill="none" stroke="#b794ff" stroke-width="2" opacity=".5"/>
-    ${arr(92)}<circle cx="300" cy="92" r="20" fill="none" stroke="#b794ff" stroke-width="2.5"/>
+    ${arr(92, '.4s')}<circle class="m-pop" style="--d:.55s" cx="300" cy="92" r="20" fill="#181226" stroke="#b794ff" stroke-width="2.5"/>
     <line x1="24" y1="150" x2="376" y2="150" stroke="rgba(244,241,234,.14)"/>
     <text x="24" y="190" font-size="24" font-weight="800" fill="#5aa9ff">준비 · 모두 0으로</text>
-    ${atom(56, 244, 1)}${atom(106, 244, 0)}${atom(156, 244, 1)}${arr(244)}${atom(264, 244, 0)}${atom(314, 244, 0)}${atom(364, 244, 0)}
+    ${atom(56, 244, 1, '.25s')}${atom(106, 244, 0, '.3s')}${atom(156, 244, 1, '.35s')}${arr(244, '.55s')}${atom(264, 244, 0, '.7s')}${atom(314, 244, 0, '.78s')}${atom(364, 244, 0, '.86s')}
   </svg>`;
 }
 
-// 기존 큰 그림의 한 부분만 잘라 작은 칸에 넣기
-function qCrop(svg, box) {
-  return svg.replace(/viewBox="[^"]+"/, `viewBox="${box}"`).replace(/style="[^"]*"/, 'style="width:100%;height:100%;display:block;background:#0b0d12"');
-}
-
-// 스위치 · 동전 · 지구본 모형
+// 2차시: 스위치 · 동전 · 지구본 모형 (동전 회전 + 지구본 화살표 진동 모션)
 function qQubitPanels() {
   return `<svg viewBox="0 0 1696 560" style="width:100%;height:auto;display:block">
     <defs><radialGradient id="qSph" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#121418"/></radialGradient>
       <marker id="qArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e2bd72"/></marker></defs>
-    <g transform="translate(140 60)">
+    <g transform="translate(140 60)" class="m-step-fade" style="--d:.12s">
       <text x="140" y="0" font-size="34" font-weight="800" fill="#f4f1ea" text-anchor="middle">비트</text>
       <rect x="40" y="70" width="200" height="96" rx="48" fill="#2a2a2a" stroke="#555" stroke-width="2"/>
       <circle cx="88" cy="118" r="38" fill="#5aa9ff"/><text x="88" y="130" font-size="34" font-weight="800" fill="#0a0a0a" text-anchor="middle">0</text>
@@ -212,19 +259,19 @@ function qQubitPanels() {
       <text x="140" y="400" font-size="30" font-weight="700" fill="#cfcac0" text-anchor="middle">0 또는 1 중 딱 하나</text>
       <text x="140" y="444" font-size="26" fill="#9d988d" text-anchor="middle">스위치 · 누운 동전</text>
     </g>
-    <path d="M520 290 H640" stroke="#555" stroke-width="3" stroke-dasharray="8 8"/>
-    <g transform="translate(700 60)">
+    <path class="m-draw" style="--len:130;--d:.35s" d="M520 290 H640" stroke="#555" stroke-width="3" stroke-dasharray="8 8"/>
+    <g transform="translate(700 60)" class="m-step-fade" style="--d:.4s">
       <text x="140" y="0" font-size="34" font-weight="800" fill="#f4f1ea" text-anchor="middle">큐비트 (비유)</text>
       <ellipse cx="140" cy="200" rx="110" ry="120" fill="#b9bcc0" opacity=".1"/>
-      <ellipse cx="140" cy="200" rx="60" ry="120" fill="#b9bcc0" opacity=".25"/>
+      <ellipse class="m-coin-spin" cx="140" cy="200" rx="64" ry="120" fill="#b9bcc0" opacity=".28"/>
       <ellipse cx="140" cy="200" rx="16" ry="120" fill="#d6d8db"/>
       <text x="20" y="214" font-size="44" font-weight="800" fill="#5aa9ff" text-anchor="middle">0</text>
       <text x="260" y="214" font-size="44" font-weight="800" fill="#ff8a6a" text-anchor="middle">1</text>
       <text x="140" y="400" font-size="30" font-weight="700" fill="#cfcac0" text-anchor="middle">0과 1이 섞인 중첩</text>
       <text x="140" y="444" font-size="26" fill="#9d988d" text-anchor="middle">도는 동전에 비유</text>
     </g>
-    <path d="M1080 290 H1200" stroke="#555" stroke-width="3" stroke-dasharray="8 8"/>
-    <g transform="translate(1260 60)">
+    <path class="m-draw" style="--len:130;--d:.65s" d="M1080 290 H1200" stroke="#555" stroke-width="3" stroke-dasharray="8 8"/>
+    <g transform="translate(1260 60)" class="m-step-fade" style="--d:.7s">
       <text x="160" y="0" font-size="34" font-weight="800" fill="#f4f1ea" text-anchor="middle">지구본 모형</text>
       <circle cx="160" cy="210" r="140" fill="url(#qSph)" stroke="#6b6f75" stroke-width="2"/>
       <ellipse cx="160" cy="210" rx="140" ry="40" fill="none" stroke="#e2bd72" stroke-width="2.5" stroke-dasharray="7 7"/>
@@ -232,26 +279,32 @@ function qQubitPanels() {
       <circle cx="160" cy="70" r="12" fill="#5aa9ff"/><circle cx="160" cy="350" r="12" fill="#ff8a6a"/>
       <text x="196" y="62" font-size="28" font-weight="800" fill="#5aa9ff">북극 = 0</text>
       <text x="196" y="372" font-size="28" font-weight="800" fill="#ff8a6a">남극 = 1</text>
-      <line x1="160" y1="210" x2="292" y2="232" stroke="#e2bd72" stroke-width="6" marker-end="url(#qArr)"/>
+      <line class="m-needle-swing" x1="160" y1="210" x2="292" y2="232" stroke="#e2bd72" stroke-width="6" marker-end="url(#qArr)"/>
       <text x="160" y="410" font-size="30" font-weight="700" fill="#cfcac0" text-anchor="middle">화살표가 적도를 가리키면</text>
       <text x="160" y="450" font-size="26" fill="#9d988d" text-anchor="middle">0과 1이 반반으로 섞인 중첩</text>
     </g>
   </svg>`;
 }
 
-// 미로 1,024갈래: 하나씩 확인 vs 정답 확률 키우기
+// 2차시: 미로 1,024갈래 (좌측 순차 스캔 vs 우측 정답 확률 증폭 모션)
 function qMaze() {
   let grid = '';
   for (let k = 0; k < 1024; k++) {
     const x = 40 + (k % 32) * 17, y = 90 + Math.floor(k / 32) * 13;
-    const fill = k === 777 ? '#e2bd72' : k < 520 ? '#6b6f75' : '#2a2a2a';
-    grid += `<rect x="${x}" y="${y}" width="14" height="10" fill="${fill}"/>`;
+    const isAns = k === 777;
+    grid += `<rect x="${x}" y="${y}" width="14" height="10" fill="${isAns ? '#e2bd72' : '#2a2a2a'}"/>`;
+    if (k < 520) {
+      grid += `<rect class="m-step-fade" style="--d:${(0.14 + k * 0.0038).toFixed(3)}s" x="${x}" y="${y}" width="14" height="10" fill="#6b6f75"/>`;
+    }
   }
   let flat = '', peak = '';
   for (let k = 0; k < 32; k++) {
-    flat += `<rect x="${830 + k * 25}" y="${206}" width="18" height="14" fill="#5aa9ff" opacity=".8"/>`;
-    const h = k === 24 ? 200 : 3;
-    peak += `<rect x="${830 + k * 25}" y="${520 - h}" width="18" height="${h}" fill="${k === 24 ? '#e2bd72' : '#5aa9ff'}"/>`;
+    flat += `<rect x="${830 + k * 25}" y="206" width="18" height="14" fill="#5aa9ff" opacity=".8"/>`;
+    if (k === 24) {
+      peak += `<rect class="m-peak-bar" x="${830 + k * 25}" y="320" width="18" height="200" fill="#e2bd72" style="filter:drop-shadow(0 0 12px rgba(226,189,114,.55))"/>`;
+    } else {
+      peak += `<rect class="m-flat-bar" x="${830 + k * 25}" y="506" width="18" height="14" fill="#5aa9ff"/>`;
+    }
   }
   return `<svg viewBox="0 0 1696 580" style="width:100%;height:100%;display:block">
     <text x="40" y="44" font-size="32" font-weight="800" fill="#f4f1ea">일반 컴퓨터 · 하나씩 확인</text>
@@ -262,11 +315,11 @@ function qMaze() {
     <line x1="830" y1="220" x2="1630" y2="220" stroke="#444" stroke-width="2"/>${flat}
     <text x="830" y="290" font-size="26" fill="#9d988d">약 25번 반복한 뒤: 측정하면 정답 길이 나올 확률이 매우 높음</text>
     <line x1="830" y1="520" x2="1630" y2="520" stroke="#444" stroke-width="2"/>${peak}
-    <text x="1430" y="560" font-size="26" fill="#e2bd72" text-anchor="middle">정답 길</text>
+    <text class="m-step-fade" style="--d:1.75s" x="1439" y="560" font-size="26" font-weight="800" fill="#e2bd72" text-anchor="middle">정답 길</text>
   </svg>`;
 }
 
-// 3차시: 1+1(반가산)과 3+1(연쇄 받아올림) 신호 경로 다이어그램
+// 3차시: 1+1(반가산)과 3+1(연쇄 받아올림) 신호 흐름 모션 다이어그램
 function qCarryPaths() {
   return `<svg viewBox="0 0 1696 540" style="width:100%;height:auto;display:block">
     <defs>
@@ -279,63 +332,66 @@ function qCarryPaths() {
     <text x="40" y="44" font-size="34" font-weight="800" fill="#f4f1ea">1 + 1 = 10<tspan baseline-shift="sub" font-size="65%">2</tspan> (십진수 2)</text>
     <text x="40" y="84" font-size="25" fill="#9d988d">두 입력이 모두 1일 때 XOR와 AND가 역할을 나눕니다</text>
 
-    <!-- 입력 A, B -->
-    <circle cx="96" cy="210" r="38" fill="#1a1c22" stroke="#e2bd72" stroke-width="3"/>
-    <text x="96" y="222" font-size="34" font-weight="800" fill="#e2bd72" text-anchor="middle">1</text>
-    <text x="96" y="156" font-size="24" font-weight="700" fill="#cfcac0" text-anchor="middle">입력 A</text>
+    <g class="m-pop" style="--d:.16s">
+      <circle cx="96" cy="210" r="38" fill="#1a1c22" stroke="#e2bd72" stroke-width="3"/>
+      <text x="96" y="222" font-size="34" font-weight="800" fill="#e2bd72" text-anchor="middle">1</text>
+      <text x="96" y="156" font-size="24" font-weight="700" fill="#cfcac0" text-anchor="middle">입력 A</text>
+      <circle cx="96" cy="380" r="38" fill="#1a1c22" stroke="#e2bd72" stroke-width="3"/>
+      <text x="96" y="392" font-size="34" font-weight="800" fill="#e2bd72" text-anchor="middle">1</text>
+      <text x="96" y="452" font-size="24" font-weight="700" fill="#cfcac0" text-anchor="middle">입력 B</text>
+    </g>
 
-    <circle cx="96" cy="380" r="38" fill="#1a1c22" stroke="#e2bd72" stroke-width="3"/>
-    <text x="96" y="392" font-size="34" font-weight="800" fill="#e2bd72" text-anchor="middle">1</text>
-    <text x="96" y="452" font-size="24" font-weight="700" fill="#cfcac0" text-anchor="middle">입력 B</text>
+    <path d="M136 210 H240 L310 198" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".32"/>
+    <path class="m-signal-flow" d="M136 210 H240 L310 198" fill="none" stroke="#e2bd72" stroke-width="3.5"/>
+    <path d="M136 380 H210 L310 222" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".25"/>
+    <path class="m-signal-flow" d="M136 380 H210 L310 222" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".8"/>
+    <path d="M136 210 H210 L310 368" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".25"/>
+    <path class="m-signal-flow" d="M136 210 H210 L310 368" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".8"/>
+    <path d="M136 380 H240 L310 392" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".32"/>
+    <path class="m-signal-flow" d="M136 380 H240 L310 392" fill="none" stroke="#e2bd72" stroke-width="3.5"/>
 
-    <!-- 연결선 -->
-    <path d="M136 210 H240 L310 198" fill="none" stroke="#e2bd72" stroke-width="3.5"/>
-    <path d="M136 380 H210 L310 222" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".75"/>
-    <path d="M136 210 H210 L310 368" fill="none" stroke="#e2bd72" stroke-width="3.5" opacity=".75"/>
-    <path d="M136 380 H240 L310 392" fill="none" stroke="#e2bd72" stroke-width="3.5"/>
+    <g class="m-step-fade" style="--d:.42s">
+      <rect x="315" y="160" width="170" height="100" rx="10" fill="#122119" stroke="#b8ef3c" stroke-width="3"/>
+      <text x="400" y="206" font-size="32" font-weight="800" fill="#b8ef3c" text-anchor="middle">XOR</text>
+      <text x="400" y="240" font-size="22" font-weight="700" fill="#cfcac0" text-anchor="middle">서로 다르면 1</text>
+    </g>
+    <g class="m-step-fade" style="--d:.56s">
+      <rect x="315" y="330" width="170" height="100" rx="10" fill="#241414" stroke="#ff6a52" stroke-width="3"/>
+      <text x="400" y="376" font-size="32" font-weight="800" fill="#ff6a52" text-anchor="middle">AND</text>
+      <text x="400" y="410" font-size="22" font-weight="700" fill="#cfcac0" text-anchor="middle">둘 다 1이면 1</text>
+    </g>
 
-    <!-- XOR 게이트 상자 -->
-    <rect x="315" y="160" width="170" height="100" rx="10" fill="#122119" stroke="#b8ef3c" stroke-width="3"/>
-    <text x="400" y="206" font-size="32" font-weight="800" fill="#b8ef3c" text-anchor="middle">XOR</text>
-    <text x="400" y="240" font-size="22" font-weight="700" fill="#cfcac0" text-anchor="middle">서로 다르면 1</text>
+    <line class="m-draw" style="--len:100;--d:.7s" x1="485" y1="210" x2="575" y2="210" stroke="#b8ef3c" stroke-width="4" marker-end="url(#qArrGr)"/>
+    <g class="m-step-fade" style="--d:.85s">
+      <text x="600" y="204" font-size="40" font-weight="800" fill="#b8ef3c">0</text>
+      <text x="642" y="202" font-size="28" font-weight="800" fill="#f4f1ea">1의 자리 답</text>
+      <text x="642" y="236" font-size="22" fill="#9d988d">현재 자리에 남는 값</text>
+    </g>
 
-    <!-- AND 게이트 상자 -->
-    <rect x="315" y="330" width="170" height="100" rx="10" fill="#241414" stroke="#ff6a52" stroke-width="3"/>
-    <text x="400" y="376" font-size="32" font-weight="800" fill="#ff6a52" text-anchor="middle">AND</text>
-    <text x="400" y="410" font-size="22" font-weight="700" fill="#cfcac0" text-anchor="middle">둘 다 1이면 1</text>
+    <line class="m-draw" style="--len:100;--d:.88s" x1="485" y1="380" x2="575" y2="380" stroke="#ff6a52" stroke-width="4" marker-end="url(#qArrR)"/>
+    <g class="m-step-fade" style="--d:1.02s">
+      <text x="600" y="374" font-size="40" font-weight="800" fill="#ff6a52">1</text>
+      <text x="642" y="372" font-size="28" font-weight="800" fill="#ff6a52">2의 자리 받아올림</text>
+      <text x="642" y="406" font-size="22" fill="#9d988d">윗자리로 보내는 1</text>
+    </g>
 
-    <!-- 출력 화살표 & 결과 -->
-    <line x1="485" y1="210" x2="575" y2="210" stroke="#b8ef3c" stroke-width="4" marker-end="url(#qArrGr)"/>
-    <text x="600" y="204" font-size="40" font-weight="800" fill="#b8ef3c">0</text>
-    <text x="642" y="202" font-size="28" font-weight="800" fill="#f4f1ea">1의 자리 답</text>
-    <text x="642" y="236" font-size="22" fill="#9d988d">현재 자리에 남는 값</text>
-
-    <line x1="485" y1="380" x2="575" y2="380" stroke="#ff6a52" stroke-width="4" marker-end="url(#qArrR)"/>
-    <text x="600" y="374" font-size="40" font-weight="800" fill="#ff6a52">1</text>
-    <text x="642" y="372" font-size="28" font-weight="800" fill="#ff6a52">2의 자리 받아올림</text>
-    <text x="642" y="406" font-size="22" fill="#9d988d">윗자리로 보내는 1</text>
-
-    <!-- 구분선 -->
     <line x1="870" y1="24" x2="870" y2="510" stroke="rgba(244,241,234,.18)" stroke-width="2"/>
 
     <!-- 오른쪽: 3 + 1 = 100₂ (4) 연쇄 받아올림 -->
     <text x="930" y="44" font-size="34" font-weight="800" fill="#f4f1ea">3 + 1 = 100<tspan baseline-shift="sub" font-size="65%">2</tspan> (십진수 4)</text>
     <text x="930" y="84" font-size="25" fill="#9d988d">받아올림이 1의 자리 → 2의 자리 → 4의 자리로 이어집니다</text>
 
-    <!-- 자리 헤더 -->
     <g font-size="24" font-weight="700" text-anchor="middle">
       <text x="1140" y="148" fill="#e2bd72">4의 자리</text>
       <text x="1320" y="148" fill="#b794ff">2의 자리</text>
       <text x="1500" y="148" fill="#f4f1ea">1의 자리</text>
     </g>
 
-    <!-- 받아올림 곡선 화살표 -->
-    <path d="M1480 232 Q1410 170 1344 198" fill="none" stroke="#ff6a52" stroke-width="4" marker-end="url(#qArrR)"/>
-    <text x="1410" y="176" font-size="22" font-weight="800" fill="#ff6a52" text-anchor="middle">받아올림 1</text>
-    <path d="M1300 232 Q1230 170 1164 198" fill="none" stroke="#ff6a52" stroke-width="4" marker-end="url(#qArrR)"/>
-    <text x="1230" y="176" font-size="22" font-weight="800" fill="#ff6a52" text-anchor="middle">받아올림 1</text>
+    <path class="m-draw" style="--len:180;--d:.85s" d="M1480 232 Q1410 170 1344 198" fill="none" stroke="#ff6a52" stroke-width="4" marker-end="url(#qArrR)"/>
+    <text class="m-step-fade" style="--d:.95s" x="1410" y="176" font-size="22" font-weight="800" fill="#ff6a52" text-anchor="middle">받아올림 1</text>
+    <path class="m-draw" style="--len:180;--d:1.25s" d="M1300 232 Q1230 170 1164 198" fill="none" stroke="#ff6a52" stroke-width="4" marker-end="url(#qArrR)"/>
+    <text class="m-step-fade" style="--d:1.35s" x="1230" y="176" font-size="22" font-weight="800" fill="#ff6a52" text-anchor="middle">받아올림 1</text>
 
-    <!-- 세로셈 숫자 -->
     <g font-size="58" font-weight="800" text-anchor="middle">
       <text x="1010" y="275" font-size="30" fill="#9d988d">3 =</text>
       <text x="1320" y="275" fill="#b794ff">1</text>
@@ -348,20 +404,41 @@ function qCarryPaths() {
 
       <line x1="940" y1="382" x2="1580" y2="382" stroke="rgba(244,241,234,.5)" stroke-width="3"/>
 
-      <text x="1010" y="458" font-size="30" fill="#e2bd72">4 =</text>
-      <text x="1140" y="462" fill="#e2bd72">1</text>
-      <text x="1320" y="462" fill="#9d988d">0</text>
-      <text x="1500" y="462" fill="#9d988d">0</text>
+      <g class="m-step-fade" style="--d:1.5s">
+        <text x="1010" y="458" font-size="30" fill="#e2bd72">4 =</text>
+        <text x="1140" y="462" fill="#e2bd72">1</text>
+        <text x="1320" y="462" fill="#9d988d">0</text>
+        <text x="1500" y="462" fill="#9d988d">0</text>
+      </g>
     </g>
     <text x="1320" y="512" font-size="24" font-weight="700" fill="#cfcac0" text-anchor="middle">1의 자리(0)만 보지 않고 세 자리 답(100)을 함께 읽습니다</text>
   </svg>`;
 }
 
-// 4차시: 받아올림 먼저 vs 자리 답 먼저 순서 비교 다이어그램 (간결형)
+// 3차시 요약 전용 미니 반가산 도식 (기존 qCrop 대체)
+function qCarryMini() {
+  return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#0b0d12">
+    <circle cx="58" cy="100" r="24" fill="#1a1c22" stroke="#e2bd72" stroke-width="2.5"/><text x="58" y="108" font-size="26" font-weight="800" fill="#e2bd72" text-anchor="middle">1</text>
+    <circle cx="58" cy="204" r="24" fill="#1a1c22" stroke="#e2bd72" stroke-width="2.5"/><text x="58" y="212" font-size="26" font-weight="800" fill="#e2bd72" text-anchor="middle">1</text>
+    <path class="m-signal-flow" d="M84 100 H148 M84 204 H148 M112 100 L148 192 M112 204 L148 112" fill="none" stroke="#e2bd72" stroke-width="2.5"/>
+    <rect x="152" y="68" width="112" height="64" rx="8" fill="#122119" stroke="#b8ef3c" stroke-width="2.5"/>
+    <text x="208" y="108" font-size="26" font-weight="800" fill="#b8ef3c" text-anchor="middle">XOR</text>
+    <rect x="152" y="172" width="112" height="64" rx="8" fill="#241414" stroke="#ff6a52" stroke-width="2.5"/>
+    <text x="208" y="212" font-size="26" font-weight="800" fill="#ff6a52" text-anchor="middle">AND</text>
+    <line class="m-draw" style="--len:56;--d:.45s" x1="264" y1="100" x2="314" y2="100" stroke="#b8ef3c" stroke-width="3"/>
+    <text class="m-pop" style="--d:.58s" x="346" y="109" font-size="34" font-weight="800" fill="#b8ef3c" text-anchor="middle">0</text>
+    <text x="346" y="136" font-size="16" font-weight="700" fill="#cfcac0" text-anchor="middle">자리 답</text>
+    <line class="m-draw" style="--len:56;--d:.6s" x1="264" y1="204" x2="314" y2="204" stroke="#ff6a52" stroke-width="3"/>
+    <text class="m-pop" style="--d:.72s" x="346" y="213" font-size="34" font-weight="800" fill="#ff6a52" text-anchor="middle">1</text>
+    <text x="346" y="240" font-size="16" font-weight="700" fill="#ff6a52" text-anchor="middle">받아올림</text>
+  </svg>`;
+}
+
+// 4차시: 받아올림 먼저 vs 자리 답 먼저 순서 비교 (순차 스텝 드로잉 모션)
 function qOrderCompare() {
-  const atoms = (x0, y, bits, hi, showLabels = false) => {
+  const atoms = (x0, y, bits, hi, showLabels = false, d = '.15s') => {
     const labels = ['첫째', '둘째', '받아올림'];
-    return bits.map((b, i) => {
+    return `<g class="m-step-fade" style="--d:${d}">${bits.map((b, i) => {
       const cx = x0 + i * 124;
       const stroke = hi === i ? '#e2bd72' : (b ? '#5aa9ff' : '#555');
       const fill = b ? '#17253a' : '#14151a';
@@ -369,7 +446,7 @@ function qOrderCompare() {
       return `<circle cx="${cx}" cy="${y}" r="40" fill="${fill}" stroke="${stroke}" stroke-width="${hi === i ? 4 : 2.5}"/>
         <text x="${cx}" y="${y + 14}" font-size="42" font-weight="800" fill="${tc}" text-anchor="middle">${b}</text>
         ${showLabels ? `<text x="${cx}" y="${y - 54}" font-size="22" font-weight="700" fill="#9d988d" text-anchor="middle">${labels[i]}</text>` : ''}`;
-    }).join('');
+    }).join('')}</g>`;
   };
   return `<svg viewBox="0 0 1696 520" style="width:100%;height:auto;display:block">
     <defs>
@@ -379,44 +456,46 @@ function qOrderCompare() {
 
     <!-- 왼쪽: 받아올림 먼저 -->
     <text x="60" y="48" font-size="40" font-weight="800" fill="#b8ef3c">받아올림 먼저</text>
+    ${atoms(130, 168, [1, 1, 0], -1, true, '.15s')}
+    <text class="m-step-fade" style="--d:.18s" x="480" y="180" font-size="30" font-weight="700" fill="#cfcac0">1 + 1 입력</text>
+    <line class="m-draw" style="--len:64;--d:.4s" x1="254" y1="220" x2="254" y2="274" stroke="#b8ef3c" stroke-width="4" marker-end="url(#qOrdOk)"/>
+    ${atoms(130, 326, [1, 1, 1], 2, false, '.55s')}
+    <text class="m-step-fade" style="--d:.58s" x="480" y="338" font-size="30" font-weight="800" fill="#e2bd72">① 받아올림 → 1</text>
+    <line class="m-draw" style="--len:64;--d:.82s" x1="254" y1="378" x2="254" y2="432" stroke="#b8ef3c" stroke-width="4" marker-end="url(#qOrdOk)"/>
+    ${atoms(130, 480, [1, 0, 1], 1, false, '.98s')}
+    <text class="m-step-fade" style="--d:1.0s" x="480" y="476" font-size="30" font-weight="800" fill="#f4f1ea">② 자리 답 → 0</text>
+    <text class="m-pop" style="--d:1.15s" x="480" y="514" font-size="34" font-weight="800" fill="#b8ef3c">답: 10(2진법) = 2</text>
 
-    ${atoms(130, 168, [1, 1, 0], -1, true)}
-    <text x="480" y="180" font-size="30" font-weight="700" fill="#cfcac0">1 + 1 입력</text>
-
-    <line x1="254" y1="220" x2="254" y2="274" stroke="#b8ef3c" stroke-width="4" marker-end="url(#qOrdOk)"/>
-
-    ${atoms(130, 326, [1, 1, 1], 2)}
-    <text x="480" y="338" font-size="30" font-weight="800" fill="#e2bd72">① 받아올림 → 1</text>
-
-    <line x1="254" y1="378" x2="254" y2="432" stroke="#b8ef3c" stroke-width="4" marker-end="url(#qOrdOk)"/>
-
-    ${atoms(130, 480, [1, 0, 1], 1)}
-    <text x="480" y="476" font-size="30" font-weight="800" fill="#f4f1ea">② 자리 답 → 0</text>
-    <text x="480" y="514" font-size="34" font-weight="800" fill="#b8ef3c">답: 10(2진법) = 2</text>
-
-    <!-- 중앙 구분선 -->
     <line x1="848" y1="16" x2="848" y2="512" stroke="rgba(244,241,234,.18)" stroke-width="2"/>
 
     <!-- 오른쪽: 자리 답 먼저 -->
     <text x="920" y="48" font-size="40" font-weight="800" fill="#ff6a52">자리 답 먼저</text>
-
-    ${atoms(990, 168, [1, 1, 0], -1, true)}
-    <text x="1340" y="180" font-size="30" font-weight="700" fill="#cfcac0">1 + 1 입력</text>
-
-    <line x1="1114" y1="220" x2="1114" y2="274" stroke="#ff6a52" stroke-width="4" marker-end="url(#qOrdNo)"/>
-
-    ${atoms(990, 326, [1, 0, 0], 1)}
-    <text x="1340" y="338" font-size="30" font-weight="800" fill="#ff6a52">① 둘째가 0으로 바뀜</text>
-
-    <line x1="1114" y1="378" x2="1114" y2="432" stroke="#ff6a52" stroke-width="4" marker-end="url(#qOrdNo)"/>
-
-    ${atoms(990, 480, [1, 0, 0], 2)}
-    <text x="1340" y="476" font-size="30" font-weight="800" fill="#cfcac0">② 받아올림 실패</text>
-    <text x="1340" y="514" font-size="34" font-weight="800" fill="#ff6a52">답: 00(2진법) = 0</text>
+    ${atoms(990, 168, [1, 1, 0], -1, true, '.28s')}
+    <text class="m-step-fade" style="--d:.3s" x="1340" y="180" font-size="30" font-weight="700" fill="#cfcac0">1 + 1 입력</text>
+    <line class="m-draw" style="--len:64;--d:.58s" x1="1114" y1="220" x2="1114" y2="274" stroke="#ff6a52" stroke-width="4" marker-end="url(#qOrdNo)"/>
+    ${atoms(990, 326, [1, 0, 0], 1, false, '.74s')}
+    <text class="m-step-fade" style="--d:.76s" x="1340" y="338" font-size="30" font-weight="800" fill="#ff6a52">① 둘째가 0으로 바뀜</text>
+    <line class="m-draw" style="--len:64;--d:1.02s" x1="1114" y1="378" x2="1114" y2="432" stroke="#ff6a52" stroke-width="4" marker-end="url(#qOrdNo)"/>
+    ${atoms(990, 480, [1, 0, 0], 2, false, '1.18s')}
+    <text class="m-step-fade" style="--d:1.2s" x="1340" y="476" font-size="30" font-weight="800" fill="#cfcac0">② 받아올림 실패</text>
+    <text class="m-pop" style="--d:1.35s" x="1340" y="514" font-size="34" font-weight="800" fill="#ff6a52">답: 00(2진법) = 0</text>
   </svg>`;
 }
 
-// 4차시: 레이저 조사 시간(10μs vs 5μs) 간결 도해
+// 4차시 요약 전용 미니 순서 도식 (기존 qCrop 대체)
+function qOrderMini() {
+  const row = (y, bits, hi, tag, col, d) => `<g class="m-step-fade" style="--d:${d}">
+    ${bits.map((b, i) => `<circle cx="${66 + i * 64}" cy="${y}" r="22" fill="${b ? '#17253a' : '#14151a'}" stroke="${hi === i ? '#e2bd72' : (b ? '#5aa9ff' : '#555')}" stroke-width="${hi === i ? 3 : 2}"/><text x="${66 + i * 64}" y="${y + 8}" font-size="24" font-weight="800" fill="${hi === i ? '#e2bd72' : (b ? '#f4f1ea' : '#8a857b')}" text-anchor="middle">${b}</text>`).join('')}
+    <text x="242" y="${y + 7}" font-size="21" font-weight="800" fill="${col}">${tag}</text>
+  </g>`;
+  return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:#0b0d12">
+    ${row(64, [1, 1, 0], -1, '1+1 입력', '#cfcac0', '.18s')}
+    ${row(152, [1, 1, 1], 2, '① 받아올림 1', '#e2bd72', '.44s')}
+    ${row(240, [1, 0, 1], 1, '② 자리 답 0', '#b8ef3c', '.72s')}
+  </svg>`;
+}
+
+// 4차시: 레이저 조사 시간(10μs vs 5μs) 레이저 발사 & 중첩 회전 모션
 function qLaserPulse() {
   return `<svg viewBox="0 0 860 600" style="width:100%;height:100%;display:block;background:#0b0d12">
     <defs>
@@ -429,12 +508,15 @@ function qLaserPulse() {
     <circle cx="116" cy="196" r="46" fill="#161922" stroke="#9d988d" stroke-width="3"/>
     <text x="116" y="211" font-size="42" font-weight="800" fill="#cfcac0" text-anchor="middle">0</text>
 
-    <rect x="216" y="168" width="330" height="56" rx="28" fill="rgba(90,169,255,.16)" stroke="#5aa9ff" stroke-width="2.5"/>
-    <text x="381" y="206" font-size="28" font-weight="800" fill="#cfe2ff" text-anchor="middle">레이저 10μs</text>
-    <line x1="560" y1="196" x2="646" y2="196" stroke="#5aa9ff" stroke-width="4" marker-end="url(#qLpA)"/>
+    <rect x="216" y="168" width="330" height="56" rx="28" fill="rgba(90,169,255,.08)" stroke="#5aa9ff" stroke-width="2.5"/>
+    <rect class="m-laser-beam" style="--d:0s" x="216" y="168" width="330" height="56" rx="28" fill="rgba(90,169,255,.32)"/>
+    <text x="381" y="206" font-size="28" font-weight="800" fill="#ffffff" text-anchor="middle">레이저 10μs</text>
+    <line class="m-draw" style="--len:92;--d:.55s" x1="560" y1="196" x2="646" y2="196" stroke="#5aa9ff" stroke-width="4" marker-end="url(#qLpA)"/>
 
-    <circle cx="724" cy="196" r="46" fill="#1b2d4a" stroke="#5aa9ff" stroke-width="3.5"/>
-    <text x="724" y="211" font-size="42" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+    <g class="m-pop" style="--d:.8s">
+      <circle cx="724" cy="196" r="46" fill="#1b2d4a" stroke="#5aa9ff" stroke-width="3.5" style="filter:drop-shadow(0 0 14px rgba(90,169,255,.45))"/>
+      <text x="724" y="211" font-size="42" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+    </g>
 
     <line x1="56" y1="306" x2="804" y2="306" stroke="rgba(244,241,234,.14)" stroke-width="1.5"/>
 
@@ -443,29 +525,182 @@ function qLaserPulse() {
     <circle cx="116" cy="490" r="46" fill="#161922" stroke="#9d988d" stroke-width="3"/>
     <text x="116" y="505" font-size="42" font-weight="800" fill="#cfcac0" text-anchor="middle">0</text>
 
-    <rect x="216" y="462" width="166" height="56" rx="28" fill="rgba(226,189,114,.16)" stroke="#e2bd72" stroke-width="2.5"/>
-    <text x="299" y="500" font-size="28" font-weight="800" fill="#f6e2b4" text-anchor="middle">5μs</text>
-    <line x1="396" y1="490" x2="472" y2="490" stroke="#e2bd72" stroke-width="4" marker-end="url(#qLpG)"/>
+    <rect x="216" y="462" width="166" height="56" rx="28" fill="rgba(226,189,114,.08)" stroke="#e2bd72" stroke-width="2.5"/>
+    <rect class="m-laser-beam" style="--d:.45s" x="216" y="462" width="166" height="56" rx="28" fill="rgba(226,189,114,.32)"/>
+    <text x="299" y="500" font-size="28" font-weight="800" fill="#fff4d6" text-anchor="middle">5μs</text>
+    <line class="m-draw" style="--len:82;--d:.95s" x1="396" y1="490" x2="472" y2="490" stroke="#e2bd72" stroke-width="4" marker-end="url(#qLpG)"/>
 
-    <circle cx="550" cy="490" r="46" fill="#252116" stroke="#e2bd72" stroke-width="3.5" stroke-dasharray="9 6"/>
-    <text x="550" y="502" font-size="30" font-weight="800" fill="#e2bd72" text-anchor="middle">중첩</text>
+    <g class="m-pop" style="--d:1.15s">
+      <circle class="m-qubit-spin" cx="550" cy="490" r="46" fill="#252116" stroke="#e2bd72" stroke-width="3.5" stroke-dasharray="11 7"/>
+      <text x="550" y="502" font-size="30" font-weight="800" fill="#e2bd72" text-anchor="middle">중첩</text>
+    </g>
 
-    <line x1="606" y1="490" x2="658" y2="490" stroke="#e2bd72" stroke-width="3" stroke-dasharray="5 5" marker-end="url(#qLpG)"/>
-    <text x="632" y="472" font-size="20" font-weight="700" fill="#e2bd72" text-anchor="middle">+5μs</text>
-    <circle cx="724" cy="490" r="46" fill="#1b2d4a" stroke="#5aa9ff" stroke-width="3.5"/>
-    <text x="724" y="505" font-size="42" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+    <line class="m-draw" style="--len:56;--d:1.5s" x1="606" y1="490" x2="658" y2="490" stroke="#e2bd72" stroke-width="3" stroke-dasharray="5 5" marker-end="url(#qLpG)"/>
+    <text class="m-step-fade" style="--d:1.55s" x="632" y="472" font-size="20" font-weight="700" fill="#e2bd72" text-anchor="middle">+5μs</text>
+    <g class="m-pop" style="--d:1.75s">
+      <circle cx="724" cy="490" r="46" fill="#1b2d4a" stroke="#5aa9ff" stroke-width="3.5"/>
+      <text x="724" y="505" font-size="42" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+    </g>
   </svg>`;
 }
 
-// 준비물 그림: 바둑알·쌀알
+// ---------------------------------------------------------------------------
+// 전용 스튜디오 벡터 (중복·잘라쓰기 완전 해소용)
+// ---------------------------------------------------------------------------
 function qToolArt(kind) {
-  const bg = '<rect width="400" height="300" fill="#1a1a1a"/>';
+  const bg = '<rect width="400" height="300" fill="#101217"/>';
   if (kind === 'stones') {
     let s = '';
     const pts = [[90, 120, 1], [140, 100, 0], [120, 160, 1], [180, 140, 0], [70, 185, 0], [160, 200, 1], [210, 95, 1]];
     for (const [x, y, w] of pts) s += `<ellipse cx="${x}" cy="${y + 6}" rx="26" ry="10" fill="#000" opacity=".5"/><ellipse cx="${x}" cy="${y}" rx="26" ry="18" fill="${w ? '#eceae4' : '#1f2023'}" stroke="${w ? '#bbb' : '#444'}" stroke-width="1.5"/>`;
     for (let k = 0; k < 70; k++) { const x = 250 + (k * 37) % 120, y = 90 + (k * 53) % 150, a = (k * 47) % 180; s += `<ellipse cx="${x}" cy="${y}" rx="7" ry="3.5" fill="#f1e6c8" transform="rotate(${a} ${x} ${y})"/>`; }
     return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}${s}</svg>`;
+  }
+  if (kind === 'tray') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <rect x="44" y="52" width="312" height="196" rx="18" fill="#181c24" stroke="#e2bd72" stroke-width="3"/>
+      <rect x="62" y="70" width="276" height="160" rx="10" fill="#0d1016" stroke="rgba(244,241,234,.18)" stroke-width="1.5"/>
+      ${[[120,126,1],[168,144,0],[136,184,0],[220,132,1],[262,172,1],[210,188,0]].map(([x,y,w]) => `<circle cx="${x}" cy="${y}" r="18" fill="${w ? '#eceae4' : '#252932'}" stroke="${w ? '#bbb' : '#555'}" stroke-width="1.5"/>`).join('')}
+      <text x="200" y="276" font-size="18" font-weight="700" fill="#9d988d" text-anchor="middle">트레이 안쪽에서만 다루기</text>
+    </svg>`;
+  }
+  if (kind === 'team') {
+    const items = [['수소 H₂', '4가지', '#5aa9ff', 40, 56], ['물 H₂O', '1,024가지', '#5aa9ff', 210, 56], ['카페인', '5×10³⁰', '#ffb347', 40, 166], ['페니실린', '10⁵³', '#ff6a52', 210, 166]];
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      ${items.map(([a, b, c, x, y], i) => `<g class="m-step-fade" style="--d:${(.18 + i * .12).toFixed(2)}s">
+        <rect x="${x}" y="${y}" width="150" height="86" rx="8" fill="#161922" stroke="${c}" stroke-width="2"/>
+        <text x="${x + 75}" y="${y + 36}" font-size="22" font-weight="800" fill="#f4f1ea" text-anchor="middle">${a}</text>
+        <text x="${x + 75}" y="${y + 68}" font-size="20" font-weight="700" fill="${c}" text-anchor="middle">${b}</text>
+      </g>`).join('')}
+    </svg>`;
+  }
+  if (kind === 'coin_prep') {
+    return `<svg viewBox="0 0 400 400" style="width:100%;height:100%;display:block;background:#101217">
+      <defs><radialGradient id="qCpBr" cx=".38" cy=".34" r=".72"><stop offset="0" stop-color="#f6df9e"/><stop offset=".6" stop-color="#c99b43"/><stop offset="1" stop-color="#7c5b1e"/></radialGradient></defs>
+      <ellipse cx="200" cy="316" rx="112" ry="20" fill="#000" opacity=".55"/>
+      <circle cx="200" cy="196" r="118" fill="url(#qCpBr)" stroke="#f5dfa4" stroke-width="3"/>
+      <circle cx="200" cy="196" r="96" fill="none" stroke="rgba(255,244,210,.45)" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="200" y="218" font-size="84" font-weight="800" fill="#3a2808" text-anchor="middle">0 / 1</text>
+    </svg>`;
+  }
+  if (kind === 'tray_spin') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <rect x="44" y="48" width="312" height="204" rx="18" fill="#171b23" stroke="#e2bd72" stroke-width="2.5"/>
+      <ellipse cx="200" cy="212" rx="64" ry="12" fill="#000" opacity=".6"/>
+      <ellipse cx="200" cy="144" rx="54" ry="58" fill="#d8b467" opacity=".14"/>
+      <ellipse class="m-coin-spin" cx="200" cy="144" rx="28" ry="58" fill="#e2bd72" opacity=".45"/>
+      <ellipse cx="200" cy="144" rx="8" ry="58" fill="#f3d896"/>
+    </svg>`;
+  }
+  if (kind === 'palm_cover') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <ellipse cx="200" cy="232" rx="92" ry="26" fill="#7c5b1e"/>
+      <ellipse cx="200" cy="222" rx="92" ry="26" fill="#d4aa54"/>
+      <path class="m-draw" style="--len:64;--d:.28s" d="M200 104 V178" stroke="#e2bd72" stroke-width="4"/>
+      <polygon class="m-step-fade" style="--d:.52s" points="188,168 212,168 200,186" fill="#e2bd72"/>
+      <rect x="108" y="54" width="184" height="44" rx="22" fill="#232834" stroke="#f4f1ea" stroke-width="2.5"/>
+      <text x="200" y="83" font-size="22" font-weight="800" fill="#f4f1ea" text-anchor="middle">손바닥으로 가볍게</text>
+    </svg>`;
+  }
+  if (kind === 'metaphor') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <ellipse class="m-coin-spin" cx="116" cy="142" rx="22" ry="54" fill="#e2bd72" opacity=".75"/>
+      <circle cx="284" cy="142" r="56" fill="#181d29" stroke="#5aa9ff" stroke-width="2.5"/>
+      <ellipse cx="284" cy="142" rx="56" ry="16" fill="none" stroke="#e2bd72" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="200" y="154" font-size="38" font-weight="800" fill="#9d988d" text-anchor="middle">≈</text>
+      <text x="116" y="240" font-size="20" font-weight="700" fill="#cfcac0" text-anchor="middle">도는 동전</text>
+      <text x="284" y="240" font-size="20" font-weight="700" fill="#cfcac0" text-anchor="middle">지구본 비유</text>
+    </svg>`;
+  }
+  if (kind === 'pens') {
+    return `<svg viewBox="0 0 400 400" style="width:100%;height:100%;display:block;background:#101217">
+      <g transform="rotate(-36 200 200)">
+        <rect x="148" y="64" width="24" height="236" rx="10" fill="#1c2230" stroke="#93c5fd" stroke-width="2.5"/>
+        <rect x="148" y="114" width="24" height="18" fill="#5aa9ff"/>
+        <polygon points="148,300 172,300 160,334" fill="#e5e7eb"/>
+        <rect x="212" y="76" width="22" height="224" rx="4" fill="#d4aa54"/>
+        <polygon points="212,300 234,300 223,334" fill="#f3dfb8"/>
+        <polygon points="219,322 227,322 223,334" fill="#1f2937"/>
+      </g>
+    </svg>`;
+  }
+  if (kind === 'flag_states') {
+    return `<svg viewBox="0 0 720 480" style="width:100%;height:100%;display:block;background:#0b0d12">
+      <g class="m-step-fade" style="--d:.16s">
+        <line x1="190" y1="64" x2="190" y2="288" stroke="#9ca3af" stroke-width="9" stroke-linecap="round"/>
+        <path class="m-flag-wave" d="M196 70 L338 108 L196 146 Z" fill="#e2bd72" style="filter:drop-shadow(0 0 18px rgba(226,189,114,.55))"/>
+        <text x="220" y="346" font-size="40" font-weight="800" fill="#e2bd72" text-anchor="middle">올림 = 1</text>
+      </g>
+      <line x1="360" y1="54" x2="360" y2="358" stroke="rgba(244,241,234,.14)" stroke-width="2"/>
+      <g class="m-step-fade" style="--d:.34s">
+        <line x1="510" y1="64" x2="510" y2="288" stroke="#9ca3af" stroke-width="9" stroke-linecap="round"/>
+        <path d="M516 206 L568 288 L516 288 Z" fill="#4b5563"/>
+        <text x="530" y="346" font-size="40" font-weight="800" fill="#9d988d" text-anchor="middle">내림 = 0</text>
+      </g>
+    </svg>`;
+  }
+  if (kind === 'predict') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <rect x="40" y="96" width="128" height="96" rx="10" fill="#181c24" stroke="#e2bd72" stroke-width="2.5"/>
+      <text x="104" y="140" font-size="22" font-weight="800" fill="#e2bd72" text-anchor="middle">먼저 예상</text>
+      <text x="104" y="172" font-size="26" font-weight="800" fill="#f4f1ea" text-anchor="middle">?</text>
+      <path class="m-draw" style="--len:56;--d:.35s" d="M178 144 H224" stroke="#9d988d" stroke-width="3.5"/>
+      <rect class="m-step-fade" style="--d:.52s" x="234" y="96" width="128" height="96" rx="10" fill="#122119" stroke="#b8ef3c" stroke-width="2.5"/>
+      <text class="m-step-fade" style="--d:.55s" x="298" y="140" font-size="22" font-weight="800" fill="#b8ef3c" text-anchor="middle">깃발 확인</text>
+      <text class="m-step-fade" style="--d:.6s" x="298" y="172" font-size="26" font-weight="800" fill="#f4f1ea" text-anchor="middle">0011 = 3</text>
+    </svg>`;
+  }
+  if (kind === 'gate_focus') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <rect x="44" y="54" width="312" height="82" rx="10" fill="#122119" stroke="#b8ef3c" stroke-width="2.5"/>
+      <text x="72" y="104" font-size="28" font-weight="800" fill="#b8ef3c">XOR</text>
+      <text x="330" y="103" font-size="22" font-weight="700" fill="#f4f1ea" text-anchor="end">현재 자리 답</text>
+      <rect x="44" y="164" width="312" height="82" rx="10" fill="#241414" stroke="#ff6a52" stroke-width="2.5"/>
+      <text x="72" y="214" font-size="28" font-weight="800" fill="#ff6a52">AND</text>
+      <text x="330" y="213" font-size="22" font-weight="700" fill="#f4f1ea" text-anchor="end">윗자리 받아올림</text>
+    </svg>`;
+  }
+  if (kind === 'tr_switch') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <text x="32" y="54" font-size="22" font-weight="800" fill="#5aa9ff">전압 ON · 길 열림 (1)</text>
+      <path d="M32 96 H368" stroke="#5aa9ff" stroke-width="5" opacity=".3"/>
+      <path class="m-signal-flow" d="M32 96 H368" stroke="#5aa9ff" stroke-width="5"/>
+      <circle cx="200" cy="96" r="16" fill="#5aa9ff"/>
+      <line x1="32" y1="154" x2="368" y2="154" stroke="rgba(244,241,234,.14)"/>
+      <text x="32" y="204" font-size="22" font-weight="800" fill="#9d988d">전압 OFF · 차단 (0)</text>
+      <path d="M32 246 H166 M234 246 H368" stroke="#6b6f75" stroke-width="5"/>
+      <line x1="176" y1="226" x2="224" y2="266" stroke="#ff6a52" stroke-width="4"/>
+    </svg>`;
+  }
+  if (kind === 'model_note') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <circle cx="122" cy="182" r="34" fill="#161922" stroke="#9d988d" stroke-width="3"/><text x="122" y="192" font-size="30" font-weight="800" fill="#cfcac0" text-anchor="middle">0</text>
+      <text x="122" y="246" font-size="20" font-weight="700" fill="#9d988d" text-anchor="middle">낮은 구슬</text>
+      <circle cx="278" cy="112" r="34" fill="#1b2d4a" stroke="#5aa9ff" stroke-width="3.5" style="filter:drop-shadow(0 0 14px rgba(90,169,255,.55))"/><text x="278" y="122" font-size="30" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+      <text x="278" y="246" font-size="20" font-weight="700" fill="#5aa9ff" text-anchor="middle">높고 밝은 구슬</text>
+    </svg>`;
+  }
+  if (kind === 'meaning_1plus1') {
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      <text x="200" y="92" font-size="44" font-weight="800" fill="#e2bd72" text-anchor="middle">1 + 1 = 10₂</text>
+      <rect x="44" y="132" width="312" height="52" rx="8" fill="#122119" stroke="#b8ef3c" stroke-width="2"/>
+      <text x="200" y="166" font-size="22" font-weight="700" fill="#b8ef3c" text-anchor="middle">상태 조작 · 측정 원리 이해</text>
+      <rect x="44" y="202" width="312" height="52" rx="8" fill="#241414" stroke="#ff6a52" stroke-width="2"/>
+      <text x="200" y="236" font-size="22" font-weight="700" fill="#ff8a6a" text-anchor="middle">덧셈 속도 자랑용 아님</text>
+    </svg>`;
+  }
+  if (kind === 'ion_pipeline') {
+    const steps = [['식히기', '#b794ff'], ['0 준비', '#5aa9ff'], ['레이저 조작', '#e2bd72'], ['확인용 빛', '#b8ef3c']];
+    return `<svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block">${bg}
+      ${steps.map(([label, c], i) => {
+        const y = 32 + i * 62, d = (0.16 + i * 0.14).toFixed(2) + 's';
+        return `<g class="m-step-fade" style="--d:${d}">
+          <rect x="44" y="${y}" width="312" height="48" rx="8" fill="#151822" stroke="${c}" stroke-width="2"/>
+          <text x="72" y="${y + 32}" font-size="22" font-weight="800" fill="${c}">${i + 1}</text>
+          <text x="116" y="${y + 32}" font-size="23" font-weight="700" fill="#f4f1ea">${label}</text>
+        </g>`;
+      }).join('')}
+    </svg>`;
   }
   return '';
 }
@@ -507,9 +742,12 @@ window.presentationModalData.quantum = {
         },
         {
           title: '학습 목표',
+          layout: 'goal-slide is-quantum',
           content: `
-            <h2>학습 목표</h2>
-            <p class="ps-goal" style="font-size:64px">분자 속 전자가 늘어날수록 계산해야 할 경우의 수가 2의 거듭제곱으로 불어나는 <u>지수 폭발</u>을 계산해 보고, 슈퍼컴퓨터로도 <u>분자를 정확히 계산하기 어려운 까닭</u>을 설명할 수 있다.</p>
+            <div class="ps-goal-grid">
+              <div class="ps-goal-left"><h2>학습 목표</h2><span class="ps-goal-badge">양자 1차시 · 지수 폭발</span><div class="ps-goal-rule"></div></div>
+              <p class="ps-goal" style="font-size:62px">분자 속 전자가 늘어날수록 계산해야 할 경우의 수가 2의 거듭제곱으로 불어나는 <u>지수 폭발</u>을 계산해 보고, 슈퍼컴퓨터로도 <u>분자를 정확히 계산하기 어려운 까닭</u>을 설명할 수 있다.</p>
+            </div>
           `
         },
         {
@@ -518,7 +756,7 @@ window.presentationModalData.quantum = {
             <h2>탐구 준비물</h2>
             <div class="ps-body">
               <div class="ps-tools4 three">
-                <figure><div class="ps-ph"><img src="${getToolAsset('tool_tablet.jpg')}" alt="스마트기기"></div><h3><span class="n">1</span>스마트기기</h3><p>계산기 기능으로 2<sup>N</sup> 계산</p></figure>
+                <figure><div class="ps-ph"><img src="${getToolAsset('v2/shared_prep_tablet.jpg')}" alt="스마트기기"></div><h3><span class="n">1</span>스마트기기</h3><p>계산기 기능으로 2<sup>N</sup> 계산</p></figure>
                 <figure><div class="ps-ph">${qToolArt('stones')}</div><h3><span class="n">2</span>바둑알 또는 쌀알 모형</h3><p>2배씩 늘어나는 양 체감</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q_ws1.jpg')}" alt="지수 폭발 체험 활동지" style="object-position:top"></div><h3><span class="n">3</span>지수 폭발 체험 활동지</h3><p>분자별 경우의 수 기록</p></figure>
               </div>
@@ -530,11 +768,11 @@ window.presentationModalData.quantum = {
           content: `
             <h2>탐구활동 시 주의 사항</h2>
             <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph">${qToolArt('stones')}</div><h3><span class="n">1</span>모형 분실 방지</h3>
+              <figure><div class="ps-ph">${qToolArt('tray')}</div><h3><span class="n">1</span>모형 분실 방지</h3>
                 <p>바둑알과 쌀알 모형은 <strong>트레이 안에서</strong> 다룹니다.</p></figure>
               <figure><div class="ps-ph">${qCalcE()}</div><h3><span class="n">2</span>큰 수 읽기</h3>
                 <p>계산기의 <strong>E</strong>는 10의 거듭제곱입니다. <strong>1E30 = 10<sup>30</sup></strong></p></figure>
-              <figure><div class="ps-ph"><img src="${getToolAsset('q_ws1.jpg')}" alt="지수 폭발 체험 활동지" style="object-position:top"></div><h3><span class="n">3</span>나누어 계산하기</h3>
+              <figure><div class="ps-ph">${qToolArt('team')}</div><h3><span class="n">3</span>나누어 계산하기</h3>
                 <p>분자를 나누어 맡아 계산하고, 무엇과 비교하면 크기가 실감 나는지 이야기합니다.</p></figure>
             </div>
           `
@@ -601,11 +839,11 @@ window.presentationModalData.quantum = {
           content: `
             <h2>1차시 핵심 배움 정리</h2>
             <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph">${qCrop(qTree(), '40 0 1220 530')}</div><h3><span class="n">1</span>전자 하나에 2배</h3>
+              <figure><div class="ps-ph">${qTreeMini()}</div><h3><span class="n">1</span>전자 하나에 2배</h3>
                 <p>서로 영향을 주고받는 전자는 하나 늘 때마다 경우의 수가 <strong>2배</strong>가 됩니다.</p></figure>
               <figure><div class="ps-ph">${qPowerBars()}</div><h3><span class="n">2</span>지수 폭발 2<sup>N</sup></h3>
                 <p>카페인은 모래알 수를, 페니실린은 지구 원자 수를 넘어섭니다.</p></figure>
-              <figure><div class="ps-ph"><img src="${qImg('quantum_trapped_ion_chip.jpg')}" alt="양자 컴퓨터 칩"></div><h3><span class="n">3</span>양자 컴퓨터가 필요한 까닭</h3>
+              <figure><div class="ps-ph"><img src="${qImg('home_quantum.jpg')}" alt="양자 컴퓨터를 살펴보는 한국 학생들"></div><h3><span class="n">3</span>양자 컴퓨터가 필요한 까닭</h3>
                 <p>양자역학을 따르는 분자는 양자역학으로 작동하는 컴퓨터로 계산해야 합니다.</p></figure>
             </div>
           `
@@ -613,7 +851,7 @@ window.presentationModalData.quantum = {
         {
           title: '다음 시간에는?',
           content: `
-            <div class="ps-next-bg"><img src="${qImg('quantum_laser_manipulation.jpg')}" alt="레이저로 제어하는 양자 칩"></div>
+            <div class="ps-next-bg"><img src="${qImg('quantum_trapped_ion_chip.jpg')}" alt="양자 큐비트를 구현하는 정밀 양자 칩"></div>
             <div class="ps-next-txt">
               <h2>다음 시간에는?</h2>
               <p class="ps-q3">“컴퓨터의 비트가 0과 1을 동시에 품을 수 있다면 무엇이 달라질까?”</p>
@@ -659,9 +897,12 @@ window.presentationModalData.quantum = {
         },
         {
           title: '학습 목표',
+          layout: 'goal-slide is-quantum',
           content: `
-            <h2>학습 목표</h2>
-            <p class="ps-goal" style="font-size:64px">바닥에 놓인 동전(비트)과 회전하는 동전(큐비트)을 비교하여 <u>비트와 큐비트의 차이</u>를 설명하고, <u>양자 컴퓨터가 문제를 푸는 방식</u>을 이해할 수 있다.</p>
+            <div class="ps-goal-grid">
+              <div class="ps-goal-left"><h2>학습 목표</h2><span class="ps-goal-badge">양자 2차시 · 비트와 큐비트</span><div class="ps-goal-rule"></div></div>
+              <p class="ps-goal" style="font-size:62px">바닥에 놓인 동전(비트)과 회전하는 동전(큐비트)을 비교하여 <u>비트와 큐비트의 차이</u>를 설명하고, <u>양자 컴퓨터가 문제를 푸는 방식</u>을 이해할 수 있다.</p>
+            </div>
           `
         },
         {
@@ -670,9 +911,9 @@ window.presentationModalData.quantum = {
             <h2>탐구 준비물</h2>
             <div class="ps-body">
               <div class="ps-tools4">
-                <figure><div class="ps-ph"><img src="${getToolAsset('q2_coin_still.jpg')}" alt="동전"></div><h3><span class="n">1</span>동전</h3><p>학생 1인당 1개</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('tool_tablet.jpg')}" alt="스마트기기"></div><h3><span class="n">2</span>스마트기기</h3><p>가상실험실 접속</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('q2_lab_qubit90.jpg')}" alt="동전 팽이와 큐비트 중첩 가상실험실" style="object-fit:contain;background:#05060a"></div><h3><span class="n">3</span>가상실험실</h3><p>동전 팽이와 큐비트 중첩</p></figure>
+                <figure><div class="ps-ph">${qToolArt('coin_prep')}</div><h3><span class="n">1</span>동전</h3><p>학생 1인당 1개</p></figure>
+                <figure><div class="ps-ph"><img src="${getToolAsset('v2/oled2_safety_tablet_desk.jpg')}" alt="스마트기기"></div><h3><span class="n">2</span>스마트기기</h3><p>가상실험실 접속</p></figure>
+                <figure><div class="ps-ph"><img src="${getToolAsset('quantum_coin_qubit_lab.jpg')}" alt="동전 팽이와 큐비트 중첩 가상실험실" style="object-fit:contain;background:#05060a"></div><h3><span class="n">3</span>가상실험실</h3><p>동전 팽이와 큐비트 중첩</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q_ws2.jpg')}" alt="2차시 활동지" style="object-position:top"></div><h3><span class="n">4</span>활동지</h3><p>비트와 큐비트 비교</p></figure>
               </div>
             </div>
@@ -683,11 +924,11 @@ window.presentationModalData.quantum = {
           content: `
             <h2>탐구활동 시 주의 사항</h2>
             <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph"><img src="${getToolAsset('q2_coin_spin.jpg')}" alt="트레이 안에서 도는 동전"></div><h3><span class="n">1</span>트레이 안에서 돌리기</h3>
+              <figure><div class="ps-ph">${qToolArt('tray_spin')}</div><h3><span class="n">1</span>트레이 안에서 돌리기</h3>
                 <p>동전이 튕겨 나가지 않도록 트레이 안쪽에서 부드럽게 돌립니다.</p></figure>
-              <figure><div class="ps-ph"><img src="${getToolAsset('q2_coin_still.jpg')}" alt="책상에 누운 동전"></div><h3><span class="n">2</span>손바닥으로 덮기</h3>
+              <figure><div class="ps-ph">${qToolArt('palm_cover')}</div><h3><span class="n">2</span>손바닥으로 덮기</h3>
                 <p>손톱이 부딪히지 않도록 <strong>손바닥 전체로 가볍게</strong> 덮습니다.</p></figure>
-              <figure><div class="ps-ph"><img src="${getToolAsset('quantum_coin_state.png')}" alt="도는 동전과 지구본 모형"></div><h3><span class="n">3</span>비유임을 기억하기</h3>
+              <figure><div class="ps-ph">${qToolArt('metaphor')}</div><h3><span class="n">3</span>비유임을 기억하기</h3>
                 <p>도는 동전과 지구본은 <strong>비유 모형</strong>입니다. 실제 동전이 양자 상태인 것은 아닙니다.</p></figure>
             </div>
           `
@@ -698,13 +939,13 @@ window.presentationModalData.quantum = {
             <h2>직접 해 보기: 도는 동전을 덮으면?</h2>
             <div class="ps-body">
               <div style="flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 260px 1fr;gap:0;align-items:center">
-                <figure style="height:100%;max-height:560px">${qCoin(true)}</figure>
-                <svg viewBox="0 0 260 200" style="width:100%;height:auto"><path d="M20 100 H210" stroke="#e2bd72" stroke-width="6"/><path d="M206 82 L240 100 L206 118 Z" fill="#e2bd72"/>
+                <figure style="height:100%;max-height:560px">${qCoinSpinLarge()}</figure>
+                <svg viewBox="0 0 260 200" style="width:100%;height:auto"><path class="m-draw" style="--len:200;--d:.3s" d="M20 100 H210" stroke="#e2bd72" stroke-width="6"/><path class="m-step-fade" style="--d:.7s" d="M206 82 L240 100 L206 118 Z" fill="#e2bd72"/>
                   <text x="130" y="66" font-size="28" font-weight="800" fill="#e2bd72" text-anchor="middle">손바닥으로</text><text x="130" y="152" font-size="28" font-weight="800" fill="#e2bd72" text-anchor="middle">덮는 순간</text></svg>
                 <div style="display:grid;grid-template-rows:1fr auto 1fr;gap:10px;height:100%;max-height:560px">
-                  <figure style="min-height:0">${qCrop(qCoin(false, '0'), '140 250 520 260')}</figure>
+                  <figure style="min-height:0">${qCoinFlat('0')}</figure>
                   <div style="text-align:center;font-size:30px;font-weight:700;color:var(--mute)">또는</div>
-                  <figure style="min-height:0">${qCrop(qCoin(false, '1'), '140 250 520 260')}</figure>
+                  <figure style="min-height:0">${qCoinFlat('1')}</figure>
                 </div>
               </div>
               <div class="ps-ask-row">
@@ -795,7 +1036,7 @@ window.presentationModalData.quantum = {
         {
           title: '다음 시간에는?',
           content: `
-            <div class="ps-next-bg"><img src="${getToolAsset('quantum_flag_people.png')}" alt="노란 깃발을 들고 계산 규칙을 탐구하는 학생들"></div>
+            <div class="ps-next-bg"><img src="${getToolAsset('q3_lab_calc.jpg')}" alt="깃발 사람 계산기 가상실험실 회로"></div>
             <div class="ps-next-txt">
               <h2>다음 시간에는?</h2>
               <p class="ps-q3">“깃발에는 올림과 내림 두 상태만 있는데, 어떻게 계산기가 될까?”</p>
@@ -832,7 +1073,7 @@ window.presentationModalData.quantum = {
             <h2>올림과 내림, 두 상태로 수와 덧셈을?</h2>
             <div class="ps-body">
               <div class="ps-trio duo">
-                <figure><img src="${getToolAsset('quantum_flag_people.png')}" alt="노란 깃발을 올리고 내리는 네 명의 학생"><figcaption>깃발을 올리면 1, 내리면 0 · 두 가지 상태</figcaption></figure>
+                <figure>${qToolArt('flag_states')}<figcaption>깃발을 올리면 1, 내리면 0 · 두 가지 상태</figcaption></figure>
                 <figure><img src="${getToolAsset('q3_lab_num.jpg')}" alt="네 깃발로 0011 = 3을 나타낸 가상실험실 화면" style="object-fit:contain;background:#05060a"><figcaption>네 명의 깃발을 모으면 0부터 15까지 표현</figcaption></figure>
               </div>
               <p class="ps-question">“깃발에는 올림과 내림 두 상태만 있는데, <span class="uv">3이나 4를 나타내고 덧셈까지</span> 할 수 있을까?”</p>
@@ -841,9 +1082,12 @@ window.presentationModalData.quantum = {
         },
         {
           title: '학습 목표',
+          layout: 'goal-slide is-quantum',
           content: `
-            <h2>학습 목표</h2>
-            <p class="ps-goal" style="font-size:66px">깃발의 두 상태로 수를 표현하고, <u>AND와 XOR를 연결</u>해 덧셈의 <u>자리 답과 받아올림</u>을 설명할 수 있다.</p>
+            <div class="ps-goal-grid">
+              <div class="ps-goal-left"><h2>학습 목표</h2><span class="ps-goal-badge">양자 3차시 · 이진수와 계산 규칙</span><div class="ps-goal-rule"></div></div>
+              <p class="ps-goal" style="font-size:64px">깃발의 두 상태로 수를 표현하고, <u>AND와 XOR를 연결</u>해 덧셈의 <u>자리 답과 받아올림</u>을 설명할 수 있다.</p>
+            </div>
           `
         },
         {
@@ -852,10 +1096,10 @@ window.presentationModalData.quantum = {
             <h2>탐구 준비물</h2>
             <div class="ps-body">
               <div class="ps-tools4">
-                <figure><div class="ps-ph"><img src="${getToolAsset('tool_tablet.jpg')}" alt="인터넷 연결 기기"></div><h3><span class="n">1</span>인터넷 연결 기기</h3><p>개인 또는 2인 1대</p></figure>
+                <figure><div class="ps-ph"><img src="${getToolAsset('v2/shared_prep_tablet.jpg')}" alt="인터넷 연결 기기"></div><h3><span class="n">1</span>인터넷 연결 기기</h3><p>개인 또는 2인 1대</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q3_lab_adder.jpg')}" alt="깃발 사람 계산기 가상실험실" style="object-fit:contain;background:#05060a"></div><h3><span class="n">2</span>가상실험실</h3><p>깃발 사람 계산기</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q_ws3.jpg')}" alt="3차시 활동지" style="object-position:top"></div><h3><span class="n">3</span>활동지</h3><p>자리 값·게이트·덧셈 기록</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('tool_pens.jpg')}" alt="필기도구"></div><h3><span class="n">4</span>필기도구</h3><p>신호 경로와 답 정리</p></figure>
+                <figure><div class="ps-ph">${qToolArt('pens')}</div><h3><span class="n">4</span>필기도구</h3><p>신호 경로와 답 정리</p></figure>
               </div>
             </div>
           `
@@ -865,11 +1109,11 @@ window.presentationModalData.quantum = {
           content: `
             <h2>탐구활동 시 주의 사항</h2>
             <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph"><img src="${getToolAsset('q3_lab_gate.jpg')}" alt="게이트 가상실험실 화면" style="object-fit:contain;background:#05060a"></div><h3><span class="n">1</span>먼저 예상하고 확인</h3>
+              <figure><div class="ps-ph">${qToolArt('predict')}</div><h3><span class="n">1</span>먼저 예상하고 확인</h3>
                 <p>깃발을 바꾸기 전에 어떤 수가 나올지 <strong>먼저 말로 예상</strong>합니다.</p></figure>
               <figure><div class="ps-ph">${qPlaceValue([1, 0, 0], [4, 2, 1], '= 4 (백이 아님)')}</div><h3><span class="n">2</span>이진수와 십진수 구별</h3>
                 <p>오른쪽부터 <strong>1 · 2 · 4 · 8</strong>의 자리입니다.</p></figure>
-              <figure><div class="ps-ph"><img src="${getToolAsset('q3_lab_adder.jpg')}" alt="사람 계산기 화면" style="object-fit:contain;background:#05060a"></div><h3><span class="n">3</span>덧셈 규칙에 집중</h3>
+              <figure><div class="ps-ph">${qToolArt('gate_focus')}</div><h3><span class="n">3</span>덧셈 규칙에 집중</h3>
                 <p><strong>AND와 XOR</strong>가 만드는 자리 답과 받아올림 경로를 추적합니다.</p></figure>
             </div>
           `
@@ -963,9 +1207,9 @@ window.presentationModalData.quantum = {
             <div class="ps-body ps-cols3">
               <figure><div class="ps-ph">${qPlaceValue([0, 0, 1, 1], [8, 4, 2, 1], '= 2 + 1 = 3')}</div><h3><span class="n">1</span>자리 값 1 · 2 · 4 · 8</h3>
                 <p>깃발의 올림(1)과 내림(0)으로 수를 나타냅니다.</p></figure>
-              <figure><div class="ps-ph">${qCrop(qCarryPaths(), '20 130 860 340')}</div><h3><span class="n">2</span>자리 답과 받아올림</h3>
+              <figure><div class="ps-ph">${qCarryMini()}</div><h3><span class="n">2</span>자리 답과 받아올림</h3>
                 <p>1+1에서 <strong>XOR는 자리 답 0</strong>, <strong>AND는 받아올림 1</strong> → 10(2진법) = 2</p></figure>
-              <figure><div class="ps-ph"><img src="${qImg('classical_silicon_bit_transistor.jpg')}" alt="반도체 칩 속 트랜지스터"></div><h3><span class="n">3</span>깃발에서 전기 회로로</h3>
+              <figure><div class="ps-ph">${qToolArt('tr_switch')}</div><h3><span class="n">3</span>깃발에서 전기 회로로</h3>
                 <p>실제 컴퓨터는 <strong>전압과 전류</strong>로 통과·차단을 구별하는 트랜지스터로 계산합니다.</p></figure>
             </div>
           `
@@ -973,7 +1217,7 @@ window.presentationModalData.quantum = {
         {
           title: '다음 시간에는?',
           content: `
-            <div class="ps-next-bg"><img src="${qImg('quantum_trapped_ion_coulomb_crystal_hd.jpg')}" alt="초고진공 통 속 금빛 전극 위에 떠 있는 이온 줄"></div>
+            <div class="ps-next-bg"><img src="${qImg('quantum_oven_loading.jpg')}" alt="진공 챔버 속 레이저와 금빛 전극에 포획된 이온"></div>
             <div class="ps-next-txt">
               <h2>다음 시간에는?</h2>
               <p class="ps-q3">“깃발 대신 원자, 손 대신 레이저로 1 + 1을 계산할 수 있을까?”</p>
@@ -1010,7 +1254,7 @@ window.presentationModalData.quantum = {
             <h2>깃발 대신 원자, 손 대신 레이저</h2>
             <div class="ps-body">
               <div class="ps-trio duo">
-                <figure><img src="${getToolAsset('quantum_flag_people.png')}" alt="깃발을 올리고 내리는 학생들"><figcaption>3차시 · 손으로 깃발을 올려 1 + 1 = 10<sub>2</sub> 계산</figcaption></figure>
+                <figure>${qToolArt('flag_states')}<figcaption>3차시 · 손으로 깃발을 올려 1 + 1 = 10<sub>2</sub> 계산</figcaption></figure>
                 <figure><img src="${qImg('quantum_laser_manipulation.jpg')}" alt="레이저로 이온 상태를 정밀하게 조작하는 양자 칩"><figcaption>4차시 · 진공 통 속 원자에 레이저를 쏘아 0과 1 상태 조작</figcaption></figure>
               </div>
               <p class="ps-question">“깃발을 바꾸던 손을 <span class="uv">레이저</span>가 대신한다면, 계산의 답은 어디에 어떻게 남을까?”</p>
@@ -1019,9 +1263,12 @@ window.presentationModalData.quantum = {
         },
         {
           title: '학습 목표',
+          layout: 'goal-slide is-quantum',
           content: `
-            <h2>학습 목표</h2>
-            <p class="ps-goal" style="font-size:62px">이온의 <u>준비 · 조작 · 측정</u>을 구별하고, 원자 세 개로 <u>1 + 1을 계산</u>하며 받아올림과 자리 답을 만드는 <u>순서가 중요한 까닭</u>을 설명할 수 있다.</p>
+            <div class="ps-goal-grid">
+              <div class="ps-goal-left"><h2>학습 목표</h2><span class="ps-goal-badge">양자 4차시 · 이온트랩 프로세서</span><div class="ps-goal-rule"></div></div>
+              <p class="ps-goal" style="font-size:60px">이온의 <u>준비 · 조작 · 측정</u>을 구별하고, 원자 세 개로 <u style="white-space:nowrap">1 + 1을 계산</u>하며 받아올림과 자리 답을 만드는 <u>순서가 중요한 까닭</u>을 설명할 수 있다.</p>
+            </div>
           `
         },
         {
@@ -1030,10 +1277,10 @@ window.presentationModalData.quantum = {
             <h2>탐구 준비물</h2>
             <div class="ps-body">
               <div class="ps-tools4">
-                <figure><div class="ps-ph"><img src="${getToolAsset('tool_tablet.jpg')}" alt="인터넷 연결 기기"></div><h3><span class="n">1</span>인터넷 연결 기기</h3><p>개인 또는 2인 1대</p></figure>
+                <figure><div class="ps-ph"><img src="${getToolAsset('v2/oled2_safety_step_tap.jpg')}" alt="인터넷 연결 기기"></div><h3><span class="n">1</span>인터넷 연결 기기</h3><p>개인 또는 2인 1대</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_ready.jpg')}" alt="이온트랩 양자 프로세서 해부 가상실험실" style="object-fit:contain;background:#05060a"></div><h3><span class="n">2</span>가상실험실</h3><p>이온트랩 양자 프로세서</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q_ws4.jpg')}" alt="4차시 활동지" style="object-position:top"></div><h3><span class="n">3</span>활동지</h3><p>버튼 역할·상태 변화 기록</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('tool_pens.jpg')}" alt="필기도구"></div><h3><span class="n">4</span>필기도구</h3><p>단계별 상태와 답 정리</p></figure>
+                <figure><div class="ps-ph">${qToolArt('pens')}</div><h3><span class="n">4</span>필기도구</h3><p>단계별 상태와 답 정리</p></figure>
               </div>
             </div>
           `
@@ -1043,11 +1290,11 @@ window.presentationModalData.quantum = {
           content: `
             <h2>탐구활동 시 주의 사항</h2>
             <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_ready.jpg')}" alt="이온트랩 가상실험실 화면" style="object-fit:contain;background:#05060a"></div><h3><span class="n">1</span>설명용 모형</h3>
+              <figure><div class="ps-ph">${qToolArt('model_note')}</div><h3><span class="n">1</span>설명용 모형</h3>
                 <p>구슬 높이와 빛의 색은 이해를 돕는 <strong>설명용 표현</strong>입니다.</p></figure>
               <figure><div class="ps-ph">${qCoolPrep()}</div><h3><span class="n">2</span>식히기와 준비 구별</h3>
                 <p><strong>떨림을 줄이는 일</strong>과 <strong>0으로 맞추는 일</strong>은 서로 다릅니다.</p></figure>
-              <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_add_done.jpg')}" alt="1+1 계산 결과 화면" style="object-fit:contain;background:#05060a"></div><h3><span class="n">3</span>1+1의 의미</h3>
+              <figure><div class="ps-ph">${qToolArt('meaning_1plus1')}</div><h3><span class="n">3</span>1+1의 의미</h3>
                 <p>상태를 바꾸고 읽는 원리를 보여 주는 예이며, <strong>속도 이점을 뜻하지 않습니다</strong>.</p></figure>
             </div>
           `
@@ -1062,7 +1309,7 @@ window.presentationModalData.quantum = {
                 <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_ready.jpg')}" alt="진공 통 속 이온 7개를 모두 0으로 준비한 화면" style="object-fit:contain;background:#05060a"></div>
                   <h3 style="margin-top:22px;font-size:36px">진공 통 · 전극 · 준비</h3>
                   <p style="margin-top:10px;font-size:26px"><strong>원자 식히기</strong>로 떨림을 줄인 뒤, <strong>상태 준비하기</strong>로 모두 0에 맞춥니다.</p></figure>
-                <figure><div class="ps-ph"><img src="${qImg('quantum_laser_manipulation.jpg')}" alt="원자에 정밀하게 레이저를 조사하는 모습"></div>
+                <figure><div class="ps-ph"><img src="${getToolAsset('quantum_tools_2.jpg')}" alt="진공 통 속 금빛 전극 위 원자에 정밀 레이저를 조사하는 모습"></div>
                   <h3 style="margin-top:22px;font-size:36px">레이저 5μs · 10μs</h3>
                   <p style="margin-top:10px;font-size:26px"><strong>10μs</strong>는 0↔1 완전 뒤집기, 절반인 <strong>5μs</strong>는 0과 1의 중첩입니다.</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_measure.jpg')}" alt="확인용 빛을 비추어 카메라로 0과 1을 읽는 화면" style="object-fit:contain;background:#05060a"></div>
@@ -1148,11 +1395,11 @@ window.presentationModalData.quantum = {
           content: `
             <h2>4차시 핵심 배움 정리</h2>
             <div class="ps-body ps-cols3">
-              <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_measure.jpg')}" alt="확인용 빛으로 원자 상태를 읽는 화면" style="object-fit:contain;background:#05060a"></div><h3><span class="n">1</span>준비 · 조작 · 측정</h3>
+              <figure><div class="ps-ph">${qToolArt('ion_pipeline')}</div><h3><span class="n">1</span>준비 · 조작 · 측정</h3>
                 <p>식히기 → 0으로 준비 → 레이저 조작 → 확인용 빛으로 읽기</p></figure>
-              <figure><div class="ps-ph">${qCrop(qOrderCompare(), '30 110 800 420')}</div><h3><span class="n">2</span>받아올림 먼저</h3>
+              <figure><div class="ps-ph">${qOrderMini()}</div><h3><span class="n">2</span>받아올림 먼저</h3>
                 <p><strong>110 → 111 → 101</strong>, 받아올림·자리 답만 읽어 <strong>10(2진법) = 2</strong></p></figure>
-              <figure><div class="ps-ph"><img src="${getToolAsset('../oled_quantum_simulation_main.jpg')}" alt="컴퓨터 화면 속 분자 모형"></div><h3><span class="n">3</span>양자 컴퓨터의 강점</h3>
+              <figure><div class="ps-ph"><img src="${qImg('quantum_trapped_ion_sim.jpg')}" alt="이온트랩 진공 챔버와 분자 전자 구조 시뮬레이션"></div><h3><span class="n">3</span>양자 컴퓨터의 강점</h3>
                 <p>1+1은 원리를 보여 주는 예이고, 강점은 <strong>분자 속 전자 계산</strong>처럼 경우의 수가 폭발하는 문제에서 드러납니다.</p></figure>
             </div>
           `
