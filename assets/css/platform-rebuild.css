@@ -2336,6 +2336,12 @@ body.lp-modal-open { overflow: hidden; }
 .ivm .ivm-body .ivm-flow { padding: 3.2cqw 0 0; }
 .ivm .ivm-flow h3 { break-after: avoid; }
 .ivm .ivm-flow p { orphans: 2; widows: 2; }
+/* 사진 아래쪽을 어둡게 깔고 그 위에 흰 글씨로 머리글을 얹는 1쪽 사진(김소연) */
+#view-cprl-interview .iv-page .ivm-cover { position: relative; margin: 13cqw 0 0; }
+#view-cprl-interview .ivm-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 90%; }
+#view-cprl-interview .ivm-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 36%, rgba(0, 0, 0, 0.55) 62%, rgba(0, 0, 0, 0.85) 100%); }
+.ivm .ivm-cover .ivm-lead { position: absolute; left: 5.5cqw; right: 5.5cqw; bottom: 3.6cqw; z-index: 1; margin: 0; padding: 0; border: 0; color: #f6f3ec; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+#view-cprl-interview .iv-page img.ivm-inset { margin-bottom: 3.4cqw; } /* 2쪽 첫 단 맨 위 세로 사진(원본 3:4 그대로) */
 #view-cprl-interview .ivm-empty { display: grid; place-items: center; background: #ecebe6; color: #8f8b82; font: 600 1.7cqw/1 'Noto Sans KR', sans-serif; }
 #view-cprl-interview .iv-card-soon { display: block; margin-bottom: 8px; padding-left: 0.32em; color: #e2c7a0; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.32em; }
 .ivm .ivm-foot { position: absolute; left: 5.5cqw; right: 5.5cqw; bottom: 3cqw; padding-top: 1.5cqw; border-top: 1px solid #9a9a9a; font: 400 1.25cqw/1 'Noto Sans KR', sans-serif; text-align: left; }

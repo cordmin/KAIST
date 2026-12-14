@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css?v=20261129">
   <link rel="stylesheet" href="assets/css/presentation-stage.css?v=20261209d">
-  <link rel="stylesheet" href="assets/css/platform-rebuild.css?v=20261209d">
+  <link rel="stylesheet" href="assets/css/platform-rebuild.css?v=20261214d">
   <link rel="stylesheet" href="assets/css/mobile.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/home.css?v=20261209a">
   <!-- KaTeX CDN (수식 정밀 렌더링) -->
@@ -529,14 +529,14 @@
             <h2 class="iv-lab">CPRL<small>계산 광역학 연구실</small></h2>
             <div class="iv-cards">
               <button type="button" class="iv-card" data-person="sowon">
-                <img src="image/interview_sowon_1.jpg?v=2" alt="" loading="lazy" style="object-position: 88% 50%;">
+                <img src="image/interview_sowon_card.jpg?v=2" alt="" loading="lazy">
                 <span class="iv-card-text"><span class="iv-card-name">김소원<small>석박통합과정 연구원</small></span></span>
               </button>
-              <!-- 김소연·안영균은 진짜 사진이 생기기 전까지 실루엣 사진을 씀. 사진이 생기면 img 주소를 바꾸고 iv-card-soon 줄을 지움 -->
               <button type="button" class="iv-card" data-person="soyeon">
-                <img src="image/interview_soyeon_card.jpg" alt="" loading="lazy">
-                <span class="iv-card-text"><span class="iv-card-soon">이미지 준비 중</span><span class="iv-card-name">김소연<small>석박통합과정 연구원</small></span></span>
+                <img src="image/interview_soyeon_card.jpg?v=2" alt="" loading="lazy">
+                <span class="iv-card-text"><span class="iv-card-name">김소연<small>석박통합과정 연구원</small></span></span>
               </button>
+              <!-- 안영균은 진짜 사진이 생기기 전까지 실루엣 사진을 씀. 사진이 생기면 img 주소를 바꾸고 iv-card-soon 줄을 지움 -->
               <button type="button" class="iv-card" data-person="ahn">
                 <img src="image/interview_ahn_card.jpg" alt="" loading="lazy">
                 <span class="iv-card-text"><span class="iv-card-soon">이미지 준비 중</span><span class="iv-card-name">안영균<small>석박통합과정 연구원</small></span></span>
@@ -606,7 +606,7 @@
                 <p class="ivm-name">KAIST 화학과 석박통합과정 연구원 김소원</p>
               </div>
               <div class="ivm-body">
-                <p class="ivm-lead">눈에 보이지 않는 짧은 순간을 이해하기 위해 두 연구자는 컴퓨터로 분자의 움직임을 계산한다. 분자와 전자의 상호작용 연구들을 연결하며 새로운 가능성을 찾는 김소연 연구원과, 작은 단백질 속 상호작용을 끈기 있게 추적하는 김소원 연구원. 각자의 연구 방식도 성향도 다르지만, 두 사람을 같은 연구실로 이끈 출발점은 어려서부터 화학을 좋아하는 마음으로부터 시작되었다.</p>
+                <p class="ivm-lead">박테리아가 빛을 알아차리는 데 쓰는 작은 단백질 안에서, 빛을 흡수한 분자는 주변과 어떤 영향을 주고받을까. 김소원 연구원은 미리 모아 둔 계산 결과로 그 사이를 추정하는 방법을 써서 이 움직임을 더 효율적으로 계산한다. 양자 컴퓨터 연구로 출발했지만 화학 현상 자체를 보고 싶어 방향을 바꾼 그는, 고등학교 2학년 화학 수업에서 시작된 궁금증을 지금도 끈기 있게 따라가고 있다.</p>
                 <div class="ivm-flow">
                   <h3>현재 어떤 주제를 연구하고 있나요?</h3>
                   <p>빛을 받은 분자의 움직임을 더 효율적으로 계산하는 방법에 관심이 있습니다. 필요한 계산 결과를 미리 모아 두고, 그 사이의 값을 추정해 계산 부담을 줄이는 방식입니다. 여기서 중요한 질문은 어떤 데이터를 얼마나 모아야 믿을 수 있는 결과를 얻을 수 있느냐는 것입니다. 현재는 이 방법을 활용해 빛에 반응하는 단백질의 움직임을 연구하고 있습니다.</p>
@@ -640,31 +640,34 @@
 
           <div class="iv-person" data-person="soyeon" hidden>
             <article class="iv-page ivm">
-              <div class="ivm-hero ivm-empty">사진 준비 중</div>
+              <figure class="ivm-hero ivm-cover">
+                <img src="image/interview_soyeon_1.jpg" alt="세미나실 화면에 원뿔형 교차점 연구 내용을 띄워 놓고 연구원들 앞에서 발표하는 김소연 연구원">
+                <p class="ivm-lead">김소연 연구원은 빛을 받은 분자가 아주 짧은 순간 어떻게 움직이고 반응하는지, 특히 전자의 스핀과 양자역학적 위상이 그 움직임을 어떻게 바꾸는지 컴퓨터로 계산한다. 연구실에서도 새로운 분야였던 주제를 스스로 골라 길을 찾아 온 그는, 과학고 진학에 실패했을 때도 좋아하는 과학을 놓지 않았다. 이제는 서로 다른 분야를 잇는 질문 속에서 다음 연구의 출발점을 찾는다.</p>
+              </figure>
               <div class="ivm-top">
                 <h2 class="ivm-title">빛을 받은 분자 안에서는<br>어떤 일이 일어날까</h2>
                 <p class="ivm-name">KAIST 화학과 석박통합과정 연구원 김소연</p>
               </div>
               <div class="ivm-body">
-                <p class="ivm-lead">눈에 보이지 않는 짧은 순간을 이해하기 위해 두 연구자는 컴퓨터로 분자의 움직임을 계산한다. 분자와 전자의 상호작용 연구들을 연결하며 새로운 가능성을 찾는 김소연 연구원과, 작은 단백질 속 상호작용을 끈기 있게 추적하는 김소원 연구원. 각자의 연구 방식도 성향도 다르지만, 두 사람을 같은 연구실로 이끈 출발점은 어려서부터 화학을 좋아하는 마음으로부터 시작되었다.</p>
                 <div class="ivm-flow">
                   <h3>현재 어떤 주제를 연구하고 있나요?</h3>
                   <p>분자가 빛을 받은 뒤 어떻게 움직이고 반응하는지 연구합니다. 특히 전자의 스핀과 양자역학적 위상 효과가 분자의 움직임에 어떤 영향을 주는지 관심이 있습니다. 작은 분자라도 정밀하게 계산하려면 많은 시간이 필요하기 때문에, 계산 결과에 대한 정확도뿐만 아니라 연구에 사용할 수 있는 계산 자원을 함께 고려해야 합니다.</p>
                   <h3>석박사 통합과정 연구 주제를 정하게 된 과정이 궁금해요.</h3>
                   <p>CPRL에 처음에 들어왔을 때 교수님의 배려와 제안으로 여러 내용을 공부하며 무엇이 재미있는지 탐색할 시간이 있었습니다. 이후 제가 관심을 느낀 주제를 말씀드렸고, 교수님께서 도전해 보도록 해 주셨습니다. 새로운 분야였기 때문에 스스로 충분히 이해하고 연구 방향을 설명해야 한다는 책임도 컸습니다. 기존 논문들을 읽으며 아직 밝혀지지 않은 부분과 제가 할 수 있는 일을 찾는 데 상당한 시간이 걸렸습니다.</p>
+                  <h3>계산 결과가 예상대로 나오면 정말 기쁠 텐데, 혹시 그 순간 의심을 해보기도 하나요?</h3>
+                  <p>기쁘지만, 그 결과가 맞는지 의심하는 과정이 필요합니다. 의미 있는 결과값이라고 생각해 6개월 동안 교수님께 제 시뮬레이션 결과에 대해 설명했던 내용이 알고 보니 코드 오류에서 비롯된 것으로 드러난 경험도 있었습니다. 작은 부호 하나가 계산 결과를 크게 바꿀 수 있었던 상황이었는데, 결과가 보기 좋다는 이유만으로 섣불리 믿지 않고, 계산 과정과 해석을 확인해야 한다는 것을 배웠습니다.</p>
                 </div>
               </div>
               <p class="ivm-foot">스타브릿지 2.0</p>
             </article>
             <article class="iv-page ivm">
-              <div class="ivm-flow" style="padding-top: 14.5cqw;">
-                <h3>계산 결과가 예상대로 나오면 정말 기쁠 텐데, 혹시 그 순간 의심을 해보기도 하나요?</h3>
-                <p>기쁘지만, 그 결과가 맞는지 의심하는 과정이 필요합니다. 의미 있는 결과값이라고 생각해 6개월 동안 교수님께 제 시뮬레이션 결과에 대해 설명했던 내용이 알고 보니 코드 오류에서 비롯된 것으로 드러난 경험도 있었습니다. 작은 부호 하나가 계산 결과를 크게 바꿀 수 있었던 상황이었는데, 결과가 보기 좋다는 이유만으로 섣불리 믿지 않고, 계산 과정과 해석을 확인해야 한다는 것을 배웠습니다.</p>
+              <div class="ivm-flow">
+                <img class="ivm-inset" src="image/interview_soyeon_2.jpg" alt="창가 자리에서 무릎에 노트북을 올려 둔 채 흰 쥐 인형을 손바닥에 올려 보이며 미소 짓는 김소연 연구원">
                 <h3>지도교수님과는 어떤 관계로 연구하나요?</h3>
                 <p>이영민 교수님께서는 저희가 하고 있는 연구에 관해서는 동등한 연구자의 위치로서 제 주장을 합당한 근거를 들어 교수님을 설득해보라고 말씀해 주십니다. 논문 심사자가 물을 법한 질문을 미리 받는 느낌입니다. 힘들 때도 있지만, 제 연구를 다른 사람에게 설명하고 방어하는 훈련이 됩니다. 처음에는 당연히 교수님이 어려웠지만, 지금은 일상에서 편하게 이야기를 나누기도 하고, 시간이 지나면서 같은 문제를 함께 풀어가는 공동체라는 생각이 커졌습니다.</p>
                 <h3>AI는 연구에 어떻게 활용되고 있나요?</h3>
                 <p>정보가 많이 정리되어 있다는 것과 제가 그것을 이해했다는 것은 다릅니다. 인공지능을 사용하면서 그 차이를 더 고민하게 됐습니다. 연구자가 방향을 판단하지 못하면 그럴듯한 자료만 쌓일 수도 있습니다. 무엇을 질문하고 어떤 답을 받아들일지 결정하는 능력을 기르는 것이 중요하다고 생각합니다.</p>
-                <h3>연구가 잘 풀리지 않을 때 오는 스트레스를 어떻게 해결하시는 편인가요?</h3>
+                <h3 style="break-before: column; margin-top: 0;">연구가 잘 풀리지 않을 때 오는 스트레스를 어떻게 해결하시는 편인가요?</h3>
                 <p>기대했던 효과가 나오지 않았더라도, 왜 그런지 제대로 분석하면 다른 사람에게 의미 있는 지식이 될 수 있습니다. 원하는 결과가 나오지 않았던 연구라고 하더라도 그 과정에서 알게 된 방법과 결론이 다음 연구에 도움이 됩니다. 따라서 원하는 결과를 얻지 못했다는 이유만으로 그 과정의 가치를 모두 지울 필요는 없다고 생각합니다.</p>
                 <h3>기초 과학 연구 결과가 우리의 삶에 어떤 영향을 줄 수 있나요?</h3>
                 <p>저는 서로 다른 분야가 연결되는 가능성에도 관심이 있습니다. 도시의 구조에 따라 교통 흐름이 달라지는 문제와, 분자가 놓인 에너지 환경에 따라 움직임이 달라지는 문제에서 비슷한 접근을 떠올린 적이 있습니다. 분야가 다르더라도 사용하는 수학이나 문제 해결 방식에서 배울 점이 있을 수 있습니다. 다양한 사람과 대화하는 일이 연구의 새로운 출발점이 되기도 합니다.</p>
