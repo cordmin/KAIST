@@ -379,7 +379,7 @@
     let arrowTheta = Math.PI / 2, snap = null, snapK = 0;
     function updateCoin(dt, now) {
       stand += (standTarget - stand) * Math.min(1, dt * (standTarget ? 7 : 14));
-      if (stand > 0.2 && standTarget) spinA = ((spinA + dt * 2.6 * stand + Math.PI) % (2 * Math.PI)) - Math.PI;
+      if (stand > 0.2 && standTarget) spinA = ((spinA + dt * 7.8 * stand + Math.PI) % (2 * Math.PI)) - Math.PI;
       const k = ease(clamp(stand, 0, 1));
       const flatX = up ? Math.PI : 0;
       const tilt = flatX + (Math.PI / 2 - flatX) * k;
