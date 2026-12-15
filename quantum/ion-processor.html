@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>이온트랩 양자 프로세서 해부 | 양자 4차시 가상실험실</title>
 <style>
 :root{color-scheme:dark;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;--ink:#f4f1ea;--gold:#e2bd72}
@@ -21,7 +22,7 @@ button:focus-visible{outline:2px solid white;outline-offset:5px}
 @media(max-width:1000px){.steps{top:86px;grid-template-columns:repeat(2,minmax(140px,190px))}}
 @media(max-width:600px){.title{left:16px;top:18px}.title h1{font-size:1rem}.title small{font-size:.7rem}.steps{top:80px;grid-template-columns:repeat(2,145px)}}
 </style></head><body>
-<iframe role="tabpanel" id="screen" aria-labelledby="tab1" src="ion-hardware.html" title="원자와 레이저 탐구" allow="fullscreen"></iframe>
+<iframe role="tabpanel" id="screen" aria-labelledby="tab1" title="원자와 레이저 탐구" allow="fullscreen"></iframe>
 <div class="title"><small>양자 4차시 가상실험실</small><h1>이온트랩 양자 프로세서 해부</h1></div>
 <div class="steps" role="tablist" aria-label="탐구 선택">
 <button role="tab" id="tab1" aria-selected="true" aria-controls="screen"><span><b>1</b>원자와 레이저</span></button>
@@ -40,5 +41,7 @@ tabs.forEach((b,i)=>{
  b.onclick=()=>select(i);
  b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-i;select(next);tabs[next].focus()}};
 });
-if(location.hash==='#addition')select(1);else tabs[1].tabIndex=-1;
+function selectFromHash(){select(location.hash==='#addition'?1:0)}
+selectFromHash();
+addEventListener('hashchange',selectFromHash);
 </script></body></html>

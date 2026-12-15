@@ -1309,7 +1309,7 @@ window.presentationModalData.quantum = {
                 <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_ready.jpg')}" alt="진공 통 속 이온 7개를 모두 0으로 준비한 화면" style="object-fit:contain;background:#05060a"></div>
                   <h3 style="margin-top:22px;font-size:36px">진공 통 · 전극 · 준비</h3>
                   <p style="margin-top:10px;font-size:26px"><strong>원자 식히기</strong>로 떨림을 줄인 뒤, <strong>상태 준비하기</strong>로 모두 0에 맞춥니다.</p></figure>
-                <figure><div class="ps-ph"><img src="${getToolAsset('quantum_tools_2.jpg')}" alt="진공 통 속 금빛 전극 위 원자에 정밀 레이저를 조사하는 모습"></div>
+                <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_laser.jpg')}" alt="제어 레이저가 금도금 전극 사이에 떠 있는 이온 일곱 개에 닿는 화면" style="object-fit:contain;background:#05060a"></div>
                   <h3 style="margin-top:22px;font-size:36px">레이저 5μs · 10μs</h3>
                   <p style="margin-top:10px;font-size:26px"><strong>10μs</strong>는 0↔1 완전 뒤집기, 절반인 <strong>5μs</strong>는 0과 1의 중첩입니다.</p></figure>
                 <figure><div class="ps-ph"><img src="${getToolAsset('q4_lab_hw_measure.jpg')}" alt="확인용 빛을 비추어 카메라로 0과 1을 읽는 화면" style="object-fit:contain;background:#05060a"></div>

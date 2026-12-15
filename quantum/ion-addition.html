@@ -37,8 +37,8 @@ h1{position:absolute;top:96px;left:20px;right:20px;margin:0;text-align:center;po
 .ion-embedded #status{top:96px}.ion-embedded .sound{top:24px;right:24px}
 @media(max-width:1250px){#dock{gap:6px}.act,.ghost{font-size:12.5px;padding:9px 11px}}
 @media(max-width:1000px){.ion-embedded #status{top:145px;font-size:22px}}
-</style></head><body>
-<section id="stage" aria-label="원본 장치로 계산하는 이온트랩">
+</style><link rel="stylesheet" href="ion-model.css"></head><body>
+<section id="stage" aria-label="이온트랩으로 1 + 1 계산하기">
 <h1 id="status" aria-live="polite">3차원 장면을 불러오는 중</h1>
 <div id="labels"></div>
 <button class="sound" id="sound" type="button"></button><div id="dock"></div>
@@ -51,102 +51,16 @@ const N=3,GAP=1.1;
 const canvas=document.createElement('canvas');canvas.className='three';stage.prepend(canvas);
 let step=0,busy=false,readiness=0,angles=[0,0,0],active='',targets=[],generation=0,pulseStart=0,pulseTime=0,measured=false;
 try{
- const [T,{OrbitControls},{RoomEnvironment}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/environments/RoomEnvironment.js')]);
-        const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-        renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .75;
-        const scene = new T.Scene();
-        scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
-        const camera = new T.PerspectiveCamera(32, 1, .1, 100);
-        camera.position.set(4.8, 3.2, 16.5);
-        const controls = new OrbitControls(camera, canvas);
-        controls.target.set(0, .5, 0); controls.enableDamping = true; controls.enablePan = false; // 바라보는 점을 올려서 장면이 화면 가운데보다 조금 아래로 (위 제목 자리 비움)
-        controls.minDistance = 6; controls.maxDistance = 20;
-        scene.add(new T.HemisphereLight('#dfe6f2', '#1a1712', .6));
-        const key = new T.DirectionalLight('#ffffff', 1.6); key.position.set(4, 6, 5); scene.add(key);
-        const mesh = (geo, mat, x = 0, y = 0, z = 0, parent = scene) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
-        const steel = new T.MeshPhysicalMaterial({ color: '#8f949c', metalness: 1, roughness: .38, side: T.DoubleSide });
-        const darkSteel = new T.MeshPhysicalMaterial({ color: '#5c6169', metalness: 1, roughness: .45 });
-        const gold = new T.MeshPhysicalMaterial({ color: '#b8903f', metalness: 1, roughness: .4 }) // 빛 번짐에 금색이 하얗게 날아가지 않게 조금 어둡고 덜 반짝이게;
-        const ceramic = new T.MeshPhysicalMaterial({ color: '#bdb6a8', roughness: .85 });
-        const black = new T.MeshPhysicalMaterial({ color: '#16171b', roughness: .5, metalness: .4 });
-        // 진공 통: 앞쪽 절반을 잘라 속이 보이게 한 쇠 통 + 바닥판 + 위 테두리와 볼트
-        const R = 3.1, H = 3;
-        mesh(new T.CylinderGeometry(R, R, H, 96, 1, true, Math.PI / 2, Math.PI), steel);
-        mesh(new T.CylinderGeometry(R + .25, R + .25, .2, 96), steel, 0, -H / 2 - .1);
-        for (const y of [H / 2, -H / 2 + .02]) {
-          const ring = mesh(new T.TorusGeometry(R + .05, .09, 16, 120, Math.PI), steel, 0, y); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI;
-        }
-        for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; mesh(new T.CylinderGeometry(.07, .07, .12, 6), darkSteel, Math.cos(a) * (R + .05), H / 2 + .09, Math.sin(a) * (R + .05)); }
-        // 이온 덫: 금빛 칼날 전극 4장이 X자로 원자 줄을 감쌈 + 양 끝 도자기 받침
-        for (const a of [1, 3, 5, 7].map(k => k * Math.PI / 4)) {
-          const b = mesh(new T.BoxGeometry(3.4, .5, .05), gold, 0, Math.cos(a) * .42, Math.sin(a) * .42); b.rotation.x = a;
-        }
-        for (const x of [-1.85, 1.85]) {
-          for (const y of [.37, -.37]) mesh(new T.BoxGeometry(.22, .5, 1.25), ceramic, x, y, 0); // 가운데 틈 = 확인용 빛이 지나가는 길
-          mesh(new T.CylinderGeometry(.08, .08, H / 2 - .62, 16), ceramic, x, -(H / 2 + .62) / 2, 0);
-        }
-        // 원자 7개: 작은 흰 공 + 번지는 빛
-        const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.3, 'rgba(170,205,255,.85)'); r.addColorStop(1, 'rgba(90,150,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-        const ions = Array.from({ length: N }, (_, i) => {
-          const x = (i - (N - 1) / 2) * GAP;
-          const core = mesh(new T.SphereGeometry(.06, 24, 16), new T.MeshBasicMaterial({ color: '#ffffff' }), x);
-          const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .5 }));
-          glow.position.set(x, 0, 0); glow.scale.setScalar(.22); scene.add(glow);
-          const d = document.createElement('button'); d.type = 'button'; d.className = 'dig3'; labels.appendChild(d);
-          return { x, core, glow, d, th: Math.random() < .5 ? 0 : Math.PI, ph: Math.random() * 6, target: .22, op: .5 }; // th: 원자마다 상태 각도 (0 = 0 상태, π = 1 상태, 그 사이 = 중첩)
-        });
-        // 상태를 바꾸는 레이저: 앞쪽 장치에서 원자마다 한 줄씩
-        const beamMat = (color, op) => new T.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false });
-        const gate = new T.Group(); gate.visible = false; scene.add(gate);
-        const along = (m) => { m.rotation.x = Math.PI / 2; return m; }; // 원기둥을 앞뒤(z) 방향으로 눕힘
-        // 원자마다 한 줄씩 따로 켤 수 있음 (계산 넣기에서는 고른 원자만 콕 쏨)
-        const beam = (o, parent, thin, wide) => { const g = new T.Group(); parent.add(g); along(mesh(new T.CylinderGeometry(.018, .018, 6.6, 8), beamMat(thin, .9), o.x, 0, .3, g)); along(mesh(new T.CylinderGeometry(.06, .06, 6.6, 12), beamMat(wide, .25), o.x, 0, .3, g)); return g; }; // 원자를 지나 뒤 벽까지
-        const ionBeam = ions.map(o => beam(o, gate, '#cfe2ff', '#4f8cff'));
-        // 원자끼리 영향을 주는 레이저(주황): 여러 원자에 동시에 쏘아 함께 흔듦
-        const pairArm = new T.Group(); pairArm.visible = false; scene.add(pairArm);
-        const pairBeam = ions.map(o => beam(o, pairArm, '#ffe0c2', '#ff8a3d'));
-        // 함께 흔들린 원자들을 잇는 빛 줄 (얽힘: 이제 원자 하나씩 따로 말할 수 없음)
-        const QI = [0, 1, 2], link = mesh(new T.CylinderGeometry(.012, .012, ions[2].x - ions[0].x, 8), beamMat('#ffb36b', .7), (ions[0].x + ions[2].x) / 2, 0, 0);
-        link.rotation.z = Math.PI / 2; link.visible = false;
-        mesh(new T.BoxGeometry(2.3, .3, .35), black, 0, 0, 3.8);
-        ions.forEach(o => along(mesh(new T.CylinderGeometry(.05, .05, .05, 16), new T.MeshBasicMaterial({ color: '#6aa8ff' }), o.x, 0, 3.58)));
-        // 확인용 빛: 왼쪽 장치에서 원자 줄을 따라 곧게 지나가 7개를 모두 비춤 (도자기 받침의 틈으로 지나감)
-        const probe = new T.Group(); probe.visible = false; scene.add(probe);
-        // 원자를 식히는 보라색 레이저: 앞왼쪽에서 비스듬히(약간 아래에서 위로) 들어와 원자 줄 전체를 넓게 덮음
-        // 비스듬히 넣어야 좌우·위아래·앞뒤 세 방향 떨림이 모두 줄어듦
-        const coolArm = new T.Group(); coolArm.rotation.set(0, Math.PI / 4, .12); scene.add(coolArm);
-        const cool = new T.Group(); cool.visible = false; coolArm.add(cool);
-        // 장치 쪽은 가늘고, 원자 쪽으로 갈수록 넓어져 원자 7개를 모두 덮음 (원기둥을 눕히면 위쪽 끝이 장치 쪽)
-        for (const [r0, r1, c, op] of [[.05, .05, '#e6dcff', .55], [.22, .85, '#9d7bff', .1]]) mesh(new T.CylinderGeometry(r0, r1, 6.4, 24), beamMat(c, op), -.2, 0, 0, cool).rotation.z = Math.PI / 2;
-        mesh(new T.BoxGeometry(.8, .6, .6), black, -3.8, 0, 0, coolArm); // 통 바로 바깥
-        for (const [r, c, op] of [[.02, '#ffffff', .8], [.06, '#dfe8ff', .1]]) { const m = mesh(new T.CylinderGeometry(r, r, 7.9, 12), beamMat(c, op), -1.05, 0, 0, probe); m.rotation.z = Math.PI / 2; }
-        const dev = new T.Group(); scene.add(dev); // 확인용 빛 장치는 늘 보이게
-        mesh(new T.BoxGeometry(.8, .7, .7), black, -5.4, 0, 0, dev);
-        mesh(new T.CylinderGeometry(.16, .16, 1.95, 24), steel, -4.05, 0, 0, dev).rotation.z = Math.PI / 2;
-        // 위에서 원자를 내려다보는 카메라
-        mesh(new T.CylinderGeometry(.42, .42, 1.1, 32), black, 0, H / 2 + .75, 0);
-        mesh(new T.CylinderGeometry(.3, .3, .06, 32), new T.MeshPhysicalMaterial({ color: '#3a6ea8', metalness: .2, roughness: .05, clearcoat: 1 }), 0, H / 2 + .19, 0);
-        // 이름표 (3D 위치를 따라다님)
-        const tag = (str, x, y, z, left) => { const e = document.createElement('span'); e.className = left ? 'lab3 left' : 'lab3'; e.textContent = str; labels.appendChild(e); return { e, p: new T.Vector3(x, y, z) }; };
-        const tags = [tag('카메라', .5, H / 2 + .75, 0, true), tag('확인용 빛', -5.4, .62, 0), tag('식히는 레이저', -2.67, -.95, 2.67), tag('레이저', 0, -.32, 3.8), tag('금빛 전극', 1.45, .72, 0), tag('진공 통', -2.4, H / 2 + .45, -1.6)];
-
+ const {createIonModel}=await import('./ion-model.js');
+ const {readout,ions,gate,ionBeam,pairArm,pairBeam,link,cool,probe,update,draw,place}=
+  await createIonModel(stage,canvas,labels,N,GAP);
  // 한 번에 한 과정만 진행한다.
  const screen=document.createElement('div');screen.className='cam3';screen.hidden=true;
  screen.innerHTML=`<small>카메라 화면</small><div>${'<i></i>'.repeat(N)}</div>`;
  labels.append(screen);
  const camDots=[...screen.querySelectorAll('i')];
- const capturePoint=new T.Vector3(.75,H/2+1.15,0);
  const COOL_C=['#9d7bff','#e6dcff'],PREP_C=['#4fd1e8','#d9f7ff'];
  const tintCool=c=>cool.children.forEach((m,idx)=>m.material.color.set(idx?c[0]:c[1]));
- // 확인용 빛 측정 시 1인 원자가 사방으로 내보내는 빛 물결
- const ringTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(160,200,255,0)');r.addColorStop(.62,'rgba(160,200,255,.05)');r.addColorStop(.82,'rgba(225,238,255,.9)');r.addColorStop(1,'rgba(160,200,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
- const waves=[];
- function emitWave(o){
-  const s=new T.Sprite(new T.SpriteMaterial({map:ringTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
-  s.position.copy(o.core.position);scene.add(s);
-  waves.push({s,t0:performance.now(),dur:1000});
- }
  // 하단 바: 상태 구슬판 + 6단계 버튼 + 처음으로 (원자와 레이저 탭과 동일 구조)
  const board=document.createElement('div');board.className='qstate';
  board.title='구슬 높이는 상태를 나타내는 모형이며 실제 원자의 위치가 아닙니다.';
@@ -170,7 +84,7 @@ try{
  function clearBeams(){active='';targets=[];linkSpan=null;gate.visible=pairArm.visible=cool.visible=probe.visible=link.visible=false}
  function reset(){
   generation++;busy=false;step=0;readiness=0;measured=false;shaking=false;amp=.08;
-  while(waves.length){scene.remove(waves.pop().s)}
+  readout();
   screen.hidden=true;camDots.forEach(d=>d.className='');clearBeams();
   angles=[0,1,0].map(()=>Math.random()<.5?0:Math.PI);
   render();
@@ -230,14 +144,13 @@ try{
    if(!await light('pair',[0],440,()=>{},{shakeAfter:false}))return;
    setBits([1,0,1]);
   }else{
-   const id=generation;
    $('status').textContent='확인용 빛을 비추면 1 상태 원자만 빛을 내요';
    active='measure';targets=[0,1,2];sfx.rise();
    // 1) 먼저 확인용 빛만 원자 줄을 가로질러 비춤
    if(!await pause(400))return;
    // 2) 확인용 빛을 받은 1 상태 원자만 밝아지며 사방으로 빛 물결을 내보냄
    screenBits=[1,0,1];measured=true;
-   for(let r=0;r<11;r++)ions.forEach((o,i)=>{if(screenBits[i])setTimeout(()=>{if(id===generation)emitWave(o)},r*100)});
+   readout(screenBits);
    if(!await pause(1100))return;
    // 3) 원자가 낸 빛이 카메라 화면에 밝은 점·어두운 점으로 찍힘
    camDots.forEach((d,i)=>d.className=screenBits[i]?'on':'');
@@ -254,7 +167,7 @@ try{
  function render(){
   $('status').textContent=[
    '원자 세 개가 떨고 있어요. 먼저 식혀 주세요',
-   '원자가 멈췄어요. 이제 상태를 0으로 맞춰 보세요',
+   '원자의 떨림이 줄었어요. 이제 상태를 0으로 맞춰 보세요',
    '모두 0 상태예요. 이제 1 + 1을 넣어 보세요',
    '왼쪽과 가운데에 1을 넣었어요',
    '둘 다 1이므로 받아올림은 1이에요',
@@ -263,30 +176,24 @@ try{
   ][step];
   renderButtons();
  }
- function place(el,p,x,w,h){const v=p.clone().project(camera);el.style.left=`${Math.round(x+(v.x+1)/2*w)}px`;el.style.top=`${Math.round((1-v.y)/2*h)}px`}
- function drawView(now,x,w,h){
-  camera.aspect=w/h;camera.zoom=1.12;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ function drawView(now){
+  update(now);
   const wx=shaking?Math.sin(now/60)*.045:0,wy=shaking?Math.cos(now/60)*.022:0;
   ions.forEach((o,i)=>{
-   o.core.position.set(o.x+Math.sin(now/47+o.ph)*amp+wx,Math.sin(now/61+o.ph)*amp+wy,Math.cos(now/53+o.ph)*amp);o.glow.position.copy(o.core.position);
-   const targetS=measured?(screenBits[i]?.5:.08):.23,targetOp=measured?(screenBits[i]?.92:.15):.5;
+   o.core.position.set(o.x+Math.sin(now/47+o.ph)*amp+wx,Math.sin(now/61+o.ph)*amp*.61+wy,Math.cos(now/53+o.ph)*amp);o.glow.position.copy(o.core.position);
+   const targetS=measured?(screenBits[i]?.38:.08):.23,targetOp=measured?(screenBits[i]?.92:.15):.5;
    o.glow.scale.setScalar(o.glow.scale.x+(targetS-o.glow.scale.x)*.2);
    o.glow.material.opacity+=(targetOp-o.glow.material.opacity)*.2;
    const name=i===0?'더할 수':i===1?(step>=5?'자리 답':'더할 수'):'받아올림';
    const label=`<small>${name}</small><b>${readiness<2?'?':word(angles[i])}</b>`;
    if(o.d.innerHTML!==label)o.d.innerHTML=label;
    o.d.disabled=true;o.d.classList.toggle('excluded',step===6&&i===0);
-   place(o.d,new T.Vector3(o.x,-.43,0),x,w,h);
+   place(o.d,o.x,-.51);
    const p=p1(angles[i]),moving=active==='gate'||active==='cool'||active==='prepare',both=!moving&&p>.02&&p<.98;
    const [bead,other]=energyTracks[i].children;
    bead.style.transform=`translateY(${both?0:(1-p)*26}px)`;
    bead.style.opacity=both?String(p):'1';other.style.opacity=both?String(1-p):'0';
   });
-  for(let i=waves.length-1;i>=0;i--){
-   const w=waves[i],k=(now-w.t0)/w.dur;
-   if(k>=1){scene.remove(w.s);waves.splice(i,1);continue}
-   w.s.scale.setScalar(.15+2.1*k);w.s.material.opacity=1-k;
-  }
   gate.visible=active==='gate';ionBeam.forEach((g,i)=>g.visible=targets.includes(i));
   pairArm.visible=active==='pair';pairBeam.forEach((g,i)=>g.visible=targets.includes(i));
   if(linkSpan){
@@ -296,19 +203,15 @@ try{
    link.visible=true;
   }else link.visible=false;
   cool.visible=active==='cool'||active==='prepare';probe.visible=active==='measure';
-  tags.forEach(t=>{t.e.hidden=false;place(t.e,t.p,x,w,h)});
-  renderer.setViewport(x,0,w,h);renderer.setScissor(x,0,w,h);renderer.render(scene,camera);
+  draw();
  }
- function size(){renderer.setSize(stage.clientWidth,stage.clientHeight,false)}size();new ResizeObserver(size).observe(stage);
- renderer.setScissorTest(true);
  let running=true;
- function loop(now){if(!running)return;const w=stage.clientWidth,h=stage.clientHeight;controls.update();
-  renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.clear();
-  drawView(now,0,w,h);
-  if(!screen.hidden)place(screen,capturePoint,0,w,h);
+ function loop(now){
+  if(!running)return;
+  drawView(now);
   requestAnimationFrame(loop);
  }
  requestAnimationFrame(loop);reset();
- addEventListener('pagehide',()=>{running=false;generation++;renderer.dispose();controls.dispose()});
+ addEventListener('pagehide',()=>{running=false;generation++});
 }catch(error){console.error('이온트랩 장면 초기화 실패:',error);$('status').textContent='3차원 장면을 열 수 없어요. 연결을 확인해 주세요.'}
 </script></body></html>
