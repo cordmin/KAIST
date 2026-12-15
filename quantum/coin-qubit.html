@@ -126,7 +126,7 @@
         <li><i></i>100번 측정</li>
         <li><i></i>비율 확인</li>
       </ol>
-      <div class="tags" id="tags"><span id="tag-coin">도는 동전</span><span>큐비트 상태를 나타낸 구</span><span class="zero">0 · 앞면</span><span class="one">1 · 뒷면</span></div>
+      <div class="tags" id="tags"><span id="tag-coin">도는 동전</span><span>큐비트 지구본</span><span class="zero">0 · 앞면</span><span class="one">1 · 뒷면</span></div>
       <div class="key" aria-label="모형 읽는 법">
         <div><i style="--c:#e2bd72"></i><span><b>북극</b>0 · 동전 앞면</span></div>
         <div><i style="--c:#8fb3e8"></i><span><b>남극</b>1 · 동전 뒷면</span></div>
@@ -173,6 +173,7 @@
       </div>
     </aside>
   </div>
+
 
 
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
@@ -272,7 +273,7 @@
     let THREE, renderer, scene, camera, controls, composer, glowTex;
     let angleArc, coinPivot, coin, globe, arrow, arrowTip, poleN, poleS, flashN, flashS;
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const COIN_X = -2.52, GLOBE_X = 2.46, GLOBE_Y = 1.94, R = 1.3;
+    const COIN_X = -2.52, GLOBE_X = 2.46, GLOBE_Y = 1.79, R = 1.3;
     const sprite = (color, scale = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(scale); scene.add(s); return s; };
     function glowTexture() {
       const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -293,8 +294,8 @@
     import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     async function createCoin() {
       const [model, hdr] = await Promise.all([
-        new GLTFLoader().loadAsync(new URL('../assets/models/coin-qubit.glb', import.meta.url).href),
-        new EXRLoader().loadAsync(new URL('../assets/models/ion-studio.exr', import.meta.url).href),
+        new GLTFLoader().loadAsync(new URL('../assets/models/coin-qubit.glb?v=20261215d',import.meta.url).href),
+        new EXRLoader().loadAsync(new URL('../assets/models/ion-studio.exr',import.meta.url).href),
       ]);
       const pm = new THREE.PMREMGenerator(renderer);
       scene.environment = pm.fromEquirectangular(hdr).texture;
@@ -318,11 +319,8 @@
       });
       sets.forEach((bins, i) => {
         for (const [mat, parts] of bins) {
-          mat.envMapIntensity = i ? 0.78 : 1.1;
-          if (i && mat.metalness > 0.6) {
-            mat.roughness = 0.405;
-            mat.metalness = 0.72;
-          }
+          mat.envMapIntensity = i ? .89 : .7;
+
           const mesh = new THREE.Mesh(mergeGeometries(parts), mat);
           (i ? coin : scene).add(mesh);
         }
@@ -336,42 +334,135 @@
       shadow.name = 'shadow';
       scene.add(shadow);
     }
-    function ring(radius, color, opacity, rotX = Math.PI / 2, y = 0) {
-      const pts = Array.from({ length: 97 }, (_, i) => { const a = i / 96 * Math.PI * 2; return V(Math.cos(a) * radius, Math.sin(a) * radius, 0); });
-      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
-      l.rotation.x = rotX; l.position.y = y; globe.add(l); return l;
-    }
-    function createGlobe() {
-      globe = new THREE.Group(); globe.position.set(GLOBE_X, GLOBE_Y, 0); scene.add(globe);
-      globe.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), new THREE.MeshPhysicalMaterial({ color:'#70829a', transparent: true, opacity: .142, roughness: .1, metalness: 0, clearcoat: .3, depthWrite: false })));
-      ring(R, '#ffe3ab', .84);                                                   // 적도
-      for (const lat of [-60, -30, 30, 60]) { const a = lat * Math.PI / 180; ring(R * Math.cos(a), '#f4f1ea', .14, Math.PI / 2, R * Math.sin(a)); }
-      for (let k = 0; k < 6; k++) { const m = ring(R, '#f4f1ea', .28, 0); m.rotation.y = k * Math.PI / 6; }
-      const axis = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, R * 2, 8), new THREE.MeshBasicMaterial({ color: '#f4f1ea', transparent: true, opacity: .35 }));
+    async function createGlobe() {
+      globe = new THREE.Group();
+      globe.position.set(GLOBE_X, GLOBE_Y, 0);
+      scene.add(globe);
+
+      // Natural Earth 1:50m Land (public domain), https://www.naturalearthdata.com/
+      const earthMap = await new THREE.TextureLoader().loadAsync(
+        new URL('../assets/models/coin-earth.jpg', import.meta.url).href,
+      );
+      earthMap.colorSpace = THREE.SRGBColorSpace;
+      earthMap.anisotropy = 4;
+      const earth = new THREE.Mesh(
+        new THREE.SphereGeometry(R, 128, 80),
+        new THREE.MeshPhysicalMaterial({
+          map: earthMap,
+          roughness: 0.44,
+          envMapIntensity: 0.38,
+          clearcoat: 0.46,
+          clearcoatRoughness: 0.22,
+          transparent: true,
+          opacity: 0.54,
+          depthWrite: false,
+        }),
+      );
+      earth.rotation.y = -Math.PI * 1.12;
+      earth.renderOrder = 11;
+      globe.add(earth);
+      // 뒷면 지도, 내부 화살표, 앞면 지도를 순서대로 그린다.
+      const rear = new THREE.Mesh(
+        earth.geometry,
+        new THREE.MeshBasicMaterial({
+          map: earthMap,
+          side: THREE.BackSide,
+          transparent: true,
+          opacity: 0.12,
+          depthWrite: false,
+        }),
+      );
+      rear.rotation.copy(earth.rotation);
+      rear.renderOrder = 1;
+      globe.add(rear);
+      const edge = new THREE.Mesh(
+        earth.geometry,
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          vertexShader:
+            'varying float rim;void main(){vec4 v=modelViewMatrix*vec4(position,1.);rim=pow(1.-clamp(dot(normalize(normalMatrix*normal),normalize(-v.xyz)),0.,1.),3.);gl_Position=projectionMatrix*v;}',
+          fragmentShader: 'varying float rim;void main(){gl_FragColor=vec4(.65,.85,.96,.39*rim);}',
+        }),
+      );
+      edge.renderOrder = 12;
+      globe.add(edge);
+      const axis = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.012, 0.012, R * 2, 8),
+        new THREE.MeshBasicMaterial({ color: '#f4f1ea', transparent: true, opacity: 0.35 }),
+      );
       globe.add(axis);
-      const pole = (y, color) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.11, 24, 16), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .9 })); m.position.y = y; globe.add(m); return m; };
-      poleN = pole(R, '#e2bd72'); poleS = pole(-R, '#8fb3e8');
-      flashN = sprite('#ffd98a', 1.6); flashS = sprite('#a9c8ff', 1.6);
+      const pole = (y, color) => {
+        const m = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 24, 16),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9 }),
+        );
+        m.position.y = y;
+        globe.add(m);
+        return m;
+      };
+      poleN = pole(R, '#e2bd72');
+      poleS = pole(-R, '#8fb3e8');
+      flashN = sprite('#ffd98a', 1.6);
+      flashS = sprite('#a9c8ff', 1.6);
       // 화살표 (가운데에서 표면까지)
 
       const guide = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, R, 0)]),
-        new THREE.LineDashedMaterial({ color: 0xffd384, dashSize: 0.064, gapSize: 0.045 }),
+        new THREE.LineDashedMaterial({ color: 0xffcf80, dashSize: 0.064, gapSize: 0.045 }),
       );
       guide.computeLineDistances();
       globe.add(guide);
       angleArc = new THREE.Mesh(
-        new THREE.RingGeometry(0.475, 0.498, 120, 1, Math.PI / 2, Math.PI),
-        new THREE.MeshBasicMaterial({ color: 0xffca72, side: THREE.DoubleSide }),
+        new THREE.RingGeometry(0.467, 0.498, 120, 1, Math.PI / 2, Math.PI),
+        new THREE.MeshBasicMaterial({ color: 0xffb33b, side: THREE.DoubleSide }),
       );
       angleArc.rotation.y = Math.PI;
       globe.add(angleArc);
-      arrow = new THREE.Group(); globe.add(arrow);
-      const mat = new THREE.MeshStandardMaterial({ color: '#f4f1ea', emissive: '#f4f1ea', emissiveIntensity: .35, metalness: .2, roughness: .4 });
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, R - .22, 16), mat); shaft.position.y = (R - .22) / 2; arrow.add(shaft);
-      const head = new THREE.Mesh(new THREE.ConeGeometry(.1, .24, 24), mat); head.position.y = R - .12; arrow.add(head);
-      arrow.add(new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), mat));
-      arrowTip = sprite('#fff2cf', .45);
+      arrow = new THREE.Group();
+      globe.add(arrow);
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#f4f1ea',
+        emissive: '#f4f1ea',
+        emissiveIntensity: 1.25,
+        metalness: 0.2,
+        roughness: 0.4,
+      });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, R - 0.22, 16), mat);
+      shaft.position.y = (R - 0.22) / 2;
+      arrow.add(shaft);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 24), mat);
+      head.position.y = R - 0.12;
+      arrow.add(head);
+      arrow.add(new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), mat));
+      arrowTip = sprite('#fff2cf', 0.45);
+      for (const [i, part] of [axis, guide, angleArc, arrow, poleN, poleS].entries())
+        part.traverse((o) => {
+          if (!o.material) return;
+          o.material.transparent = true;
+          o.material.depthTest = false;
+          o.material.depthWrite = false;
+          o.renderOrder = i < 4 ? 5 + i : 13 + i;
+        });
+      for (const s of [flashN, flashS, arrowTip]) {
+        s.material.depthTest = false;
+        s.renderOrder = 20;
+      }
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, 60),
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          vertexShader:
+            'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
+          fragmentShader:
+            'varying vec3 wp;void main(){float d=length(wp.xz*vec2(.6,1.));float shade=1.-.92*exp(-2.*pow(length(wp.xz-vec2(2.46,0.)),2.));gl_FragColor=vec4(vec3(.062,.057,.05)*shade,1.-smoothstep(.3,5.,d));}',
+        }),
+      );
+      floor.position.y = -0.005;
+      floor.rotation.x = -Math.PI / 2;
+      floor.renderOrder = -2;
+      scene.add(floor);
     }
 
     // 동전 자세: stand 0 = 누움, 1 = 섬. up = 누웠을 때 위로 오는 면 (0 앞면 / 1 뒷면)
@@ -384,7 +475,7 @@
       const flatX = up ? Math.PI : 0;
       const tilt = flatX + (Math.PI / 2 - flatX) * k;
       coin.rotation.set(tilt, 0, 0);
-      coin.position.y = 1.069 * Math.abs(Math.sin(tilt)) + 0.126 * Math.abs(Math.cos(tilt)) + flipPulse * 0.2;
+      coin.position.y = 1.065 * Math.abs(Math.sin(tilt)) + 0.076 * Math.abs(Math.cos(tilt)) + flipPulse * 0.2;
       coinPivot.rotation.y = spinA * k;
       flipPulse = Math.max(0, flipPulse - dt * 6);
       const sh = scene.getObjectByName('shadow');
@@ -435,8 +526,8 @@
 
 
     const TAGS = [
-      [COIN_X, -0.98, 1.1],
-      [GLOBE_X, -0.98, 1.1],
+      [COIN_X, -0.54, 1.1],
+      [GLOBE_X, -0.54, 1.1],
       [GLOBE_X, GLOBE_Y + R, 0],
       [GLOBE_X, GLOBE_Y - R, 0],
     ];
@@ -485,7 +576,7 @@
           import('three/addons/postprocessing/OutputPass.js')]);
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
         renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .91;
         scene = new THREE.Scene(); scene.background = backgroundTexture();
 
         camera = new THREE.PerspectiveCamera(40, 1, .05, 100);
@@ -495,7 +586,7 @@
         const key = new THREE.DirectionalLight('#ffffff', 1.4); key.position.set(-3, 6, 4); scene.add(key);
         const rimL = new THREE.DirectionalLight('#9fb4ff', .5); rimL.position.set(-5, 2, -4); scene.add(rimL);
         glowTex = glowTexture();
-        await createCoin(); createGlobe();
+        await createCoin(); await createGlobe();
         composer = new EffectComposer(renderer,new THREE.WebGLRenderTarget(canvas.clientWidth,canvas.clientHeight,{type:THREE.HalfFloatType,samples:4}));
         composer.addPass(new RenderPass(scene, camera));
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), .16, .23, 2.2));
