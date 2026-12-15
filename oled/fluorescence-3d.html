@@ -102,7 +102,14 @@
       .pick-label { position: static; margin-bottom: 9px; }
       .steps { font-size: .78rem; } .steps li + li::before { width: 14px; margin: 0 .4rem; }
     }
-  </style>
+  .zoom{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none}
+.caption{position:absolute;top:13%;width:46%;text-align:center;font-size:clamp(13px,1.6vh,22px);color:#dfded8;pointer-events:none}
+.caption b{color:#e7c582;margin-right:12px}.macro{left:1%}.micro{right:4%}
+.stage .key{background:none;border:0;box-shadow:none;backdrop-filter:none}
+@media(max-height:850px){.caption{top:13%}.stage .key{display:none}}
+@media(max-width:950px){.caption{font-size:11px;top:13%}.caption b{display:block}}
+
+</style>
 </head>
 <body>
   <div class="app">
@@ -127,7 +134,7 @@
         <div><i style="--c:#5aa9ff"></i>파랑 · 형광으로 내보내는 빛</div>
         <p>눈에 안 보이는 에너지를 색으로 나타냈어요.<br>실제 원자의 색이 변하는 것은 아니에요.</p>
       </div>
-      <div class="dock">
+      <svg class="zoom" aria-hidden="true"></svg><div class="caption macro"><b>광학 장치</b>광원과 석영 시료 용기</div><div class="caption micro"><b>용액 속 분자 하나를 확대했어요</b></div><div class="dock">
         <div class="pick">
           <div class="pick-label">쬐어줄 빛 <b id="light-name">자외선 365 nm</b></div>
           <div class="chips" id="chips" role="radiogroup" aria-label="빛의 색깔"></div>
@@ -157,6 +164,7 @@
       </div>
     </aside>
   </div>
+
 
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
   <script type="module">
@@ -254,8 +262,8 @@
       excited: '전자가 빛에너지를 받아 위층으로 뛰어올랐어요',
       heat: '분자가 떨면서 에너지를 조금 열로 잃어요',
       fluor: '남은 에너지를 빛으로 내보내며 바닥으로 내려와요',
-      done: '받은 에너지 100 중 25는 열, 75는 형광빛이 되었어요',
-      passed: '이 분자는 자외선만 흡수해요. 이 빛은 그냥 지나가요'
+      done: '이 모형에서 받은 에너지 100 중 25는 열, 75는 형광빛이 되었어요',
+      passed: '이 모형에서는 365 nm 빛만 흡수해요. 이 빛은 그냥 지나가요'
     };
     let stepKey = '';
     function setStep(key) {
@@ -370,25 +378,157 @@
     }
 
     // 공-막대 분자 모형: 탄소(짙은 회색) 6개, 수소(흰색) 6개, 이중 결합은 막대 두 개
-    function createMolecule() {
-      molecule = new THREE.Group(); scene.add(molecule);
-      const sphere = r => new THREE.SphereGeometry(r, 48, 32);
-      const addAtom = (p, r, color) => {
-        const mat = new THREE.MeshPhysicalMaterial({ color, roughness: .3, metalness: 0, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: .6 });
-        const mesh = new THREE.Mesh(sphere(r), mat); mesh.position.copy(p); molecule.add(mesh);
-        atoms.push({ mesh, mat, base: p.clone(), seed: atoms.length * 1.7 });
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+    let rig, liquid, model, bench, fixed;
+    async function loadOptics() {
+      const [file, env] = await Promise.all([
+        new GLTFLoader().loadAsync(new URL('../assets/models/fluorescence.glb', import.meta.url).href),
+        new EXRLoader().loadAsync(new URL('../assets/models/ion-studio.exr', import.meta.url).href),
+      ]);
+      model = file.scene;
+      rig = new THREE.Group();
+      bench = new THREE.Scene();
+      fixed = camera.clone();
+      bench.add(fixed);
+      bench.background = scene.background;
+      scene.background = null;
+      const gen = new THREE.PMREMGenerator(renderer);
+      bench.environment = scene.environment = gen.fromEquirectangular(env).texture;
+      env.dispose();
+      gen.dispose();
+      const bins = new Map();
+      model.updateMatrixWorld();
+      model.traverse((o) => {
+        if (!o.isMesh || /^(Atom|Bond)/.test(o.name)) return;
+        const mat = o.material;
+        if (o.name === 'Lens') lensMat = mat;
+        if (o.name === 'Solution') liquid = mat;
+        if (mat.transparent) {
+          mat.depthWrite = false;
+          mat.side = THREE.FrontSide;
+          mat.roughness = 0.18;
+          mat.color.multiplyScalar(0.45);
+          mat.envMapIntensity = 0.38;
+          if (mat.name === '석영') mat.opacity = 0.145;
+          if (mat.name === '유리 모서리') {
+            mat.emissive.setRGB(0.32, 0.44, 0.55);
+            mat.opacity = 0.65;
+          }
+        }
+        if (!bins.has(mat)) bins.set(mat, []);
+        bins.get(mat).push(o.geometry.clone().applyMatrix4(o.matrixWorld));
+      });
+      for (const [mat, geos] of bins) {
+        const obj = new THREE.Mesh(mergeGeometries(geos), mat);
+        rig.add(obj);
+        mat.envMapIntensity = 0.82;
+      }
+      const rim = new THREE.DirectionalLight(0xe0ecff, 2.1);
+      rim.position.set(-4, 4, -3);
+      scene.add(rim);
+      const fill = new THREE.DirectionalLight(0xffebce, 0.72);
+      fill.position.set(-4, 1, 4);
+      scene.add(fill);
+      for (const child of scene.children) if (child.isLight) bench.add(child.clone());
+      fixed.add(rig);
+      rig.rotation.set(0.285, 0.038, -0.077);
+    }
+    function layout() {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight,
+        a = w / h;
+      camera.clearViewOffset();
+      camera.aspect = a;
+      const d = Math.max(10.6, 18.1 / a);
+      controls.minDistance = d * 0.96;
+      controls.maxDistance = d * 1.6;
+      controls.target.set(0, 0, 0);
+      camera.position.set(3.55, 3.42, 10).setLength(d);
+      controls.update();
+      camera.setViewOffset(w, h, -0.232 * w, -0.008 * h, w, h);
+      fixed.copy(camera, false);
+      rig.scale.setScalar(Math.min(a * 0.454, 0.82));
+      rig.position.set(-0.468 * a * 7.28, 0.13, -10);
+      fixed.updateMatrixWorld(true);
+      // 용액 중심에서 확대 원까지 두 접선을 그린다.
+      const project = (p) => {
+        p.project(fixed);
+        return [((1 + p.x) * w) / 2, ((1 - p.y) * h) / 2];
       };
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; addAtom(new THREE.Vector3(Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0), .3, '#4a505a'); }
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; addAtom(new THREE.Vector3(Math.cos(a) * 2.45, Math.sin(a) * 2.45, 0), .2, '#dfe3ea'); }
-      const bondMat = new THREE.MeshPhysicalMaterial({ color: '#a3a9b3', roughness: .35, metalness: .1, clearcoat: .6 });
-      const cyl = new THREE.CylinderGeometry(1, 1, 1, 20);
-      const addBond = (a, b, r, off = 0) => { const m = new THREE.Mesh(cyl, bondMat); m.userData = { a, b, r, off }; molecule.add(m); bonds.push(m); };
+      const [x, y] = project(rig.localToWorld(new THREE.Vector3(1.75, -0.055, 0)));
+      const [cx, cy] = project(new THREE.Vector3());
+      const r = Math.min(h * 0.315, w * 0.218),
+        s = r * 0.058;
+      const dir = Math.atan2(y - cy, x - cx),
+        theta = Math.acos((r - s) / Math.hypot(x - cx, y - cy));
+      const point = (x, y, r, t) => [x + r * Math.cos(t), y + r * Math.sin(t)].join(',');
+      const a1 = dir - theta,
+        a2 = dir + theta;
+      const edge = (t) => 'M' + point(x, y, s, t) + ' L' + point(cx, cy, r, t);
+      document.querySelector('.zoom').innerHTML = `
+     <path d="M${point(x, y, s, a1)} L${point(cx, cy, r, a1)} A${r} ${r} 0 0 1 ${point(cx, cy, r, a2)} L${point(x, y, s, a2)}Z" fill="#ebc687" opacity=".055"/>
+     <path d="${edge(a1)} ${edge(a2)}" opacity=".7" stroke="#debc81" stroke-dasharray="5 5"/>
+     <circle cx="${cx}" cy="${cy}" r="${r}" stroke="#e9ca94" stroke-opacity=".48"/>
+     <circle cx="${x}" cy="${y}" r="${s}" stroke="#ffdc93" stroke-width="2" fill="#191307" fill-opacity=".35"/>
+     <circle cx="${x}" cy="${y}" r="2.8" fill="#ffdc93"/>`;
+    }
+    function createMolecule() {
+      molecule = new THREE.Group();
+      scene.add(molecule);
+      for (let i = 0; i < 12; i++) {
+        const mesh = model.getObjectByName('Atom' + i);
+        mesh.material = mesh.material.clone();
+        mesh.material.envMapIntensity = 0.81;
+        molecule.add(mesh);
+        atoms.push({ mesh, mat: mesh.material, base: mesh.position.clone(), seed: i * 1.7 });
+      }
+      const stem = model.getObjectByName('Bond');
+      function join(a, b, r, off = 0) {
+        const m = stem.clone();
+        m.userData = { a, b, r, off };
+        molecule.add(m);
+        bonds.push(m);
+      }
       for (let i = 0; i < 6; i++) {
-        if (i % 2 === 0) { addBond(i, (i + 1) % 6, .045, .075); addBond(i, (i + 1) % 6, .045, -.075); }
-        else addBond(i, (i + 1) % 6, .06);
-        addBond(i, i + 6, .05);
+        if (i % 2 === 0) {
+          join(i, (i + 1) % 6, 0.058, 0.091);
+          join(i, (i + 1) % 6, 0.058, -0.091);
+        } else join(i, (i + 1) % 6, 0.076);
+        join(i, i + 6, 0.062);
       }
       updateBonds();
+    }
+    function createLamp() {
+      function path(end) {
+        const geo = new THREE.CylinderGeometry(0.238, 0.172, end - 0.305, 48, 1, true);
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          uniforms: { uColor: { value: new THREE.Color() }, uOpacity: { value: 0 } },
+          vertexShader: 'varying vec2 t; void main(){t=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+          fragmentShader:
+            'uniform vec3 uColor;uniform float uOpacity;varying vec2 t; void main(){gl_FragColor=vec4(uColor,uOpacity*(1.-smoothstep(.81,1.,t.y)));}',
+        });
+        const m = new THREE.Mesh(geo, mat);
+        m.rotation.z = -Math.PI / 2;
+        m.position.x = (end + 0.305) / 2;
+        rig.add(m);
+        return m;
+      }
+      beamPlanes.push(path(1.97));
+      passPlanes.push(path(3.1));
+      lightCol = new THREE.Color();
+      spotGlow = sprite('#a78bfa', 1.25);
+      rig.add(spotGlow);
+      spotGlow.position.x = 0.31;
+      spot = new THREE.SpotLight(0xffffff, 0, 3, 0.245, 0.55);
+      spot.position.set(0.28, 0, 0);
+      spot.target.position.x = 1.75;
+      rig.add(spot, spot.target);
     }
     const _d = { dir: null, mid: null, perp: null, Y: null, Z: null };
     function updateBonds() {
@@ -404,7 +544,7 @@
     function createCloud() {
       const n = 6500, pos = new Float32Array(n * 3), seeds = new Float32Array(n);
       for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2, r = 1.12 + (Math.random() + Math.random() + Math.random() - 1.5) * .45;
+        const a = Math.random() * Math.PI * 2, r = 1.4 + (Math.random() + Math.random() + Math.random() - 1.5) * .45;
         pos.set([Math.cos(a) * r, Math.sin(a) * r, (Math.random() < .5 ? -1 : 1) * (.3 + Math.random() * .42)], i * 3);
         seeds[i] = Math.random();
       }
@@ -414,33 +554,9 @@
         uniforms: { uTime: { value: 0 }, uExpansion: { value: 0 }, uColor: { value: new THREE.Color('#8f9bb3') }, uOpacity: { value: .12 } },
         vertexShader: `attribute float aSeed; uniform float uTime, uExpansion; varying float vA; void main(){ vec3 p=position; float pulse=1.0+0.035*sin(uTime*2.5+aSeed*18.0); p.xy*=mix(0.93,1.62,uExpansion)*pulse; p.z*=mix(0.85,1.6,uExpansion)*pulse; vec4 mv=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=min(26.0,(3.0+3.0*aSeed)*42.0/-mv.z); vA=0.35+0.65*aSeed; }`,
         fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vA; void main(){ float d=length(gl_PointCoord-0.5)*2.0; gl_FragColor=vec4(uColor,pow(max(0.0,1.0-d),2.2)*vA*uOpacity); }` });
-      scene.add(new THREE.Points(geo, cloudMat));
+      molecule.add(new THREE.Points(geo, cloudMat));
     }
-    // 금속 손전등 모양 자외선 램프
-    function createLamp() {
-      const lamp = new THREE.Group(); lamp.position.set(-4.5, 0, 0); scene.add(lamp);
-      const dark = new THREE.MeshPhysicalMaterial({ color: '#2a2d33', metalness: .85, roughness: .4, clearcoat: .5 });
-      const chrome = new THREE.MeshPhysicalMaterial({ color: '#8f949c', metalness: 1, roughness: .32 });
-      const along = m => { m.rotation.z = -Math.PI / 2; return m; };
-      const body = along(new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, 1.4, 40), dark)); body.position.x = -.3; lamp.add(body);
-      for (const x of [-.85, -.7, -.55, -.4]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.252, .018, 8, 40), chrome); ring.rotation.y = Math.PI / 2; ring.position.x = x; lamp.add(ring); }
-      const head = along(new THREE.Mesh(new THREE.CylinderGeometry(.44, .27, .55, 48), dark)); head.position.x = .66; lamp.add(head);
-      const bezel = new THREE.Mesh(new THREE.TorusGeometry(.44, .045, 12, 48), chrome); bezel.rotation.y = Math.PI / 2; bezel.position.x = .94; lamp.add(bezel);
-      lensMat = new THREE.MeshBasicMaterial({ color: '#a78bfa', toneMapped: false });
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(.41, 48), lensMat); lens.rotation.y = Math.PI / 2; lens.position.x = .93; lamp.add(lens);
-      const conePlane = (start, end, near, far) => {
-        const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-          uniforms: { uColor: { value: new THREE.Color('#a78bfa') }, uOpacity: { value: 0 }, uNear: { value: near }, uFar: { value: far } },
-          vertexShader: `varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-          fragmentShader: `varying vec2 vUv; uniform vec3 uColor; uniform float uOpacity,uNear,uFar; void main(){float y=abs(vUv.y-0.5)*4.0; float radius=mix(uNear,uFar,vUv.x); float soft=1.0-smoothstep(radius*0.3,radius,y); float fade=smoothstep(0.0,0.06,vUv.x)*(1.0-smoothstep(0.7,1.0,vUv.x)); gl_FragColor=vec4(uColor,soft*fade*uOpacity);}` });
-        const plane = new THREE.Mesh(new THREE.PlaneGeometry(end - start, 4), material); plane.position.x = (start + end) / 2; scene.add(plane); return plane;
-      };
-      beamPlanes.push(conePlane(-3.55, .2, .4, 1.2));
-      passPlanes.push(conePlane(-3.55, 4.6, .4, 1.9));
-      lightCol = new THREE.Color('#a78bfa');
-      spotGlow = sprite('#a78bfa', 3.6);
-      spot = new THREE.SpotLight('#a78bfa', 0, 9, Math.PI / 5, .9); spot.position.set(-4, 0, 0); spot.target.position.set(0, 0, 0); scene.add(spot, spot.target);
-    }
+
     // 빛 알갱이 묶음: 빛줄기 속 반짝임, 열기, 형광 빛 알갱이에 함께 씀
     function particles(n, color, size) {
       const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), alpha = new Float32Array(n);
@@ -465,7 +581,7 @@
       photons = particles(140, '#5aa9ff', 1.5);
     }
 
-    const VIOLET = [1.5, .8, 3], RED = [2.6, .35, .15], BLUE = [.5, 1.4, 3];
+    const VIOLET = [1.18,.16,2.9], RED = [2.6, .35, .15], BLUE = [.012,.36,2.7];
     function updateScene(T, now) {
       const hit = absorbs(shotNm), on = phase !== 'idle';
       const lightEnd = hit ? IMPACT : 1.7;
@@ -473,12 +589,12 @@
       for (const p of beamPlanes) p.material.uniforms.uOpacity.value = hit ? illum * .26 : 0;
       for (const p of passPlanes) p.material.uniforms.uOpacity.value = hit ? 0 : illum * .26;
       spotGlow.material.opacity = hit ? illum * .4 : 0;
-      spot.intensity = illum * 45;
-      lensMat.color.copy(lightCol).multiplyScalar(.45 + illum * 3.5);
+      spot.intensity = illum * 7;
+      lensMat.emissive.copy(lightCol).multiplyScalar(.32 + illum * 2.1);
       // 빛줄기 속 반짝임: 램프에서 분자 쪽으로 흐름
-      const start = -3.55, end = hit ? 0 : 4.6;
+      const start = .305, end = hit ? 1.83 : 3.02;
       dust.data.forEach((d, i) => {
-        const ph = (T * .9 + d.s) % 1, spread = lerp(.18, hit ? .95 : 1.6, ph);
+        const ph = (T * .9 + d.s) % 1, spread = lerp(.13,.22,ph);
         dust.pos.set([lerp(start, end, ph), d.v.y * spread, d.v.z * spread], i * 3);
         dust.alpha[i] = illum * smooth(0, .08, ph) * (1 - smooth(.82, 1, ph)) * .9;
       });
@@ -487,15 +603,15 @@
       const expansion = on && hit ? smooth(IMPACT, 1.5, T) * (1 - smooth(1.6, 4.2, T)) : 0;
       cloudMat.uniforms.uExpansion.value = expansion;
       cloudMat.uniforms.uColor.value.set('#8f9bb3').lerp(excited, expansion);
-      cloudMat.uniforms.uOpacity.value = .12 + expansion * .35;
+      cloudMat.uniforms.uOpacity.value = .08 + expansion * .22;
       // 열: 원자 하나하나가 떨고, 붉은 열기가 위로 피어오름
       const vib = on && hit ? smooth(1.45, 1.75, T) * (1 - smooth(2.85, 3.1, T)) : 0;
       const burst = on && hit ? clamp((T - 3.02) / 1.15, 0, 1) : 0;
-      const blue = burst > 0 ? Math.pow(1 - burst, 2) * 1.4 : 0;
+      const blue = burst > 0 ? Math.pow(1 - burst, 1.4) * .93 : 0;
       for (const a of atoms) {
         const s = a.seed, k = .085 * vib;
         a.mesh.position.set(a.base.x + Math.sin(now * 41 + s) * k, a.base.y + Math.cos(now * 47 + s * 2) * k, a.base.z + Math.sin(now * 53 + s * 3) * k * 1.4);
-        const r = vib * (.7 + .3 * Math.sin(now * 23 + s)), v = expansion * .55;
+        const r = vib * (.7 + .3 * Math.sin(now * 23 + s)), v = expansion * .26*(1-vib)*(1-Math.min(1,blue));
         a.mat.emissive.setRGB(VIOLET[0] * v + RED[0] * r + BLUE[0] * blue, VIOLET[1] * v + RED[1] * r + BLUE[1] * blue, VIOLET[2] * v + RED[2] * r + BLUE[2] * blue);
       }
       updateBonds();
@@ -519,9 +635,9 @@
       });
       photons.commit();
       emissionWaves.forEach((w, i) => { const age = on && hit ? clamp((T - 3.02 - i * .14) / 1.1, 0, 1) : 0; w.scale.setScalar(1.6 + age * 8.5); w.material.opacity = age > 0 && age < 1 ? Math.sin(age * Math.PI) * .22 : 0; });
-      emissionGlow.material.opacity = burst > 0 ? Math.sin(burst * Math.PI) * .4 : 0; emissionGlow.scale.setScalar(3 + burst * 8);
+      emissionGlow.material.opacity = burst > 0 ? Math.sin(burst * Math.PI) * .27 : 0; emissionGlow.scale.setScalar(3 + burst * 8);
       flash.material.opacity = burst > 0 ? Math.pow(1 - burst, 5) : 0; flash.scale.setScalar(2 + burst * 7);
-      burstLight.intensity = burst > 0 ? 40 * Math.pow(1 - burst, 3) : 0;
+      const fluorescence=burst>0?Math.sin(burst*Math.PI):0;liquid.emissive.setRGB(.006,.25,2.7).multiplyScalar(fluorescence);liquid.opacity=.27+fluorescence*.59;burstLight.intensity = burst > 0 ? 4 * Math.pow(1 - burst, 3) : 0;
 
       // 단계 표시 · 100칸
       if (!on) { setStep('idle'); showEnergy(-1, -1); }
@@ -534,11 +650,11 @@
       soundFrame(T, illum, vib);
     }
 
-    let last = 0;
+    let last = 0, visualTime=0;
     function tick(nowMs) {
       requestAnimationFrame(tick);
       const now = nowMs / 1000, dt = Math.min(now - last, .05); last = now;
-      cloudMat.uniforms.uTime.value += dt;
+      if(!paused)visualTime+=dt;cloudMat.uniforms.uTime.value=visualTime;
       if (phase === 'running' && !paused) {
         const before = t;
         t += dt * rate;
@@ -549,38 +665,42 @@
       controls.update();
       const tilt = -Math.atan2(camera.position.y, camera.position.z);
       for (const p of [...beamPlanes, ...passPlanes]) p.rotation.x = tilt;
-      updateScene(t, paused ? 0 : now);
+      updateScene(t, visualTime);
       composer.render();
     }
     function resize() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
       // 화면이 좁을수록 조금 물러나서 아래 안내 카드에 분자가 가리지 않게 함
-      const d = Math.min(15, Math.max(10.1, 14.5 / camera.aspect));
-      camera.position.sub(controls.target).setLength(d).add(controls.target);
-    }
+layout();
+}
     async function main() {
       try {
-        let OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, RoomEnvironment;
-        [THREE, { OrbitControls }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { RoomEnvironment }] = await Promise.all([
+        let OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass;
+        [THREE, { OrbitControls }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
           import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/postprocessing/EffectComposer.js'),
           import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'),
-          import('three/addons/postprocessing/OutputPass.js'), import('three/addons/environments/RoomEnvironment.js')]);
+          import('three/addons/postprocessing/OutputPass.js')]);
         Object.assign(_d, { dir: new THREE.Vector3(), mid: new THREE.Vector3(), perp: new THREE.Vector3(), Y: new THREE.Vector3(0, 1, 0), Z: new THREE.Vector3(0, 0, 1) });
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
         renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
         scene = new THREE.Scene(); scene.background = backgroundTexture();
-        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
+
         camera = new THREE.PerspectiveCamera(40, 1, .05, 100); camera.position.set(2.2, 2.6, 9.4);
         controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .07; controls.enableZoom = true; controls.minDistance = 6.5; controls.maxDistance = 15; controls.enablePan = false; controls.target.set(-.7, 0, 0);
         scene.add(new THREE.AmbientLight('#dfe4ec', .35));
-        const key = new THREE.DirectionalLight('#ffffff', 1.1); key.position.set(3, 5, 6); scene.add(key);
+        const key = new THREE.DirectionalLight('#ffffff', 1.1); key.position.set(5, 6, 2); scene.add(key);
         glowTex = glowTexture();
-        createMolecule(); createCloud(); createLamp(); createEffects();
-        composer = new EffectComposer(renderer);
-        composer.addPass(new RenderPass(scene, camera));
-        composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 1, .5, 1.8));
+        await loadOptics();createMolecule();createCloud();createLamp();createEffects();rig.add(dust.pts);
+        composer = new EffectComposer(renderer,new THREE.WebGLRenderTarget(canvas.clientWidth,canvas.clientHeight,{type:THREE.HalfFloatType,samples:4}));
+        composer.addPass(new RenderPass(bench,fixed));
+        const molecules=new RenderPass(scene,camera);
+        molecules.clear=false; molecules.clearDepth=true;
+        composer.addPass(molecules);
+        bloom=new UnrealBloomPass(new THREE.Vector2(512,512),.13,.22,3.8);
+        bloom.compositeMaterial.fragmentShader=bloom.compositeMaterial.fragmentShader.replace('gl_FragColor = bloomStrength','gl_FragColor = smoothstep(.49,.55,vUv.x) * bloomStrength');
+        composer.addPass(bloom);
         composer.addPass(new OutputPass());
         resize(); new ResizeObserver(resize).observe(canvas.parentElement);
         selectLight(0); reset();

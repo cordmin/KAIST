@@ -33,7 +33,7 @@ const frame=document.getElementById('screen'),tabs=[document.getElementById('tab
 frame.addEventListener('load',()=>frame.contentDocument.documentElement.classList.add('ion-embedded'));
 function select(i){
  tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;t.classList.toggle('done',k<i)});
- frame.src=i?'ion-addition.html':'ion-hardware.html';
+ frame.src=i?'ion-addition.html':'ion-hardware.html?v=20261215b';
  frame.title=i?'레이저로 1+1 계산하기':'원자와 레이저 탐구';
  frame.setAttribute('aria-labelledby',tabs[i].id);
 }
