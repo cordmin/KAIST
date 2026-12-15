@@ -1455,7 +1455,7 @@
         composer.addPass(new OutputPass());
         resize();
         new ResizeObserver(resize).observe(canvas.parentElement);
-        showView('molecule');
+        showView(view);
         displayMolecule(true);
         requestAnimationFrame((ms) => {
           last = ms / 1000;
