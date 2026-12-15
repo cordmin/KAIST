@@ -87,7 +87,7 @@
     .key .eh::before { left: 1px; background: #ffc861; box-shadow: 0 0 8px #ffc861; }
     .key .eh::after { right: 1px; border: 2px solid #f4f1ea; box-shadow: 0 0 6px rgba(244, 241, 234, .6); box-sizing: border-box; }
     .key .off { opacity: .35; }
-    /* 오른쪽 아래: 원자 색이 바뀌는 까닭 (오개념 막기) */
+    /* 오른쪽 아래: 색이 바뀌는 까닭 (오개념 막기) */
     .key.why { left: auto; right: 24px; gap: 8px; padding: 14px 18px; }
     .why h3 { margin: 0 0 2px; color: var(--ink); font-size: .86rem; font-weight: 800; }
     .why div { gap: 10px; }
@@ -142,12 +142,26 @@
       .dock { left: 12px; right: 12px; transform: none; flex-wrap: wrap; justify-content: center; gap: 14px; border-radius: 22px; padding: 14px; }
       .key, .steps { display: none; }
     }
-  </style>
+
+@media(min-width:901px) and (max-height:960px){.panel{padding:18px 24px;gap:12px;overflow:auto}.grid{grid-template-columns:repeat(20,1fr)}.chapters{padding-top:9px;gap:6px}.chapters button{padding:.5rem 1rem}}#representation{position:absolute;bottom:143px;left:50%;transform:translateX(-50%);background:#17181a;z-index:3}
+#representation button[aria-pressed=true]{background:#e2bd72}
+#key:not(.density)>div:nth-child(2),#key.density>div:first-child,#key.density #key-rod{display:none}
+@media(max-width:1500px){#representation{bottom:136px} .key{bottom:12px;max-width:28%;padding:9px}.key div{white-space:normal;word-break:keep-all}}
+@media(max-width:1150px){.key{display:none}}
+@media(max-width:640px){#representation{bottom:153px}.dock{flex-wrap:nowrap;padding:6px;gap:6px}.seg button{padding:.5rem .65rem}.go{width:63px;height:63px}}
+#chemname{position:absolute;bottom:198px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#edeae2;font-size:14px;font-weight:700;pointer-events:none}
+@media(max-height:900px){#chemname{bottom:183px}#representation{bottom:129px}}
+@media(max-width:640px){#chemname{bottom:200px;font-size:12px}#representation{bottom:153px}}
+#key.density>div:last-child{display:none}#key.density>div:nth-child(2) span:last-child:after{display:block;content:"점은 전자의 이동 경로가 아닌 확률 표본이에요."}.tags span{top:0;left:0;will-change:transform;backface-visibility:hidden}#chemname{font-variant-numeric:tabular-nums}</style>
 </head>
 <body>
   <div class="app">
     <section class="stage" aria-label="삼차원 관찰 화면">
       <canvas id="scene"></canvas>
+<svg id="guide" style="position:absolute;inset:0;pointer-events:none;display:none" width="100%" height="100%">
+<circle id="nitrogen" r="6" fill="#ffb343" stroke="#442703" stroke-width="1.2"/><g id="nuclei" fill="#ffb343" stroke="#442703" stroke-width="1.2"><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/><circle r="5.4"/></g>
+<g id="atomLabel" color="#ffc25d"><text fill="currentColor" text-anchor="middle" font-weight="800" font-size="18" stroke="#060607" stroke-width="4" paint-order="stroke"></text><polyline fill="none" stroke="currentColor" stroke-width="2.2"/><circle r="9" fill="#080c12" fill-opacity=".18" stroke="currentColor" stroke-width="1.8"/></g><g id="electronLabel" color="#67c6ff"><text fill="currentColor" text-anchor="middle" font-weight="800" font-size="18" stroke="#060607" stroke-width="4" paint-order="stroke"></text><polyline fill="none" stroke="currentColor" stroke-width="2.2"/><circle r="9" fill="#080c12" fill-opacity=".18" stroke="currentColor" stroke-width="1.8"/></g></svg>
+
       <button class="sound" id="sound" type="button" aria-pressed="true"></button>
       <div class="title">
         <small>OLED 4차시 가상실험실</small>
@@ -162,7 +176,7 @@
       <div class="tags" id="tags-molecule" hidden><span>음극 (−)</span><span>양극 (+)</span><span>전지</span></div>
       <div class="key" id="key" hidden aria-label="모형 읽는 법">
         <div><span class="balls"></span><span><b>회색 · 흰색 공</b>탄소 · 수소 원자</span></div>
-        <div><span class="cloud"></span><span><b>구름</b>고리 전체가 함께 쓰는 전자</span></div>
+        <div><span class="cloud"></span><span><b>전체 전자 밀도 · 바닥상태</b>점이 촘촘한 곳일수록 전자 밀도가 높아요.</span></div>
         <div id="key-rod"><span class="rod"></span><span><b>금빛 막대</b>두 고리를 묶는 고정대</span></div>
         <div><span class="eh"></span><span><b>전자 · 정공</b>음극에서 전자(−), 양극에서 정공(+)이 들어옴</span></div>
       </div>
@@ -180,7 +194,7 @@
         </div>
         <button class="go ready" id="quake" type="button" style="--btn:#f4f1ea">인공<br>지진</button>
       </div>
-      <div class="dock" id="dock-molecule" hidden>
+      <div hidden id="chemname"></div><div id="representation" class="seg" role="group" aria-label="분자 표시 방식" hidden><button aria-pressed="true">원자 모형</button><button aria-pressed="false">전자 확률 분포</button></div><div class="dock" id="dock-molecule" hidden>
         <div class="seg" id="mode" aria-label="분자 고르기">
           <button type="button" data-mode="basic" aria-pressed="true">기본 분자</button>
           <button type="button" data-mode="kaist" aria-pressed="false">고정된 분자</button>
@@ -226,45 +240,61 @@
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
   <script type="module">
     import { audio, setLevels, sfx, soundButton } from './lab-sound.js';
-    const $ = id => document.getElementById(id);
+    const $ = (id) => document.getElementById(id);
     const canvas = $('scene');
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-    const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+    const smooth = (a, b, t) => {
+      const x = clamp((t - a) / (b - a), 0, 1);
+      return x * x * (3 - 2 * x);
+    };
     const lerp = (a, b, k) => a + (b - a) * k;
-    const env = (a, b, t, f = .25) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t)); // a~b 사이에서만 켜짐
+    const env = (a, b, t, f = 0.25) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t)); // a~b 사이에서만 켜짐
 
     // 시간표(초): 전기 공급 → (기본) 열 75 → 빛 25 / (고정) 빛 100
     const SUP = 2.9;
     const PLAN = {
       basic: { heat: [SUP, SUP + 2.9], light: [SUP + 2.9, SUP + 5], end: SUP + 5.7, lightShare: 25, heatShare: 75 },
-      kaist: { heat: null, light: [SUP, SUP + 4.2], end: SUP + 4.9, lightShare: 100, heatShare: 0 }
+      kaist: { heat: null, light: [SUP, SUP + 4.2], end: SUP + 4.9, lightShare: 100, heatShare: 0 },
     };
-    console.assert(PLAN.basic.lightShare + PLAN.basic.heatShare === 100 && PLAN.kaist.lightShare + PLAN.kaist.heatShare === 100, '에너지 수지 오류');
+    console.assert(
+      PLAN.basic.lightShare + PLAN.basic.heatShare === 100 && PLAN.kaist.lightShare + PLAN.kaist.heatShare === 100,
+      '에너지 수지 오류',
+    );
 
-    let view = 'building', mode = 'basic', phase = 'idle', t = 0, quakeT = -1, braced = false, braceK = 0, quaked = false;
-    const peaks = [0, 0], trace = [];
+    let view = 'building',
+      mode = 'basic',
+      phase = 'idle',
+      t = 0,
+      quakeT = -1,
+      braced = false,
+      braceK = 0,
+      quaked = false;
+    const peaks = [0, 0],
+      trace = [];
 
     // ---------- 화면 글 ----------
     const NOTES = {
+      cloudHeat: '두 고리가 비틀리며 진동해요. 주황색은 열이 발생하는 단계를 뜻해요. 색의 밝기로 온도를 알 수는 없어요.',
       b_idle: '같은 진동판 위에 똑같은 건물 두 채가 있어요. 오른쪽 건물에 고정대를 달고 흔들어 보세요.',
       b_run: '진동판이 흔들리는 중이에요.',
       b_same: '두 건물이 똑같이 흔들렸어요. 오른쪽 건물에 고정대를 달고 다시 흔들어 보세요.',
       b_done: '고정대를 단 건물은 거의 흔들리지 않았고, 옥상의 공도 그대로예요. 분자에서는 무엇이 고정대일까요?',
       basic: '기본 분자는 두 고리가 비스듬히 비틀린 채 쉬지 않고 떨려요.',
-      kaist: '질소 다리가 두 고리를 평평하게 묶어서 떨림이 아주 작아요.',
+      kaist: '수소 원자 한 개가 붙은 질소 원자가 두 고리를 연결해 비틀림을 줄여요.',
       supply: '음극에서 전자(−), 양극에서 정공(+)이 들어와 분자에서 만나요.',
       heat: '비틀리는 움직임으로 에너지가 열이 되어 새어 나가요.',
       light_basic: '남은 에너지만 빛으로 나와요.',
       light_kaist: '새는 길이 막혀서 에너지가 거의 모두 빛으로 나와요.',
       done_basic: '100 중 75는 열로 빠지고, 25만 빛이 되었어요.',
-      done_kaist: '100이 모두 빛이 되었어요. 같은 전기로 더 밝아요.'
+      done_kaist: '100이 모두 빛이 되었어요. 같은 전기로 더 밝아요.',
     };
     let noteKey = '';
     function setNote(key) {
       if (key === noteKey) return;
       noteKey = key;
       $('note').textContent = NOTES[key];
-      $('note').style.color = { supply: 'var(--gold)', heat: '#ff9c89', light_basic: '#8cc4ff', light_kaist: '#8cc4ff' }[key] || '';
+      $('note').style.color =
+        { supply: 'var(--gold)', heat: '#ff9c89', light_basic: '#8cc4ff', light_kaist: '#8cc4ff' }[key] || '';
     }
     const stepEls = [...$('steps').children];
     let stepKey = '';
@@ -272,7 +302,9 @@
       if (key === stepKey) return;
       stepKey = key;
       const at = { idle: -1, supply: 0, heat: 1, light: 2, done: 3 }[key];
-      stepEls.forEach((li, i) => { li.className = i < at ? 'done' : i === at ? 'now' : ''; });
+      stepEls.forEach((li, i) => {
+        li.className = i < at ? 'done' : i === at ? 'now' : '';
+      });
       if (mode === 'kaist') stepEls[1].className = 'skip';
     }
     const cells = Array.from({ length: 100 }, () => $('grid').appendChild(document.createElement('i')));
@@ -282,14 +314,15 @@
       shown = `${light},${heat}`;
       // 열이 먼저 빠지므로 위에서부터 빨강, 그 뒤 자리부터 파랑
       const H = PLAN[mode].heatShare;
-      cells.forEach((c, i) => c.className = i < heat ? 'red' : i >= H && i < H + light ? 'blue' : '');
+      cells.forEach((c, i) => (c.className = i < heat ? 'red' : i >= H && i < H + light ? 'blue' : ''));
       $('light-count').textContent = light < 0 ? '—' : `${light}%`;
       $('heat-count').textContent = heat < 0 ? '—' : `${heat}%`;
     }
     function record(m) {
       const p = PLAN[m];
       $(`rec-${m}`).textContent = `열 ${p.heatShare} · 빛 ${p.lightShare}`;
-      $(`rb-${m}`).style.width = `${p.lightShare}%`; $(`rr-${m}`).style.width = `${p.heatShare}%`;
+      $(`rb-${m}`).style.width = `${p.lightShare}%`;
+      $(`rr-${m}`).style.width = `${p.heatShare}%`;
     }
 
     // ---------- 조작 ----------
@@ -297,56 +330,116 @@
       if (phase === 'running' || quakeT >= 0) return;
       view = next;
       const b = next === 'building';
-      $('ch-building').setAttribute('aria-current', String(b)); $('ch-molecule').setAttribute('aria-current', String(!b));
-      $('dock-building').hidden = !b; $('dock-molecule').hidden = b;
-      $('tags-building').hidden = !b; $('tags-molecule').hidden = b; $('key').hidden = b; $('why').hidden = b; $('steps').hidden = b;
-      $('building-panel').hidden = !b; $('map').hidden = !b; $('map').classList.toggle('filled', quaked && braced); $('molecule-panel').hidden = b; $('record').hidden = b;
-      $('panel-title').textContent = b ? '두 건물의 흔들림' : '공급한 전기에너지는 어디로?';
-      if (scene) { buildings.group.visible = b; molecule.visible = circuit.visible = !b; placeCamera(); }
-      if (b) setNote(quaked ? (braced ? 'b_done' : 'b_same') : 'b_idle'); else selectMode(mode);
+      $('ch-building').setAttribute('aria-current', String(b));
+      $('ch-molecule').setAttribute('aria-current', String(!b));
+      $('dock-building').hidden = !b;
+      $('dock-molecule').hidden = b;
+      $('representation').hidden = b;
+      $('chemname').hidden = b;
+      $('guide').style.display = b ? 'none' : '';
+      $('tags-building').hidden = !b;
+      $('tags-molecule').hidden = b;
+      $('key').hidden = b;
+      $('why').hidden = b;
+      $('steps').hidden = b;
+      $('building-panel').hidden = !b;
+      $('map').hidden = !b;
+      $('map').classList.toggle('filled', quaked && braced);
+      $('molecule-panel').hidden = b;
+      $('record').hidden = b;
+      $('panel-title').textContent = b ? '두 건물의 흔들림' : '전기 100의 전환 · 수업용 가정';
+      if (scene) {
+        buildings.group.visible = b;
+        molecule.visible = circuit.visible = !b;
+        placeCamera();
+      }
+      if (b) setNote(quaked ? (braced ? 'b_done' : 'b_same') : 'b_idle');
+      else selectMode(mode);
     }
     function selectMode(m) {
       if (phase === 'running') return;
-      mode = m; phase = 'idle'; t = 0; stepKey = '';
+      mode = m;
+      phase = 'idle';
+      t = 0;
+      stepKey = '';
       for (const x of $('mode').children) x.setAttribute('aria-pressed', String(x.dataset.mode === m));
       $('key-rod').className = m === 'kaist' ? '' : 'off';
-      $('inject').classList.add('ready'); $('inject').innerHTML = '전기<br>공급'; $('inject').style.setProperty('--p', 0);
-      if (bridge) { bridge.visible = m === 'kaist'; bridgeHs.forEach(h => h.visible = m !== 'kaist'); }
-      setNote(m); setStep('idle'); showEnergy(-1, -1);
+      $('inject').classList.add('ready');
+      $('inject').innerHTML = '전기<br>공급';
+      $('inject').style.setProperty('--p', 0);
+      activate(m);
+      setNote(m);
+      setStep('idle');
+      showEnergy(-1, -1);
     }
-    $('ch-building').addEventListener('click', () => { audio(); sfx.tick(); showView('building'); });
-    $('ch-molecule').addEventListener('click', () => { audio(); sfx.tick(); showView('molecule'); });
-    $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { audio(); sfx.tick(); selectMode(b.dataset.mode); } });
+    $('ch-building').addEventListener('click', () => {
+      audio();
+      sfx.tick();
+      showView('building');
+    });
+    $('ch-molecule').addEventListener('click', () => {
+      audio();
+      sfx.tick();
+      showView('molecule');
+    });
+    $('mode').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b && !b.disabled) {
+        audio();
+        sfx.tick();
+        selectMode(b.dataset.mode);
+      }
+    });
     soundButton($('sound'));
     // 오른쪽 건물: 기본 건물 / 고정된 건물 (분자 쪽 '기본 분자 / 고정된 분자'와 같은 모양)
-    $('brace').addEventListener('click', e => {
+    $('brace').addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn || btn.disabled || (btn.dataset.brace === '1') === braced) return;
-      audio(); sfx.tick();
-      braced = !braced; quaked = false; trace.length = 0; peaks[0] = peaks[1] = 0;
+      audio();
+      sfx.tick();
+      braced = !braced;
+      quaked = false;
+      trace.length = 0;
+      peaks[0] = peaks[1] = 0;
       for (const x of $('brace').children) x.setAttribute('aria-pressed', String((x.dataset.brace === '1') === braced));
-      $('tag-right').textContent = braced ? '대각선 고정대' : '기본 구조'; $('tag-right').className = braced ? 'gold' : '';
-      $('map').classList.remove('filled'); resetBalls(); setNote('b_idle');
+      $('tag-right').textContent = braced ? '대각선 고정대' : '기본 구조';
+      $('tag-right').className = braced ? 'gold' : '';
+      $('map').classList.remove('filled');
+      resetBalls();
+      setNote('b_idle');
     });
     $('quake').addEventListener('click', () => {
       if (quakeT >= 0) return;
-      audio(); sfx.click();
-      quakeT = 0; peaks[0] = peaks[1] = 0; trace.length = 0; resetBalls();
-      $('quake').disabled = true; $('quake').classList.remove('ready'); $('map').classList.remove('filled');
+      audio();
+      sfx.click();
+      quakeT = 0;
+      peaks[0] = peaks[1] = 0;
+      trace.length = 0;
+      resetBalls();
+      $('quake').disabled = true;
+      $('quake').classList.remove('ready');
+      $('map').classList.remove('filled');
       for (const el of [$('ch-building'), $('ch-molecule'), ...$('brace').children]) el.disabled = true;
       setNote('b_run');
     });
     $('inject').addEventListener('click', () => {
       if (phase === 'running') return;
-      audio(); sfx.click();
-      phase = 'running'; t = 0; stepKey = '';
-      $('inject').disabled = true; $('inject').classList.remove('ready'); $('inject').innerHTML = '진행 중';
+      audio();
+      sfx.click();
+      phase = 'running';
+      t = 0;
+      stepKey = '';
+      $('inject').disabled = true;
+      $('inject').classList.remove('ready');
+      $('inject').innerHTML = '진행 중';
       for (const b of $('mode').children) b.disabled = true;
       $('ch-building').disabled = true;
     });
     function finishRun() {
-      phase = 'done'; t = PLAN[mode].end;
-      $('inject').disabled = false; $('inject').innerHTML = '다시';
+      phase = 'done';
+      t = PLAN[mode].end;
+      $('inject').disabled = false;
+      $('inject').innerHTML = '다시';
       for (const b of $('mode').children) b.disabled = false;
       $('ch-building').disabled = false;
       record(mode);
@@ -354,144 +447,325 @@
 
     // ---------- 3D 공통 ----------
     let THREE, renderer, scene, camera, controls, composer, glowTex;
-    let buildings, molecule, ringL, ringR, bridge, circuit, cathodeFace, anodeFace;
-    const atoms = [], bridgeHs = [], balls = [];
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+    let atomEnv,
+      distribution = false;
+    function displayMolecule(next) {
+      distribution = next;
+      activate(mode);
+      $('key').classList.toggle('density', next);
+      Array.from($('representation').children).forEach((b, i) => b.setAttribute('aria-pressed', String(i === Number(next))));
+    }
+    $('representation').onclick = (e) => {
+      const button = e.target.closest('button');
+      if (button && molecule) displayMolecule(button === $('representation').lastElementChild);
+    };
+    let models;
+    function assembly(name) {
+      const groups = new Map(),
+        root = new THREE.Group();
+      models.getObjectByName(name).children.forEach((part) => {
+        if (part.name.startsWith('절연_전선') && part.material.color.r < 0.06) part.material.color.set('#515358');
+        part.updateMatrix();
+        if (!groups.has(part.material)) groups.set(part.material, []);
+        groups.get(part.material).push(part.geometry.clone().applyMatrix4(part.matrix));
+      });
+      for (const [mat, parts] of groups) root.add(new THREE.Mesh(mergeGeometries(parts), mat));
+      return root;
+    }
+    let buildings, molecule, ringL, ringR, circuit, cathodeFace, anodeFace;
+    const atoms = [],
+      balls = [];
     let electrons, holes, heatSparks, photons, heatGlow, emissionGlow, flash, burstLight;
-    const emissionWaves = [], heatWaves = [];
-    const phys = (color, metalness, roughness, extra = {}) => new THREE.MeshPhysicalMaterial({ color, metalness, roughness, envMapIntensity: .45, ...extra });
+    const emissionWaves = [],
+      heatWaves = [];
+    const phys = (color, metalness, roughness, extra = {}) =>
+      new THREE.MeshPhysicalMaterial({ color, metalness, roughness, envMapIntensity: 0.45, ...extra });
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    function rod(a, b, r, mat, parent) {
+    let goldFinish;
+    function rod(a, b, r, parent) {
       const dir = new THREE.Vector3().subVectors(b, a);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dir.length(), 20), mat);
-      m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
-      parent.add(m); return m;
+
+      const kind = r === 0.06 ? 'Bridge' : r === 0.03 ? 'Double' : r === 0.04 ? 'Hydride' : r === 0.05 ? 'Central' : 'Single';
+      const m = models.getObjectByName(kind).clone();
+      m.geometry.computeBoundingBox();
+      m.scale.y = dir.length() / (m.geometry.boundingBox.max.y - m.geometry.boundingBox.min.y);
+      if (kind === 'Bridge') {
+        m.material = goldFinish;
+        goldFinish.roughness = 0.25;
+        goldFinish.metalness = 0.9;
+      }
+
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
+      parent.add(m);
+      return m;
     }
     function glowTexture() {
-      const c = document.createElement('canvas'); c.width = c.height = 128;
-      const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-      gr.addColorStop(0, '#fff'); gr.addColorStop(.13, '#ffffffdd'); gr.addColorStop(.35, '#ffffff77'); gr.addColorStop(1, '#ffffff00');
-      x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const x = c.getContext('2d'),
+        gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, '#fff');
+      gr.addColorStop(0.13, '#ffffffdd');
+      gr.addColorStop(0.35, '#ffffff77');
+      gr.addColorStop(1, '#ffffff00');
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 128, 128);
       return new THREE.CanvasTexture(c);
     }
-    const sprite = color => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(s); return s; };
+    const sprite = (color) => {
+      const s = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTex,
+          color,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        }),
+      );
+      scene.add(s);
+      return s;
+    };
     function backgroundTexture() {
-      const c = document.createElement('canvas'); c.width = c.height = 512;
-      const x = c.getContext('2d'), gr = x.createRadialGradient(256, 230, 0, 256, 256, 360);
-      gr.addColorStop(0, '#191c24'); gr.addColorStop(.55, '#0a0b10'); gr.addColorStop(1, '#040507');
-      x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const x = c.getContext('2d'),
+        gr = x.createRadialGradient(256, 230, 0, 256, 256, 360);
+      gr.addColorStop(0, '#242424');
+      gr.addColorStop(0.55, '#18191d');
+      gr.addColorStop(1, '#040507');
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 512, 512);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
     // 빛 알갱이 묶음. hollow = 속이 빈 고리(정공: 전자가 빠진 자리)
     function particles(n, color, size, hollow = false) {
-      const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), alpha = new Float32Array(n);
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+      const geo = new THREE.BufferGeometry(),
+        pos = new Float32Array(n * 3),
+        alpha = new Float32Array(n);
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
       const shape = hollow ? 'smoothstep(0.42,0.58,d)*(1.0-smoothstep(0.72,0.9,d))' : 'pow(max(0.0,1.0-d),1.8)';
-      const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uColor: { value: new THREE.Color(color) }, uSize: { value: size } },
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uColor: { value: new THREE.Color(color) }, uSize: { value: size } },
         vertexShader: `attribute float aAlpha; uniform float uSize; varying float vA; void main(){ vA=aAlpha; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=uSize*60.0/-mv.z; }`,
-        fragmentShader: `uniform vec3 uColor; varying float vA; void main(){ float d=length(gl_PointCoord-0.5)*2.0; float a=${shape}*vA; if(a<0.01) discard; gl_FragColor=vec4(uColor*(1.0+2.5*pow(max(0.0,1.0-d),6.0)),a); }` });
-      const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+        fragmentShader: `uniform vec3 uColor; varying float vA; void main(){ float d=length(gl_PointCoord-0.5)*2.0; float a=${shape}*vA; if(a<0.01) discard; gl_FragColor=vec4(uColor*(1.0+2.5*pow(max(0.0,1.0-d),6.0)),a); }`,
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.frustumCulled = false;
+      scene.add(pts);
       const rnd = () => Math.random() * 2 - 1;
-      const data = Array.from({ length: n }, () => { const v = V(rnd(), rnd(), rnd()); if (v.lengthSq() > 1) v.normalize(); return { s: Math.random(), v, dir: v.clone().normalize(), atom: Math.floor(Math.random() * 1e6) }; });
-      return { pos, alpha, data, n, commit() { geo.attributes.position.needsUpdate = true; geo.attributes.aAlpha.needsUpdate = true; } };
+      const data = Array.from({ length: n }, () => {
+        const v = V(rnd(), rnd(), rnd());
+        if (v.lengthSq() > 1) v.normalize();
+        return { s: Math.random(), v, dir: v.clone().normalize(), atom: Math.floor(Math.random() * 1e6) };
+      });
+      return {
+        pts,
+        pos,
+        alpha,
+        data,
+        n,
+        commit() {
+          geo.attributes.position.needsUpdate = true;
+          geo.attributes.aAlpha.needsUpdate = true;
+        },
+      };
     }
 
     // ---------- 1마당: 진동판 위 두 건물, 옥상에는 공 ----------
     // 4층 철골 건물 모형 (층마다 콘크리트 바닥판, 유리벽, 실내 조명) + 실험실용 진동대
-    const FRAME_X = [-2.05, 2.05], H = 2.88, FH = H / 4, BASE_Y = -1.37, ROOF_Y = BASE_Y + H + .05, BALL_R = .16, FLOOR_Y = BASE_Y + BALL_R;
+    const FRAME_X = [-2.05, 2.05],
+      H = 2.88,
+      FH = H / 4,
+      BASE_Y = -1.37,
+      ROOF_Y = BASE_Y + H + 0.05,
+      BALL_R = 0.16,
+      FLOOR_Y = BASE_Y + BALL_R;
     function bar(a, b, w, mat, parent) {
       const dir = new THREE.Vector3().subVectors(b, a);
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, dir.length(), w), mat);
-      m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
-      parent.add(m); return m;
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
+      parent.add(m);
+      return m;
     }
     function createBuildings() {
-      const group = new THREE.Group(), platform = new THREE.Group(); group.add(platform); scene.add(group);
-      const steel = phys('#3b3f46', .75, .4), slabMat = phys('#9a9ea5', .05, .85), dark = phys('#1f2227', .5, .5), metal = phys('#8d939c', .85, .35);
-      const glass = phys('#a9c4d4', 0, .05, { transparent: true, opacity: .26, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide });
-      const mullion = phys('#1d2025', .6, .4);
-      const brace = phys('#e2bd72', .9, .3, { emissive: '#8a6418', emissiveIntensity: 1 });
+      const group = new THREE.Group(),
+        platform = new THREE.Group();
+      group.add(platform);
+      scene.add(group);
+      const steel = phys('#3b3f46', 0.75, 0.4),
+        slabMat = phys('#9a9ea5', 0.05, 0.85),
+        dark = phys('#1f2227', 0.5, 0.5),
+        metal = phys('#8d939c', 0.85, 0.35);
+      const glass = phys('#a9c4d4', 0, 0.05, {
+        transparent: true,
+        opacity: 0.26,
+        envMapIntensity: 1.2,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const mullion = phys('#1d2025', 0.6, 0.4);
+      const brace = phys('#e2bd72', 0.9, 0.3, { emissive: '#8a6418', emissiveIntensity: 1 });
       // 진동대: 받침틀 + 레일 + 볼트 박힌 철판 + 옆에서 미는 유압 실린더
-      const frameBase = new THREE.Mesh(new THREE.BoxGeometry(8.8, .25, 2.2), dark); frameBase.position.y = -1.72; group.add(frameBase);
-      for (const z of [-.6, .6]) { const r = new THREE.Mesh(new THREE.BoxGeometry(8.4, .08, .12), metal); r.position.set(0, -1.56, z); group.add(r); }
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(7.9, .12, 1.9), phys('#5b6068', .8, .45)); plate.position.y = BASE_Y - .06; platform.add(plate);
-      const boltPos = [];
-      for (let x = -3.75; x <= 3.76; x += .5) for (const z of [-.82, .82]) boltPos.push([x, z]);
-      const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(.04, .04, .04, 12), metal, boltPos.length);
-      boltPos.forEach(([x, z], i) => bolts.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, BASE_Y + .02, z))); platform.add(bolts);
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, 1, 32), phys('#2a2d33', .6, .4)); cyl.rotation.z = Math.PI / 2; cyl.position.set(-4.95, BASE_Y - .06, 0); group.add(cyl);
-      const piston = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .9, 20), phys('#c9ced6', 1, .2)); piston.rotation.z = Math.PI / 2; piston.position.set(-4.25, BASE_Y - .06, 0); platform.add(piston);
-      const bracket = new THREE.Mesh(new THREE.BoxGeometry(.1, .3, .5), metal); bracket.position.set(-3.95, BASE_Y - .06, 0); platform.add(bracket);
+      group.add(assembly('Bench'));
+      platform.add(assembly('Deck'));
+      const floor = assembly('Floor');
+      const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 20), phys('#c9ced6', 1, 0.2));
+      piston.rotation.z = Math.PI / 2;
+      piston.position.set(-4.25, BASE_Y - 0.06, 0);
+      platform.add(piston);
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.5), metal);
+      bracket.position.set(-3.95, BASE_Y - 0.06, 0);
+      platform.add(bracket);
 
-      const structures = [], braces = [];
+      const structures = [],
+        braces = [];
       FRAME_X.forEach((x, index) => {
-        const frame = new THREE.Group(); frame.position.set(x, BASE_Y, 0); platform.add(frame);
+        const frame = new THREE.Group();
+        frame.position.set(x, BASE_Y, 0);
+        platform.add(frame);
         const columns = [];
-        for (let k = 0; k <= 4; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(2.2, .1, 1.3), slabMat); s.position.y = k * FH; frame.add(s); }
-        for (const cx of [-1, 0, 1]) for (const z of [-.55, .55]) columns.push(bar(V(cx, 0, z), V(cx, H, z), .09, steel, frame));
-        for (let k = 1; k <= 4; k++) for (const z of [-.55, .55]) bar(V(-1, k * FH - .09, z), V(1, k * FH - .09, z), .06, steel, frame);
-        const lights = index ? [.18, .45, .1, .35] : [.4, .15, .5, .12];
+        for (let k = 0; k <= 4; k++) {
+          const s = floor.clone();
+          s.position.y = k * FH;
+          frame.add(s);
+        }
+        for (const cx of [-1, 0, 1])
+          for (const z of [-0.55, 0.55]) columns.push(bar(V(cx, 0, z), V(cx, H, z), 0.09, steel, frame));
+        for (let k = 1; k <= 4; k++)
+          for (const z of [-0.55, 0.55]) bar(V(-1, k * FH - 0.09, z), V(1, k * FH - 0.09, z), 0.06, steel, frame);
+        const lights = index ? [0.18, 0.45, 0.1, 0.35] : [0.4, 0.15, 0.5, 0.12];
         for (let k = 0; k < 4; k++) {
           const cy = k * FH + FH / 2;
-          for (const [px, pz, ry, w] of [[0, .56, 0, 2], [0, -.56, Math.PI, 2], [1.01, 0, Math.PI / 2, 1.1], [-1.01, 0, -Math.PI / 2, 1.1]]) {
-            const g = new THREE.Mesh(new THREE.PlaneGeometry(w, FH - .1), glass); g.position.set(px, cy, pz); g.rotation.y = ry; frame.add(g);
+          for (const [px, pz, ry, w] of [
+            [0, 0.56, 0, 2],
+            [0, -0.56, Math.PI, 2],
+            [1.01, 0, Math.PI / 2, 1.1],
+            [-1.01, 0, -Math.PI / 2, 1.1],
+          ]) {
+            const g = new THREE.Mesh(new THREE.PlaneGeometry(w, FH - 0.1), glass);
+            g.position.set(px, cy, pz);
+            g.rotation.y = ry;
+            frame.add(g);
           }
-          for (const mx of [-.5, .5]) bar(V(mx, k * FH + .05, .57), V(mx, (k + 1) * FH - .05, .57), .025, mullion, frame);
-          const room = new THREE.Mesh(new THREE.PlaneGeometry(1.9, FH - .16), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#ffd59a', emissiveIntensity: lights[k] }));
-          room.position.set(0, cy, -.3); frame.add(room);
+          for (const mx of [-0.5, 0.5]) bar(V(mx, k * FH + 0.05, 0.57), V(mx, (k + 1) * FH - 0.05, 0.57), 0.025, mullion, frame);
+          const room = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.9, FH - 0.16),
+            new THREE.MeshStandardMaterial({ color: '#000', emissive: '#ffd59a', emissiveIntensity: lights[k] }),
+          );
+          room.position.set(0, cy, -0.3);
+          frame.add(room);
         }
-        const unit = new THREE.Mesh(new THREE.BoxGeometry(.55, .26, .38), metal); unit.position.set(.5, H + .18, -.3); frame.add(unit);
+        const unit = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.26, 0.38), metal);
+        unit.position.set(0.5, H + 0.18, -0.3);
+        frame.add(unit);
         // 오른쪽 건물: 층마다 엇갈린 대각선 고정대 (앞뒤 두 면)
-        if (index === 1) for (const z of [-.6, .6]) for (let k = 0; k < 4; k++) {
-          const sx = k % 2 ? 1 : -1;
-          braces.push(bar(V(sx * .92, k * FH + .07, z), V(-sx * .92, (k + 1) * FH - .1, z), .06, brace, frame));
-        }
-        structures.push({ columns, parts: frame.children.map(mesh => ({ mesh, x: mesh.position.x, y: mesh.position.y })) });
+        if (index === 1)
+          for (const z of [-0.6, 0.6])
+            for (let k = 0; k < 4; k++) {
+              const sx = k % 2 ? 1 : -1;
+              braces.push(bar(V(sx * 0.92, k * FH + 0.07, z), V(-sx * 0.92, (k + 1) * FH - 0.1, z), 0.06, brace, frame));
+            }
+        structures.push({ columns, parts: frame.children.map((mesh) => ({ mesh, x: mesh.position.x, y: mesh.position.y })) });
       });
       // 옥상 공: 흔들림이 크면 굴러떨어짐
-      const ballMat = phys('#d8473b', 0, .25, { clearcoat: 1, clearcoatRoughness: .1 });
-      FRAME_X.forEach(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 32, 24), ballMat); platform.add(m); balls.push({ mesh: m }); });
+      const ballMat = phys('#d8473b', 0, 0.25, { clearcoat: 1, clearcoatRoughness: 0.1 });
+      FRAME_X.forEach(() => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 32, 24), ballMat);
+        platform.add(m);
+        balls.push({ mesh: m });
+      });
       const sway = (i, off) => {
-        structures[i].parts.forEach(({ mesh, x, y }) => { mesh.position.x = x + off * Math.max(0, y) / H; });
-        structures[i].columns.forEach(m => { m.rotation.z = -Math.atan(off / H); });
+        structures[i].parts.forEach(({ mesh, x, y }) => {
+          mesh.position.x = x + (off * Math.max(0, y)) / H;
+        });
+        structures[i].columns.forEach((m) => {
+          m.rotation.z = -Math.atan(off / H);
+        });
       };
       return { group, platform, sway, braces };
     }
     function resetBalls() {
-      balls.forEach((b, i) => Object.assign(b, { rel: 0, v: 0, falling: false, x: FRAME_X[i], y: ROOF_Y + BALL_R, vx: 0, vy: 0 }));
-      balls.forEach(b => { b.mesh.position.set(b.x, b.y, .1); b.mesh.rotation.z = 0; });
+      balls.forEach((b, i) =>
+        Object.assign(b, { rel: 0, v: 0, falling: false, x: FRAME_X[i], y: ROOF_Y + BALL_R, vx: 0, vy: 0 }),
+      );
+      balls.forEach((b) => {
+        b.mesh.position.set(b.x, b.y, 0.1);
+        b.mesh.rotation.z = 0;
+      });
     }
     function updateBalls(dt, sways) {
       balls.forEach((b, i) => {
-        const dir = i ? 1 : -1, s = sways[i];
+        const dir = i ? 1 : -1,
+          s = sways[i];
         if (!b.falling) {
           // 크게 흔들릴수록 공이 바깥쪽으로 밀려남 (흔들림 폭의 제곱에 비례)
-          b.v += dir * s * s * 14 * dt; b.rel += b.v * dt;
-          b.x = FRAME_X[i] + s * (H + .05) / H + b.rel; b.y = ROOF_Y + BALL_R;
-          if (Math.abs(b.rel) > 1.12) { b.falling = true; b.vx = b.v + dir * .6; b.vy = 0; }
+          b.v += dir * s * s * 14 * dt;
+          b.rel += b.v * dt;
+          b.x = FRAME_X[i] + (s * (H + 0.05)) / H + b.rel;
+          b.y = ROOF_Y + BALL_R;
+          if (Math.abs(b.rel) > 1.12) {
+            b.falling = true;
+            b.vx = b.v + dir * 0.6;
+            b.vy = 0;
+          }
         } else {
-          b.vy -= 9.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-          if (b.y < FLOOR_Y) { if (Math.abs(b.vy) > .6) sfx.thud(Math.min(1, Math.abs(b.vy) / 6)); b.y = FLOOR_Y; b.vy = Math.abs(b.vy) > .6 ? -b.vy * .35 : 0; b.vx *= .985; }
-          if (Math.abs(b.x) > 3.8) { b.x = Math.sign(b.x) * 3.8; b.vx = 0; }
+          b.vy -= 9.8 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.y < FLOOR_Y) {
+            if (Math.abs(b.vy) > 0.6) sfx.thud(Math.min(1, Math.abs(b.vy) / 6));
+            b.y = FLOOR_Y;
+            b.vy = Math.abs(b.vy) > 0.6 ? -b.vy * 0.35 : 0;
+            b.vx *= 0.985;
+          }
+          if (Math.abs(b.x) > 3.8) {
+            b.x = Math.sign(b.x) * 3.8;
+            b.vx = 0;
+          }
         }
-        b.mesh.position.set(b.x, b.y, .1); b.mesh.rotation.z = -(b.x - FRAME_X[i]) / BALL_R;
+        b.mesh.position.set(b.x, b.y, 0.1);
+        b.mesh.rotation.z = -(b.x - FRAME_X[i]) / BALL_R;
       });
     }
     function updateBuildings(dt) {
       braceK += ((braced ? 1 : 0) - braceK) * Math.min(1, dt * 6);
-      buildings.braces.forEach(m => { m.visible = braceK > .01; m.scale.set(1, braceK, 1); });
-      let s0 = 0, s1 = 0;
+      buildings.braces.forEach((m) => {
+        m.visible = braceK > 0.01;
+        m.scale.set(1, braceK, 1);
+      });
+      let s0 = 0,
+        s1 = 0;
       if (quakeT >= 0) {
         quakeT += dt;
         const q = quakeT;
-        buildings.platform.position.x = Math.sin(q * 17) * .09 * Math.min(q * 3, 1) * clamp((3.2 - q) * 3, 0, 1);
-        s0 = Math.sin(q * 13) * .55 * Math.exp(-q * .22);
-        s1 = braced ? Math.sin(q * 13) * .07 * Math.exp(-q * .35) : s0;
+        buildings.platform.position.x = Math.sin(q * 17) * 0.09 * Math.min(q * 3, 1) * clamp((3.2 - q) * 3, 0, 1);
+        s0 = Math.sin(q * 13) * 0.55 * Math.exp(-q * 0.22);
+        s1 = braced ? Math.sin(q * 13) * 0.07 * Math.exp(-q * 0.35) : s0;
         trace.push([q, s0, s1]);
-        peaks[0] = Math.max(peaks[0], Math.abs(s0) / .55); peaks[1] = Math.max(peaks[1], Math.abs(s1) / .55);
+        peaks[0] = Math.max(peaks[0], Math.abs(s0) / 0.55);
+        peaks[1] = Math.max(peaks[1], Math.abs(s1) / 0.55);
         $('quake').style.setProperty('--p', Math.min(1, q / 3.2));
         if (q > 3.2) {
-          quakeT = -1; quaked = true; s0 = s1 = 0; buildings.platform.position.x = 0;
-          $('quake').disabled = false; $('quake').classList.add('ready'); $('quake').innerHTML = '다시<br>흔들기'; $('quake').style.setProperty('--p', 0);
+          quakeT = -1;
+          quaked = true;
+          s0 = s1 = 0;
+          buildings.platform.position.x = 0;
+          $('quake').disabled = false;
+          $('quake').classList.add('ready');
+          $('quake').innerHTML = '다시<br>흔들기';
+          $('quake').style.setProperty('--p', 0);
           for (const el of [$('ch-building'), $('ch-molecule'), ...$('brace').children]) el.disabled = false;
           setNote(braced ? 'b_done' : 'b_same');
           $('map').classList.toggle('filled', braced);
@@ -499,118 +773,402 @@
       }
       const q = quakeT;
       setLevels({ rumble: q >= 0 ? Math.min(q * 3, 1) * clamp((3.2 - q) * 3, 0, 1) : 0 });
-      buildings.sway(0, s0); buildings.sway(1, s1);
+      buildings.sway(0, s0);
+      buildings.sway(1, s1);
       updateBalls(dt, [s0, s1]);
       drawSeismo();
     }
     // 지진계: 위는 왼쪽 건물, 아래는 오른쪽 건물
     function drawSeismo() {
-      const c = $('seismo'), x = c.getContext('2d'), dpr = Math.min(devicePixelRatio, 2), w = c.clientWidth, h = c.clientHeight;
-      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = w * dpr; c.height = h * dpr; }
-      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
-      const lanes = [['왼쪽 건물', '기본 구조', '#c9ced6'], ['오른쪽 건물', braced ? '고정대 있음' : '기본 구조', braced ? '#e2bd72' : '#c9ced6']];
+      const c = $('seismo'),
+        x = c.getContext('2d'),
+        dpr = Math.min(devicePixelRatio, 2),
+        w = c.clientWidth,
+        h = c.clientHeight;
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+        c.width = w * dpr;
+        c.height = h * dpr;
+      }
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.clearRect(0, 0, w, h);
+      const lanes = [
+        ['왼쪽 건물', '기본 구조', '#c9ced6'],
+        ['오른쪽 건물', braced ? '고정대 있음' : '기본 구조', braced ? '#e2bd72' : '#c9ced6'],
+      ];
       lanes.forEach(([name, kind, col], i) => {
-        const top = i * h / 2, cy = top + 20 + (h / 2 - 28) / 2, amp = (h / 2 - 28) / 2;
-        x.font = '700 12px Pretendard, "Noto Sans KR", sans-serif'; x.textBaseline = 'top';
-        x.fillStyle = '#f4f1ea'; x.fillText(name, 0, top); x.fillStyle = col; x.fillText(kind, x.measureText(name).width + 8, top);
+        const top = (i * h) / 2,
+          cy = top + 20 + (h / 2 - 28) / 2,
+          amp = (h / 2 - 28) / 2;
+        x.font = '700 12px Pretendard, "Noto Sans KR", sans-serif';
+        x.textBaseline = 'top';
+        x.fillStyle = '#f4f1ea';
+        x.fillText(name, 0, top);
+        x.fillStyle = col;
+        x.fillText(kind, x.measureText(name).width + 8, top);
         // 모눈: 미리 그려 두어 여기에 흔들림 그래프가 그려질 것을 알려 줌 (가로 16칸 · 세로 4칸)
-        x.lineWidth = 1; x.strokeStyle = 'rgba(244,241,234,.07)'; x.beginPath();
-        for (let k = 0; k <= 16; k++) { const gx = Math.round(k / 16 * (w - 1)) + .5; x.moveTo(gx, cy - amp); x.lineTo(gx, cy + amp); }
-        for (let k = -2; k <= 2; k++) { const gy = Math.round(cy + k / 2 * amp) + .5; x.moveTo(0, gy); x.lineTo(w, gy); }
+        x.lineWidth = 1;
+        x.strokeStyle = 'rgba(244,241,234,.07)';
+        x.beginPath();
+        for (let k = 0; k <= 16; k++) {
+          const gx = Math.round((k / 16) * (w - 1)) + 0.5;
+          x.moveTo(gx, cy - amp);
+          x.lineTo(gx, cy + amp);
+        }
+        for (let k = -2; k <= 2; k++) {
+          const gy = Math.round(cy + (k / 2) * amp) + 0.5;
+          x.moveTo(0, gy);
+          x.lineTo(w, gy);
+        }
         x.stroke();
-        x.strokeStyle = 'rgba(244,241,234,.2)'; x.beginPath(); x.moveTo(0, Math.round(cy) + .5); x.lineTo(w, Math.round(cy) + .5); x.stroke();
+        x.strokeStyle = 'rgba(244,241,234,.2)';
+        x.beginPath();
+        x.moveTo(0, Math.round(cy) + 0.5);
+        x.lineTo(w, Math.round(cy) + 0.5);
+        x.stroke();
         if (!trace.length) return;
         // 가장 크게 흔들린 폭을 그래프 위에 점선으로 표시
         if (peaks[i]) {
           const pk = peaks[i] * amp;
-          x.save(); x.setLineDash([4, 4]); x.strokeStyle = col; x.globalAlpha = .55; x.beginPath();
-          x.moveTo(0, cy - pk); x.lineTo(w, cy - pk); x.moveTo(0, cy + pk); x.lineTo(w, cy + pk); x.stroke(); x.restore();
+          x.save();
+          x.setLineDash([4, 4]);
+          x.strokeStyle = col;
+          x.globalAlpha = 0.55;
+          x.beginPath();
+          x.moveTo(0, cy - pk);
+          x.lineTo(w, cy - pk);
+          x.moveTo(0, cy + pk);
+          x.lineTo(w, cy + pk);
+          x.stroke();
+          x.restore();
         }
-        x.strokeStyle = col; x.lineWidth = 2; x.beginPath();
-        trace.forEach(([q, a, b], k) => { const px = q / 3.2 * w, py = cy - (i ? b : a) / .55 * amp; x[k ? 'lineTo' : 'moveTo'](px, py); });
+        x.strokeStyle = col;
+        x.lineWidth = 2;
+        x.beginPath();
+        trace.forEach(([q, a, b], k) => {
+          const px = (q / 3.2) * w,
+            py = cy - ((i ? b : a) / 0.55) * amp;
+          x[k ? 'lineTo' : 'moveTo'](px, py);
+        });
         x.stroke();
       });
     }
 
-    // 고리 위아래의 π 전자 분포 (점 하나하나가 전자는 아님). 고리 묶음에 붙여서 고리와 함께 비틀림
     // 전자·정공이 들어와 들뜨면 금빛으로 부풀고, 에너지가 빛·열로 빠지면 다시 줄어듦
-    let cloudMat, cloudGold;
-    function piCloud(c) {
-      const n = 4500, pos = new Float32Array(n * 3), seeds = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2, r = .8 + (Math.random() + Math.random() + Math.random() - 1.5) * .33;
-        pos.set([Math.cos(a) * r, Math.sin(a) * r, (Math.random() < .5 ? -1 : 1) * (.22 + Math.random() * .32)], i * 3);
-        seeds[i] = Math.random();
+    let qdata;
+    // PBE/def2-SVP 바닥상태 전체 전자 밀도. 0.08 Å 격자에서 로그 밀도를 8비트로 저장.
+    // 기본 구조 44.4°와 카바졸, 이어서 36.4°와 52.4°의 상대 밀도 변화량.
+    async function loadAssets() {
+      const url = (ext) => new URL('../assets/models/molecule' + ext, import.meta.url);
+      async function get(ext) {
+        const response = await fetch(url(ext));
+        if (!response.ok) throw new Error(response.url + ' ' + response.status);
+        return response;
       }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
-      cloudGold ??= new THREE.Color('#e2bd72');
-      cloudMat ??= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        uniforms: { uExpansion: { value: 0 }, uColor: { value: new THREE.Color('#8f9bb3') }, uOpacity: { value: .12 } },
-        vertexShader: `attribute float aSeed; uniform float uExpansion; varying float vA; void main(){ vec3 p=position; p.xy*=mix(1.0,1.45,uExpansion); p.z*=mix(1.0,1.6,uExpansion); vec4 mv=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=min(26.0,(3.0+3.0*aSeed)*42.0/-mv.z); vA=0.35+0.65*aSeed; }`,
-        fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vA; void main(){ float d=length(gl_PointCoord-0.5)*2.0; gl_FragColor=vec4(uColor,pow(max(0.0,1.0-d),2.2)*vA*uOpacity); }` });
-      const pts = new THREE.Points(geo, cloudMat); pts.position.x = c.x; return pts;
+      const [model, coords, packed] = await Promise.all([
+        new GLTFLoader().loadAsync(url('.glb').href),
+        get('.json').then((r) => r.json()),
+        get('-density.bin'),
+      ]);
+      const bytes = await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const size = coords.basic.grid.reduce((a, b) => a * b);
+      if (bytes.byteLength !== 4 * size) throw new Error('전자 밀도 격자 크기 오류');
+      coords.basic.raw = new Uint8Array(bytes, 0, size);
+      coords.kaist.raw = new Uint8Array(bytes, size, size);
+      coords.basic.ends = [2, 3].map((i) => new Int8Array(bytes, i * size, size));
+      models = model.scene;
+      qdata = coords;
     }
-    // ---------- 2마당: 두 고리 분자 (고정대 = 질소 다리, 카바졸과 같은 모양) + 전극 회로 ----------
+    let fields = {},
+      structures = {},
+      scaleA = 0.69;
+    function activate(m) {
+      const obj = structures[m];
+      if (!obj) return;
+      for (const key of Object.keys(structures)) {
+        structures[key].group.visible = m === key && !distribution;
+        fields[key].visible = m === key && distribution;
+      }
+      ringL = obj.left;
+      ringR = obj.right;
+      atoms.splice(0, atoms.length, ...obj.list);
+      atomWorld = [];
+      $('chemname').textContent = m === 'basic' ? '' : '카바졸 · 전자 88개' + (distribution ? '  /  바닥상태 전자 밀도' : '');
+      $('why').hidden = distribution || view === 'building';
+    }
+    function volume(data) {
+      const {
+        grid: [nx, ny, nz],
+        step_A,
+        log10_min,
+        log10_max,
+      } = data;
+      const raw = data.raw;
+      const weights = Float64Array.from({ length: 256 }, (_, i) =>
+        i ? 10 ** (log10_min + (i * (log10_max - log10_min)) / 255) : 0,
+      );
+      let mass = 0,
+        seed = 17923;
+      const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+      for (const b of raw) mass += weights[b];
+      const ends = data.ends || [];
+      const ratio = new Float32Array(300000);
+      const n = 150000,
+        positions = new Float32Array(3 * n),
+        phase = new Float32Array(n);
+      const cumulative = new Float64Array(raw.length);
+      for (let i = 0, s = 0; i < raw.length; i++) cumulative[i] = s += weights[raw[i]];
+      const count = 12,
+        stride = n / count;
+      function refresh(part) {
+        for (let i = 0; i < stride; i++) {
+          const idx = part * stride + i,
+            t = (mass * (i + rand())) / stride;
+          let a = 0,
+            b = raw.length - 1;
+          while (a < b) {
+            const mid = (a + b) >>> 1;
+            if (cumulative[mid] < t) a = mid + 1;
+            else b = mid;
+          }
+          positions[3 * idx] = (data.origin_A[0] + ((a % nx) + rand() - 0.5) * step_A) * scaleA;
+          positions[3 * idx + 1] = (data.origin_A[1] + ((Math.floor(a / nx) % ny) + rand() - 0.5) * step_A) * scaleA;
+          positions[3 * idx + 2] = (data.origin_A[2] + (Math.floor(a / (nx * ny)) + rand() - 0.5) * step_A) * scaleA;
+          phase[idx] = part;
+          for (let e = 0; e < ends.length; e++) ratio[2 * idx + e] = Math.max(0, 1 + Math.sinh(ends[e][a] / 14) / 1000);
+        }
+      }
+      for (let i = 0; i < count; i++) refresh(i);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('seed', new THREE.BufferAttribute(phase, 1));
+      geo.setAttribute('ratio', new THREE.BufferAttribute(ratio, 2));
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { twist: { value: 0 }, heat: { value: 0 }, seconds: { value: 0 }, pixels: { value: 1 } },
+        vertexShader: `attribute float seed; attribute vec2 ratio;uniform float twist,heat;varying float warmth;uniform float seconds,pixels;varying float power;varying float depth;
+     void main(){
+     float a=-clamp(position.x/.4278,-1.,1.)*twist*.06981317;
+     vec3 local=position;
+     local.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*position.yz;
+     vec4 p=modelViewMatrix*vec4(local,1.);
+     warmth=heat;
+     gl_Position=projectionMatrix*p;
+     power=1.46*pow(max(0.,sin(mod(seconds-seed,12.)*.2617994)),4.);
+     power*=mix(1.,twist<0.?ratio.x:ratio.y,abs(twist));
+     depth=clamp((length(cameraPosition)+1.75+p.z)/3.5,0.,1.);
+     gl_PointSize=clamp(pixels*0.046/-p.z,2.0,10.);
+     }`,
+        fragmentShader: `varying float warmth,power,depth;
+     void main(){
+     vec2 q=gl_PointCoord*2.-1.;
+     float d=dot(q,q);
+     if(d>1.)discard;
+     vec3 c=mix(vec3(.032,.18,.54),vec3(.16,.55,1.),depth);
+     c=mix(c,vec3(1.,.265,.026)*mix(.68,1.,depth),smoothstep(.04,.85,warmth));
+     gl_FragColor=vec4(c, power*(.06+.46*exp(-5.*d))*(1.-d));
+     }`,
+      });
+      const pts = new THREE.Points(geo, mat);
+      let elapsed = 0;
+      pts.userData.tick = (dt) => {
+        const before = Math.floor(elapsed);
+        elapsed += dt * 13;
+        if (Math.floor(elapsed) !== before) {
+          const part = Math.floor(elapsed) % count;
+          refresh(part);
+          geo.attributes.position.addUpdateRange(part * stride * 3, stride * 3);
+          geo.attributes.position.needsUpdate = true;
+          if (ends.length) {
+            geo.attributes.ratio.addUpdateRange(part * stride * 2, stride * 2);
+            geo.attributes.ratio.needsUpdate = true;
+          }
+        }
+        mat.uniforms.seconds.value = elapsed % count;
+      };
+      return pts;
+    }
+    let pitch = 0,
+      yaw = 0,
+      drag = null;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (view !== 'molecule' || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      yaw += (e.clientX - drag.x) * 0.004;
+      pitch = clamp(pitch + (e.clientY - drag.y) * 0.004, -0.77, 1.05);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+    });
+    canvas.addEventListener('lostpointercapture', () => (drag = null));
+    function orient(dt) {
+      const framing = 1 + 0.14 * Math.sin(yaw) ** 2 + 0.08 * Math.sin(pitch) ** 2;
+      const distance = (camera.position.distanceTo(controls.target) * framing) / (camera.userData.framing || 1);
+      camera.userData.framing = framing;
+      camera.position.setFromSphericalCoords(distance, Math.PI / 2 - pitch, -yaw).add(controls.target);
+      if (distribution) {
+        const cloud = fields[mode];
+        cloud.material.uniforms.pixels.value = canvas.height;
+        if (!reduced) cloud.userData.tick(dt);
+      }
+    }
+    let twist = 0;
+    function energyView(T, heatOn, p) {
+      const active = distribution && heatOn > 0;
+      const u = fields[mode].material.uniforms;
+      twist = heatOn > 0 && !reduced ? heatOn * Math.sin((T - p.heat[0]) * 8.8) : 0;
+      u.twist.value = twist;
+      u.heat.value = distribution ? heatOn : 0;
+      heatSparks.pts.visible = !distribution;
+      heatGlow.visible = !distribution;
+      heatWaves.forEach((w) => (w.visible = !distribution));
+      $('electronLabel').setAttribute('color', active ? '#ffc087' : '#67c6ff');
+      const caption = $('chemname');
+      const title = active
+        ? '두 고리의 비틀림  ' + Math.round(44.4 + twist * 8) + '°  ·  주황색은 열이 발생하는 단계'
+        : mode === 'basic'
+          ? ''
+          : '카바졸 · 전자 88개' + (distribution ? '  /  바닥상태 전자 밀도' : '');
+      if (caption.textContent !== title) caption.textContent = title;
+    }
+    function leaders() {
+      if (view !== 'molecule' || !atoms.length) return;
+      molecule.updateMatrixWorld(true);
+      camera.updateMatrixWorld();
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      const project = (p) => {
+        p.project(camera);
+        return [(1 + p.x) * w * 0.5, (1 - p.y) * h * 0.5];
+      };
+      const pts = qdata[mode].atoms_A.map(([el, p], i) => {
+        const v = distribution
+          ? molecule.localToWorld(
+              V(...p)
+                .multiplyScalar(scaleA)
+                .applyAxisAngle(V(1, 0, 0), (-Math.sign(p[0]) * twist * Math.PI) / 45),
+            )
+          : atoms[i].mesh.getWorldPosition(V(0, 0, 0));
+        return [...project(v), el];
+      });
+      $('nuclei').style.display = distribution ? '' : 'none';
+      const nitrogen = $('nitrogen');
+      nitrogen.style.display = distribution && fixedN() ? '' : 'none';
+      function fixedN() {
+        return mode === 'kaist';
+      }
+      if (mode === 'kaist') {
+        const np = pts.find((p) => p[2] === 'N');
+        nitrogen.setAttribute('cx', np[0]);
+        nitrogen.setAttribute('cy', np[1]);
+      }
+      const carbon = pts.filter((p) => p[2] === 'C');
+      carbon.forEach(([x, y], i) => {
+        const dot = $('nuclei').children[i];
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', y);
+      });
+      const leftCarbon = pts[3],
+        rightCarbon = pts[8];
+      function mark(id, side, p, label) {
+        const g = $(id),
+          tx = w * (side < 0 ? 0.215 : 0.785),
+          ty = h * (mode === 'kaist' && side < 0 ? 0.232 : 0.32);
+        const txt = g.children[0],
+          ln = g.children[1],
+          end = g.children[2];
+        txt.setAttribute('x', tx);
+        txt.setAttribute('y', ty);
+        txt.textContent = label;
+        const x = tx - side * Math.min(70, w * 0.065);
+        const turn =
+          mode === 'kaist' && side < 0
+            ? [Math.max(x, p[0] - w * 0.067), ty + 10]
+            : side < 0
+              ? [Math.min(x, p[0] - w * 0.09), p[1] - h * 0.055]
+              : [];
+        ln.setAttribute(
+          'points',
+          [tx + side * Math.min(62, w * 0.06), ty + 10, x, ty + 10, ...turn, ...p.slice(0, 2)].join(' '),
+        );
+        end.setAttribute('cx', p[0]);
+        end.setAttribute('cy', p[1]);
+      }
+      const fixed = mode === 'kaist';
+      const n = pts.find((p) => p[2] === 'N');
+      mark('atomLabel', -1, fixed ? n : leftCarbon, fixed ? '질소 다리 (–NH–)' : distribution ? '탄소 원자핵' : '탄소 원자');
+      $('atomLabel').children[2].setAttribute('r', fixed ? 12 : 9);
+      $('electronLabel').style.display = distribution || fixed ? '' : 'none';
+      if (fixed && !distribution) mark('electronLabel', 1, rightCarbon, '탄소 원자');
+
+      if (distribution) {
+        const [x, y] = rightCarbon;
+        mark('electronLabel', 1, [x + h * 0.029, y - h * 0.026], '전자 구름');
+      }
+    }
+
     function createMolecule() {
-      molecule = new THREE.Group(); scene.add(molecule);
-      const C = '#4a505a', H = '#dfe3ea', N = '#3f72ea';
-      const bondMat = phys('#a3a9b3', .1, .35, { clearcoat: .6 });
-      const goldMat = phys('#e2bd72', .9, .25, { emissive: '#7a5514', emissiveIntensity: 1.2 });
-      const ball = (p, r, color, parent) => {
-        const mat = phys(color, 0, .3, { clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: .6 });
-        const m = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), mat); m.position.copy(p); parent.add(m);
-        atoms.push({ mesh: m, mat, base: p.clone(), seed: atoms.length * 1.7 }); return m;
+      molecule = new THREE.Group();
+      scene.add(molecule);
+      const C = '#4a505a',
+        H = '#dfe3ea',
+        N = '#3f72ea';
+      goldFinish = phys('#e2bd72', 0.9, 0.25, { emissive: '#7a5514', emissiveIntensity: 0.65 });
+      const ball = (p, color, parent) => {
+        const m = models.getObjectByName(color === C ? 'Carbon' : color === H ? 'Hydrogen' : 'Nitrogen').clone();
+        const mat = (m.material = m.material.clone());
+        mat.envMap = atomEnv;
+        m.position.copy(p);
+        parent.add(m);
+        atoms.push({ mesh: m, mat, base: p.clone(), seed: atoms.length * 1.7 });
+        return m;
       };
       // 고리 하나: 가운데 결합 쪽 원자를 안쪽에 두고, 가운데 결합(x축)을 축으로 비틀릴 수 있게 묶음
-      const ring = (cx, joinAngle, bridgeAt) => {
-        const g = new THREE.Group(); molecule.add(g);
-        const center = V(cx, 0, 0);
-        const pts = Array.from({ length: 6 }, (_, i) => { const a = joinAngle + i * Math.PI / 3; return V(cx + Math.cos(a), Math.sin(a), 0); });
+      for (const [key, data] of Object.entries(qdata)) {
+        const group = new THREE.Group(),
+          left = new THREE.Group(),
+          right = new THREE.Group();
+        group.add(left, right);
+        molecule.add(group);
+        const pts = data.atoms_A.map(([el, p]) => V(...p).multiplyScalar(scaleA));
+        const parent = (p) => (p.x < 0 ? left : right);
+        const start = atoms.length;
         pts.forEach((p, i) => {
-          ball(p, .22, C, g);
-          // 이중 결합은 고리 안쪽에 가는 막대를 하나 더
-          const q = pts[(i + 1) % 6], inward = center.clone().sub(p.clone().add(q).multiplyScalar(.5)).normalize().multiplyScalar(.13);
-          rod(p, q, .045, bondMat, g);
-          if (i % 2 === 0) rod(p.clone().lerp(q, .15).add(inward), q.clone().lerp(p, .15).add(inward), .03, bondMat, g);
-          if (i === 0) return;
-          const hp = center.clone().add(p.clone().sub(center).multiplyScalar(1.75));
-          const h = ball(hp, .15, H, g), hb = rod(p, hp, .04, bondMat, g);
-          if (i === bridgeAt) bridgeHs.push(h, hb);
+          const el = data.atoms_A[i][0];
+          ball(p, { C, H, N }[el], el === 'N' || Math.abs(p.x) < 0.01 ? group : parent(p));
         });
-        g.add(piCloud(center));
-        return g;
-      };
-      ringL = ring(-1.5, 0, 1);
-      ringR = ring(1.5, Math.PI, 5);
-      rod(V(-.5, 0, 0), V(.5, 0, 0), .05, bondMat, molecule);
-      bridge = new THREE.Group(); molecule.add(bridge);
-      const nP = V(0, 1.45, 0);
-      ball(nP, .21, N, bridge); rod(V(-1, .866, 0), nP, .06, goldMat, bridge); rod(V(1, .866, 0), nP, .06, goldMat, bridge);
-      ball(V(0, 2.15, 0), .15, H, bridge); rod(nP, V(0, 2.15, 0), .04, bondMat, bridge);
-
-      // 회로: 음극(왼쪽) · 양극(오른쪽) 전극판과 위쪽 전지를 전선으로 연결
-      circuit = new THREE.Group(); scene.add(circuit);
-      const plateMat = phys('#3a3e45', .9, .35), wireMat = phys('#b87333', .9, .35);
-      const plate = (x, faceColor) => {
-        const g = new THREE.Group(); g.position.x = x; circuit.add(g);
-        g.add(new THREE.Mesh(new THREE.BoxGeometry(.16, 2.6, 1.8), plateMat));
-        const mat = new THREE.MeshBasicMaterial({ color: faceColor, toneMapped: false, transparent: true, opacity: .9 });
-        const face = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), mat); face.rotation.y = -Math.sign(x) * Math.PI / 2; face.position.x = -Math.sign(x) * .085; g.add(face);
-        return mat;
-      };
-      cathodeFace = plate(-4.6, '#e2bd72'); anodeFace = plate(4.6, '#d9d4c8');
-      // 전선 끝 = 전지 양 끝 (왼쪽 납작한 끝 -1.08, 오른쪽 볼록한 단자 끝 +1.18)
-      for (const sx of [-1, 1]) {
-        const end = sx < 0 ? -1.08 : 1.18;
-        const path = new THREE.CatmullRomCurve3([V(sx * 4.6, 1.3, 0), V(sx * 4.6, 2.7, 0), V(sx * 4.3, 3.3, 0), V(end, 3.3, 0)]);
-        circuit.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, .035, 10), wireMat));
+        for (const [i, j] of data.bonds) {
+          const a = pts[i],
+            b = pts[j],
+            e = data.atoms_A[i][0] + data.atoms_A[j][0];
+          const same = a.x * b.x > 0 && Math.min(Math.abs(a.x), Math.abs(b.x)) > 0.01;
+          const r = e.includes('H') ? 0.04 : e.includes('N') ? 0.06 : same ? 0.045 : 0.05;
+          rod(a, b, r, same ? parent(a) : group);
+        }
+        structures[key] = { group, left, right, list: atoms.slice(start) };
+        fields[key] = volume(data);
+        molecule.add(fields[key]);
       }
-      const battery = new THREE.Group(); battery.position.y = 3.3; circuit.add(battery);
-      const along = m => { m.rotation.z = Math.PI / 2; battery.add(m); return m; };
-      along(new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, 2.1, 40), phys('#25282e', .3, .65)));
-      along(new THREE.Mesh(new THREE.CylinderGeometry(.345, .345, .55, 40), phys('#e2bd72', .8, .5))).position.x = .55;
-      along(new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .14, 24), phys('#9aa0a8', .9, .45))).position.x = 1.11;
-      along(new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .04, 24), phys('#9aa0a8', .9, .45))).position.x = -1.06;
+      molecule.position.y = -0.18;
+      activate(mode);
+
+      circuit = assembly('Power');
+      scene.add(circuit);
+      function contact(s) {
+        const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.13, depthWrite: false });
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(1.68, 2.44), mat);
+        face.position.x = s * 4.437;
+        face.rotation.y = (-s * Math.PI) / 2;
+        circuit.add(face);
+        return mat;
+      }
+      cathodeFace = contact(-1);
+      anodeFace = contact(1);
     }
     function createEffects() {
       heatGlow = sprite('#ff5b45');
@@ -618,112 +1176,181 @@
       emissionGlow = sprite('#5aa9ff');
       for (let i = 0; i < 3; i++) emissionWaves.push(sprite(i ? '#5aa9ff' : '#bcdcff'));
       flash = sprite('#d6e8ff');
-      burstLight = new THREE.PointLight('#86c0ff', 0, 10); scene.add(burstLight);
+      burstLight = new THREE.PointLight('#86c0ff', 0, 10);
+      scene.add(burstLight);
       electrons = particles(90, '#ffc861', 1.1);
       holes = particles(90, '#f4f1ea', 1.6, true);
       heatSparks = particles(130, '#ff5a36', 1.2);
       photons = particles(160, '#5aa9ff', 1.5);
     }
 
-    const GOLD = [2.2, 1.4, .35], RED = [2.6, .35, .15], BLUE = [.5, 1.4, 3];
+    const GOLD = [2.2, 1.4, 0.35],
+      RED = [2.6, 0.35, 0.15],
+      BLUE = [0.5, 1.4, 3];
     let atomWorld = [];
     // 여러 박자가 섞인 불규칙한 떨림
-    const wobble = (n, k) => .13 * Math.sin(5.3 * n + k) + .08 * Math.sin(8.9 * n + 1.7 * k) + .05 * Math.sin(14.2 * n + 2.3 * k);
+    const wobble = (n, k) =>
+      0.13 * Math.sin(5.3 * n + k) + 0.08 * Math.sin(8.9 * n + 1.7 * k) + 0.05 * Math.sin(14.2 * n + 2.3 * k);
     function updateMolecule(T, now) {
-      const p = PLAN[mode], on = phase !== 'idle', basic = mode === 'basic';
-      const heatOn = on && p.heat ? env(p.heat[0], p.heat[1], T, .4) : 0;
+      const p = PLAN[mode],
+        on = phase !== 'idle',
+        basic = mode === 'basic';
+      const heatOn = on && p.heat ? env(p.heat[0], p.heat[1], T, 0.4) : 0;
+      energyView(T, heatOn, p);
       const lightK = on ? clamp((T - p.light[0]) / (p.light[1] - p.light[0]), 0, 1) : 0;
-      const lightOn = on && T > p.light[0] && T < p.light[1] + .4 ? Math.sin(lightK * Math.PI) : 0;
-      const charge = on ? smooth(.4, SUP, T) * (1 - smooth(SUP, SUP + .9, T)) : 0;
-      // 기본 분자: 두 고리가 서로 40°쯤 비틀린 채, 비틀림·굽힘·원자 떨림이 섞여 움직임 (열이 날 때 더 세게)
+      const lightOn = on && T > p.light[0] && T < p.light[1] + 0.4 ? Math.sin(lightK * Math.PI) : 0;
+      const charge = on ? smooth(0.4, SUP, T) * (1 - smooth(SUP, SUP + 0.9, T)) : 0;
+      // 기본 분자: 두 고리가 서로 44.4° 비틀린 채, 비틀림·굽힘·원자 떨림이 섞여 움직임 (열이 날 때 더 세게)
       // 고정된 분자: 질소 다리 때문에 평평하고 떨림이 아주 작음
-      const k = basic ? 1 + 1.4 * heatOn : .12;
-      ringL.rotation.x = (basic ? .35 : 0) + wobble(now, 0) * k;
-      ringR.rotation.x = -(basic ? .35 : 0) + wobble(now, 2.1) * k;
-      ringL.rotation.z = .035 * Math.sin(7.1 * now) * k; ringR.rotation.z = -.035 * Math.sin(6.3 * now + 1) * k;
-      const jit = basic ? .015 + .03 * heatOn : .006;
-      const bright = basic ? .55 : 1;
+      const k = reduced ? 0 : basic ? 0.115 * (1 - heatOn) : 0.032;
+      ringL.rotation.x = wobble(now, 0) * k + (twist * Math.PI) / 45;
+      ringR.rotation.x = wobble(now, 2.1) * k - (twist * Math.PI) / 45;
+      ringL.rotation.z = 0.035 * Math.sin(7.1 * now) * k;
+      ringR.rotation.z = -0.035 * Math.sin(6.3 * now + 1) * k;
+      const jit = basic ? 0.015 + 0.03 * heatOn : 0.006;
+      const bright = basic ? 0.55 : 1;
       for (const a of atoms) {
         const s = a.seed;
-        a.mesh.position.set(a.base.x + Math.sin(now * 31 + s) * jit, a.base.y + Math.cos(now * 37 + s * 2) * jit, a.base.z + Math.sin(now * 43 + s * 3) * jit);
-        const f = .75 + .25 * Math.sin(now * 23 + s), r = heatOn * f, g = charge * .8, b = lightOn * bright;
-        a.mat.emissive.setRGB(GOLD[0] * g + RED[0] * r + BLUE[0] * b, GOLD[1] * g + RED[1] * r + BLUE[1] * b, GOLD[2] * g + RED[2] * r + BLUE[2] * b);
+        a.mesh.position.set(
+          a.base.x + Math.sin(now * 31 + s) * jit,
+          a.base.y + Math.cos(now * 37 + s * 2) * jit,
+          a.base.z + Math.sin(now * 43 + s * 3) * jit,
+        );
+        const f = 0.75 + 0.25 * Math.sin(now * 23 + s),
+          r = heatOn * f,
+          g = charge * 0.8,
+          b = lightOn * bright;
+        a.mat.emissive.setRGB(
+          GOLD[0] * g + RED[0] * r + BLUE[0] * b,
+          GOLD[1] * g + RED[1] * r + BLUE[1] * b,
+          GOLD[2] * g + RED[2] * r + BLUE[2] * b,
+        );
       }
-      const expansion = on ? smooth(.4, SUP, T) * (1 - smooth(SUP + .3, p.light[1], T)) : 0;
-      cloudMat.uniforms.uExpansion.value = expansion;
-      cloudMat.uniforms.uColor.value.set('#8f9bb3').lerp(cloudGold, expansion);
-      cloudMat.uniforms.uOpacity.value = .12 + expansion * .3;
-      const supplyOn = on ? env(0, SUP, T, .3) : 0;
-      cathodeFace.color.set('#e2bd72').multiplyScalar(.3 + 1.2 * supplyOn);
-      anodeFace.color.set('#d9d4c8').multiplyScalar(.25 + 1 * supplyOn);
+      const supplyOn = on ? env(0, SUP, T, 0.3) : 0;
+      cathodeFace.opacity = anodeFace.opacity = 0.13 + 0.62 * supplyOn;
+      cathodeFace.color.set('#e2bd72').multiplyScalar(0.3 + 1.2 * supplyOn);
+      anodeFace.color.set('#d9d4c8').multiplyScalar(0.25 + 1 * supplyOn);
       // 전자(−)는 음극에서, 정공(+)은 양극에서 들어와 분자 가운데에서 만남
-      for (const [set, from, to] of [[electrons, -4.45, -.3], [holes, 4.45, .3]]) {
+      for (const [set, from, to] of [
+        [electrons, -4.45, -0.3],
+        [holes, 4.45, 0.3],
+      ]) {
         set.data.forEach((d, i) => {
-          const ph = (T * .7 + d.s) % 1, spread = lerp(1, .2, ph);
-          set.pos.set([lerp(from, to, ph), d.v.y * spread * 1.1, d.v.z * spread * .8], i * 3);
-          set.alpha[i] = supplyOn * smooth(0, .1, ph) * (1 - smooth(.8, 1, ph));
+          const ph = (T * 0.7 + d.s) % 1,
+            spread = lerp(1, 0.2, ph);
+          set.pos.set([lerp(from, to, ph), d.v.y * spread * 1.1, d.v.z * spread * 0.8], i * 3);
+          set.alpha[i] = supplyOn * smooth(0, 0.1, ph) * (1 - smooth(0.8, 1, ph));
         });
         set.commit();
       }
       // 원자 실제 위치(비틀린 상태)에서 열기와 빛 알갱이가 나옴
       if (!atomWorld.length) atomWorld = atoms.map(() => V(0, 0, 0));
       atoms.forEach((a, i) => a.mesh.getWorldPosition(atomWorld[i]));
-      const visibleAtoms = atoms.map((a, i) => i).filter(i => atoms[i].mesh.visible && atoms[i].mesh.parent.visible);
+      const visibleAtoms = atoms.map((a, i) => i).filter((i) => atoms[i].mesh.visible && atoms[i].mesh.parent.visible);
       heatSparks.data.forEach((d, i) => {
-        const age = p.heat ? (T - (p.heat[0] + .2 + i / heatSparks.n * (p.heat[1] - p.heat[0] - .6))) : -1, q = atomWorld[visibleAtoms[d.atom % visibleAtoms.length]];
-        if (on && age > 0 && age < 1) { heatSparks.pos.set([q.x + d.v.x * age * .7, q.y + age * 2 + d.v.y * .2, q.z + d.v.z * age * .7], i * 3); heatSparks.alpha[i] = Math.sin(age * Math.PI) * .85; }
-        else heatSparks.alpha[i] = 0;
+        const age = p.heat ? T - (p.heat[0] + 0.2 + (i / heatSparks.n) * (p.heat[1] - p.heat[0] - 0.6)) : -1,
+          q = atomWorld[visibleAtoms[d.atom % visibleAtoms.length]];
+        if (on && age > 0 && age < 1) {
+          heatSparks.pos.set([q.x + d.v.x * age * 0.7, q.y + age * 2 + d.v.y * 0.2, q.z + d.v.z * age * 0.7], i * 3);
+          heatSparks.alpha[i] = Math.sin(age * Math.PI) * 0.85;
+        } else heatSparks.alpha[i] = 0;
       });
       heatSparks.commit();
-      const count = Math.round(photons.n * p.lightShare / 100);
+      const count = Math.round((photons.n * p.lightShare) / 100);
       photons.data.forEach((d, i) => {
-        const age = (T - (p.light[0] + i / count * (p.light[1] - p.light[0] - 1))) / 1.4, q = atomWorld[visibleAtoms[d.atom % visibleAtoms.length]];
-        if (on && i < count && age > 0 && age < 1) { photons.pos.set([q.x + d.dir.x * age * 6, q.y + d.dir.y * age * 6, q.z + d.dir.z * age * 6], i * 3); photons.alpha[i] = Math.pow(1 - age, 1.3); }
-        else photons.alpha[i] = 0;
+        const age = (T - (p.light[0] + (i / count) * (p.light[1] - p.light[0] - 1))) / 1.4,
+          q = atomWorld[visibleAtoms[d.atom % visibleAtoms.length]];
+        if (on && i < count && age > 0 && age < 1) {
+          photons.pos.set([q.x + d.dir.x * age * 6, q.y + d.dir.y * age * 6, q.z + d.dir.z * age * 6], i * 3);
+          photons.alpha[i] = Math.pow(1 - age, 1.3);
+        } else photons.alpha[i] = 0;
       });
       photons.commit();
-      heatGlow.material.opacity = heatOn * (.16 + .05 * Math.sin(now * 28)); heatGlow.scale.setScalar(4.2);
-      heatWaves.forEach((w, i) => { const age = p.heat && on ? ((T - p.heat[0] - i * .9) % 1.8) / 1.8 : 0; w.scale.setScalar(2 + age * 8); w.material.opacity = heatOn * Math.sin(clamp(age, 0, 1) * Math.PI) * .2; });
-      emissionWaves.forEach((w, i) => { const age = on ? clamp((T - p.light[0] - i * .3) / 1.6, 0, 1) : 0; w.scale.setScalar(2 + age * 9); w.material.opacity = age > 0 && age < 1 ? Math.sin(age * Math.PI) * .25 * bright : 0; });
-      emissionGlow.material.opacity = lightOn * .38 * bright; emissionGlow.scale.setScalar(5 + lightK * 4);
+      heatGlow.material.opacity = heatOn * (0.16 + 0.05 * Math.sin(now * 28));
+      heatGlow.scale.setScalar(4.2);
+      heatWaves.forEach((w, i) => {
+        const age = p.heat && on ? ((T - p.heat[0] - i * 0.9) % 1.8) / 1.8 : 0;
+        w.scale.setScalar(2 + age * 8);
+        w.material.opacity = heatOn * Math.sin(clamp(age, 0, 1) * Math.PI) * 0.2;
+      });
+      emissionWaves.forEach((w, i) => {
+        const age = on ? clamp((T - p.light[0] - i * 0.3) / 1.6, 0, 1) : 0;
+        w.scale.setScalar(2 + age * 9);
+        w.material.opacity = age > 0 && age < 1 ? Math.sin(age * Math.PI) * 0.25 * bright : 0;
+      });
+      emissionGlow.material.opacity = lightOn * 0.38 * bright;
+      emissionGlow.scale.setScalar(5 + lightK * 4);
       const burst = on ? clamp((T - p.light[0]) / 1.15, 0, 1) : 0;
-      flash.material.opacity = burst > 0 && burst < 1 ? Math.pow(1 - burst, 5) * bright : 0; flash.scale.setScalar(2 + burst * 7);
+      flash.material.opacity = burst > 0 && burst < 1 ? Math.pow(1 - burst, 5) * bright : 0;
+      flash.scale.setScalar(2 + burst * 7);
+      composer.passes[1].strength = 0.1 + 0.38 * lightOn + 0.23 * heatOn + 0.18 * charge;
       burstLight.intensity = lightOn * 30 * bright;
       // 빛이 나오는 동안 내내 '부와아앙' (기본 분자는 빛이 적어서 더 작게)
-      const glow = on ? smooth(p.light[0], p.light[0] + .35, T) * (1 - smooth(p.light[1] - .6, p.light[1] + .5, T)) : 0;
+      const glow = on ? smooth(p.light[0], p.light[0] + 0.35, T) * (1 - smooth(p.light[1] - 0.6, p.light[1] + 0.5, T)) : 0;
       // 전기가 들어가는 소리 = 2차시 손전등 빛줄기 소리와 같게
-      setLevels({ air: supplyOn, airFreq: 2600, heat: heatOn, glow: glow * (basic ? .6 : 1) });
+      setLevels({ air: supplyOn, airFreq: 2600, heat: heatOn, glow: glow * (basic ? 0.6 : 1) });
 
       if (!on) return;
-      if (T < SUP) { setStep('supply'); setNote('supply'); }
-      else if (p.heat && T < p.heat[1]) { setStep('heat'); setNote('heat'); }
-      else if (T < p.light[1]) { setStep('light'); setNote(basic ? 'light_basic' : 'light_kaist'); }
-      else { setStep('done'); setNote(basic ? 'done_basic' : 'done_kaist'); }
+      if (T < SUP) {
+        setStep('supply');
+        setNote('supply');
+      } else if (p.heat && T < p.heat[1]) {
+        setStep('heat');
+        setNote(distribution ? 'cloudHeat' : 'heat');
+      } else if (T < p.light[1]) {
+        setStep('light');
+        setNote(basic ? 'light_basic' : 'light_kaist');
+      } else {
+        setStep('done');
+        setNote(basic ? 'done_basic' : 'done_kaist');
+      }
       const heatPct = p.heat ? Math.round(p.heatShare * clamp((T - p.heat[0]) / (p.heat[1] - p.heat[0]), 0, 1)) : 0;
       showEnergy(Math.round(p.lightShare * lightK), heatPct);
     }
 
     // 이름표를 3D 위치에 맞춰 둠
-    const TAGS = { building: [[-2.05, -2.05, 1.1], [2.05, -2.05, 1.1]], molecule: [[-3.75, 1.55, 0], [3.75, 1.55, 0], [0, 3.85, 0]] };
+    const TAGS = {
+      building: [
+        [-2.05, -2.05, 1.1],
+        [2.05, -2.05, 1.1],
+      ],
+      molecule: [
+        [-4.8, 1.05, 0],
+        [4.8, 1.05, 0],
+        [0, 3.85, 0],
+      ],
+    };
     function placeTags() {
       const box = $(view === 'building' ? 'tags-building' : 'tags-molecule');
       [...box.children].forEach((el, i) => {
         const v = V(...TAGS[view][i]).project(camera);
-        el.style.left = `${(v.x + 1) * canvas.clientWidth / 2}px`; el.style.top = `${(1 - v.y) * canvas.clientHeight / 2}px`;
+        const x = (v.x + 1) * canvas.clientWidth * 0.5,
+          y = (1 - v.y) * canvas.clientHeight * 0.5;
+        el.style.transform = 'translate3d(' + x.toFixed(3) + 'px,' + y.toFixed(3) + 'px,0) translateX(-50%)';
       });
     }
     function placeCamera() {
-      const fit = width => Math.max(8.5, width / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) * 1.1);
+      const fit = (width) =>
+        Math.max(8.5, (width / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect)) * 1.1);
       if (view === 'building') {
         const dist = fit(10);
-        camera.position.set(0, 1.4, dist); controls.target.set(-.3, 0, 0);
-        controls.minAzimuthAngle = -Math.PI / 3; controls.maxAzimuthAngle = Math.PI / 3;
-        controls.minDistance = dist * .7; controls.maxDistance = dist * 1.4;
+        camera.position.set(1.55, 2.1, dist);
+        controls.target.set(-0.3, 0, 0);
+        controls.enableRotate = true;
+        controls.minAzimuthAngle = -Math.PI / 3;
+        controls.maxAzimuthAngle = Math.PI / 3;
+        controls.minDistance = dist * 0.7;
+        controls.maxDistance = dist * 1.4;
       } else {
         const dist = Math.max(12, fit(11.5));
-        camera.position.set(0, 1.6, dist); controls.target.set(0, .1, 0);
-        controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
-        controls.minDistance = 7; controls.maxDistance = dist * 1.4;
+        camera.userData.framing = 1;
+        controls.enableRotate = false;
+        camera.position.set(0, 0.1, dist);
+        controls.target.set(0, 0.1, 0);
+        controls.minAzimuthAngle = -Infinity;
+        controls.maxAzimuthAngle = Infinity;
+        controls.minDistance = dist * 0.82;
+        controls.maxDistance = dist * 1.4;
       }
       controls.update();
     }
@@ -731,9 +1358,13 @@
     let last = 0;
     function tick(ms) {
       requestAnimationFrame(tick);
-      const now = ms / 1000, dt = Math.min(now - last, .05); last = now;
-      if (view === 'building') updateBuildings(dt);
-      else {
+      const now = ms / 1000,
+        dt = Math.min(now - last, 0.05);
+      last = now;
+      if (view === 'building') {
+        composer.passes[1].strength = 0.1;
+        updateBuildings(dt);
+      } else {
         if (phase === 'running') {
           const before = t;
           t += dt;
@@ -741,45 +1372,101 @@
           $('inject').style.setProperty('--p', Math.min(1, t / PLAN[mode].end));
           if (t >= PLAN[mode].end) finishRun();
         }
+        orient(dt);
         updateMolecule(t, now);
       }
-      controls.update(); placeTags();
+      controls.update();
+      camera.updateMatrixWorld(true);
+      placeTags();
+      leaders();
       composer.render();
     }
     function resize() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
       if (quakeT < 0 && phase !== 'running') placeCamera();
     }
     async function main() {
       try {
-        let OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, RoomEnvironment;
-        [THREE, { OrbitControls }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { RoomEnvironment }] = await Promise.all([
-          import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/postprocessing/EffectComposer.js'),
-          import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'),
-          import('three/addons/postprocessing/OutputPass.js'), import('three/addons/environments/RoomEnvironment.js')]);
+        let OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass;
+        [THREE, { OrbitControls }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+          import('three'),
+          import('three/addons/controls/OrbitControls.js'),
+          import('three/addons/postprocessing/EffectComposer.js'),
+          import('three/addons/postprocessing/RenderPass.js'),
+          import('three/addons/postprocessing/UnrealBloomPass.js'),
+          import('three/addons/postprocessing/OutputPass.js'),
+        ]);
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
         renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
-        scene = new THREE.Scene(); scene.background = backgroundTexture();
-        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
-        camera = new THREE.PerspectiveCamera(40, 1, .05, 100);
-        controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = false;
-        controls.minPolarAngle = .5; controls.maxPolarAngle = 2.35;
-        scene.add(new THREE.AmbientLight('#dfe4ec', .35));
-        const key = new THREE.DirectionalLight('#ffffff', 1.1); key.position.set(3, 5, 6); scene.add(key);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.9;
+        scene = new THREE.Scene();
+        scene.background = backgroundTexture();
+
+        const studio = new THREE.Scene();
+        studio.background = new THREE.Color('#34353a');
+        function softbox(x, y, z, w, h, intensity, color) {
+          const panel = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity) }),
+          );
+          panel.position.set(x, y, z);
+          panel.lookAt(0, 0, 0);
+          studio.add(panel);
+        }
+        softbox(-3, 6, 2, 11, 3, 4.4, '#edf5ff');
+        softbox(-6, 1, 2, 1.2, 7, 5, '#e5f1ff');
+        softbox(6, 2, 2, 2.5, 6, 3.3, '#fff2dd');
+        softbox(1, 4, -5, 8, 2, 6, '#ddeaff');
+        softbox(0, -3, 5, 9, 0.8, 2.8, '#fff2dd');
+        softbox(0, 0.8, 6, 3, 0.65, 2, '#fafaff');
+        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio, 0.028).texture;
+        studio.clear();
+        studio.background = new THREE.Color('#65666b');
+        softbox(-3, 6, 2, 10, 2.8, 4.4, '#edf5ff');
+        softbox(4, 1, -5, 2, 6, 3.3, '#fff2dd');
+        atomEnv = new THREE.PMREMGenerator(renderer).fromScene(studio, 0.028).texture;
+        camera = new THREE.PerspectiveCamera(40, 1, 0.05, 100);
+        controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.enablePan = false;
+        controls.minPolarAngle = 0.5;
+        controls.maxPolarAngle = 2.35;
+        scene.add(new THREE.AmbientLight('#dfe4ec', 0.35));
+        const key = new THREE.DirectionalLight('#ffffff', 0.56);
+        key.position.set(3, 5, 6);
+        scene.add(key);
         glowTex = glowTexture();
-        buildings = createBuildings(); resetBalls(); createMolecule(); createEffects();
+        await loadAssets();
+        buildings = createBuildings();
+        resetBalls();
+        createMolecule();
+        displayMolecule(false);
+        createEffects();
         composer = new EffectComposer(renderer);
         composer.addPass(new RenderPass(scene, camera));
-        composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 1, .5, 1.8));
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.12, 0.32, 2.1));
         composer.addPass(new OutputPass());
-        resize(); new ResizeObserver(resize).observe(canvas.parentElement);
-        showView('building');
-        requestAnimationFrame(ms => { last = ms / 1000; tick(ms); });
+        resize();
+        new ResizeObserver(resize).observe(canvas.parentElement);
+        showView('molecule');
+        displayMolecule(true);
+        requestAnimationFrame((ms) => {
+          last = ms / 1000;
+          tick(ms);
+        });
       } catch (error) {
         console.error('3D 실험실 초기화 실패:', error);
-        const m = document.createElement('div'); m.className = 'error'; m.textContent = `3D 화면을 열 수 없습니다. 인터넷 연결과 WebGL 사용 가능 여부를 확인하세요. (${error.message})`; canvas.after(m);
+        const m = document.createElement('div');
+        m.className = 'error';
+        m.textContent = `3D 화면을 열 수 없습니다. 인터넷 연결과 WebGL 사용 가능 여부를 확인하세요. (${error.message})`;
+        canvas.after(m);
       }
     }
     main();
