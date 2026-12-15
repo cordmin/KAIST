@@ -82,7 +82,7 @@
     .totals .z strong { color: var(--gold); }
     .totals .o { text-align: right; } .totals .o strong { color: var(--one); }
     /* 실제 결과 막대 위에 지구본 모형이 예상한 자리 표시 */
-    .expect { position: relative; height: 10px; margin-top: 16px; border-radius: 99px; overflow: visible; background: rgba(244, 241, 234, .08); }
+    .expect { position: relative; height: 10px; margin-top: 27px; border-radius: 99px; overflow: visible; background: rgba(244, 241, 234, .08); }
     .expect .bz { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px 0 0 99px; background: var(--gold); transition: width .3s; }
     .expect .bo { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 0 99px 99px 0; background: var(--one); transition: width .3s; }
     .expect .mark { position: absolute; top: -7px; bottom: -7px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 6px #000; transition: left .3s; }
@@ -105,7 +105,15 @@
       .dock { left: 12px; right: 12px; transform: none; flex-wrap: wrap; justify-content: center; gap: 14px; border-radius: 22px; padding: 14px; }
       .key, .steps { display: none; }
     }
-  </style>
+  .stage .key{border:0;background:none;backdrop-filter:none;box-shadow:none}
+.tags .zero,.tags .one{transform:translate(0,-50%);font-size:clamp(14px,1.85vh,24px);text-shadow:0 1px 5px #000,0 1px 12px #000}
+.tags span{font-size:clamp(14px,1.75vh,22px)}
+@media(max-width:1770px){.key{display:none}.stage .why{display:block;bottom:auto;top:11%;left:50%;transform:translateX(-50%);width:95%;text-align:center}.why h3,.why p+p{display:none}}
+@media(max-width:1150px){.steps{display:none}}
+@media(max-width:670px){.tags span{font-size:11px}.tags .zero,.tags .one{font-size:10px}.stage .why{top:15%}.dock{gap:6px;padding:8px}.seg button{padding:6px}.angle{width:180px}}
+.tags .zero:before,.tags .one:before{position:absolute;content:"";height:1px;opacity:.65;background:currentColor;right:calc(100% + 7px);top:50%;width:max(0px,calc(var(--gap) - 29px))}
+@media(max-width:670px){.dock{bottom:5px}.stage .why{display:none}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -118,21 +126,21 @@
         <li><i></i>100번 측정</li>
         <li><i></i>비율 확인</li>
       </ol>
-      <div class="tags" id="tags"><span id="tag-coin">도는 동전</span><span>지구본 모형</span><span class="zero">0 · 앞면</span><span class="one">1 · 뒷면</span></div>
+      <div class="tags" id="tags"><span id="tag-coin">도는 동전</span><span>큐비트 상태를 나타낸 구</span><span class="zero">0 · 앞면</span><span class="one">1 · 뒷면</span></div>
       <div class="key" aria-label="모형 읽는 법">
         <div><i style="--c:#e2bd72"></i><span><b>북극</b>0 · 동전 앞면</span></div>
         <div><i style="--c:#8fb3e8"></i><span><b>남극</b>1 · 동전 뒷면</span></div>
         <div><span class="arrow"></span><span><b>화살표</b>측정하기 전 큐비트 상태</span></div>
       </div>
       <div class="key why" aria-label="비유라는 것">
-        <h3>동전과 지구본은 비유예요</h3>
-        <p>큐비트를 이해하려고 만든 모형이에요. 실제 큐비트가 동전처럼 도는 것은 아니에요.</p>
+        <h3>동전은 비유예요</h3>
+        <p>실제 큐비트가 동전처럼 도는 것은 아니에요.</p>
         <p>측정할 때마다 같은 상태로 다시 준비해서 100번 측정해요.</p>
       </div>
       <div class="dock">
         <div class="seg" id="mode" aria-label="동전 고르기">
           <button type="button" data-mode="bit" aria-pressed="false">누운 동전 (비트)</button>
-          <button type="button" data-mode="qubit" aria-pressed="true">도는 동전 (큐비트)</button>
+          <button type="button" data-mode="qubit" aria-pressed="true">도는 동전 (큐비트 비유)</button>
         </div>
         <div class="seg" id="face" aria-label="누운 동전의 면" hidden>
           <button type="button" data-face="0" aria-pressed="true">앞면 0</button>
@@ -166,6 +174,7 @@
     </aside>
   </div>
 
+
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
   <script type="module">
     import { audio, setLevels, sfx, soundButton } from '../oled/lab-sound.js';
@@ -190,7 +199,7 @@
     const cells = Array.from({ length: N }, () => $('grid').appendChild(document.createElement('i')));
     const NOTES = {
       bit: '누운 동전은 앞면(0) 아니면 뒷면(1), 딱 하나로 정해져 있어요.',
-      qubit: '도는 동전은 아직 0도 1도 정해지지 않았어요. 화살표 기울기를 정하고 측정해 보세요.',
+      qubit: '화살표를 기울여 보세요. 두 극에 표시된 예상 확률과 실제 측정 결과를 비교해 보세요.',
       running: '측정하는 순간 0 또는 1 하나로 정해져요. 매번 같은 상태로 다시 준비해요.',
       bitDone: '100번 모두 같은 값이 나왔어요. 비트는 측정해도 바뀌지 않아요.',
       qubitDone: '화살표가 북극(0)에 가까울수록 0이, 남극(1)에 가까울수록 1이 많이 나와요.'
@@ -261,9 +270,9 @@
 
     // ---------- 3D ----------
     let THREE, renderer, scene, camera, controls, composer, glowTex;
-    let coinPivot, coin, globe, arrow, arrowTip, poleN, poleS, flashN, flashS;
+    let angleArc, coinPivot, coin, globe, arrow, arrowTip, poleN, poleS, flashN, flashS;
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const COIN_X = -2.7, GLOBE_X = 2.5, GLOBE_Y = 1.25, R = 1.3;
+    const COIN_X = -2.52, GLOBE_X = 2.46, GLOBE_Y = 1.94, R = 1.3;
     const sprite = (color, scale = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(scale); scene.add(s); return s; };
     function glowTexture() {
       const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -279,37 +288,53 @@
       x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
-    // 동전 면: 금속 결 + 테두리 + 큰 숫자 (앞면 0, 뒷면 1)
-    function faceTexture(digit, base, edge) {
-      const c = document.createElement('canvas'); c.width = c.height = 512;
-      const x = c.getContext('2d');
-      const gr = x.createRadialGradient(200, 180, 20, 256, 256, 260); gr.addColorStop(0, base[0]); gr.addColorStop(.6, base[1]); gr.addColorStop(1, base[2]);
-      x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
-      x.globalAlpha = .08; for (let r = 30; r < 256; r += 6) { x.strokeStyle = r % 12 ? '#fff' : '#000'; x.beginPath(); x.arc(256, 256, r, 0, Math.PI * 2); x.stroke(); }
-      x.globalAlpha = 1;
-      x.lineWidth = 14; x.strokeStyle = edge; x.beginPath(); x.arc(256, 256, 222, 0, Math.PI * 2); x.stroke();
-      x.lineWidth = 3; x.beginPath(); x.arc(256, 256, 196, 0, Math.PI * 2); x.stroke();
-      x.font = '900 250px Pretendard, "Noto Sans KR", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText(digit, 262, 276);
-      x.fillStyle = edge; x.fillText(digit, 256, 266);
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-      t.center.set(.5, .5); t.rotation = Math.PI / 2;   // 원기둥 뚜껑 무늬가 옆으로 누워 있어서 세워 줌
-      return t;
-    }
-    function createCoin() {
-      // 쟁반
-      const tray = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, .14, 64), new THREE.MeshPhysicalMaterial({ color: '#1a1d24', roughness: .75, metalness: .2 }));
-      tray.position.set(COIN_X, -.07, 0); scene.add(tray);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.12, .05, 12, 80), new THREE.MeshPhysicalMaterial({ color: '#3a3e47', metalness: .8, roughness: .35 }));
-      rim.rotation.x = Math.PI / 2; rim.position.set(COIN_X, .01, 0); scene.add(rim);
-      coinPivot = new THREE.Group(); coinPivot.position.set(COIN_X, 0, 0); scene.add(coinPivot);
-      const side = new THREE.MeshPhysicalMaterial({ color: '#b5a37a', metalness: 1, roughness: .35 });
-      const front = new THREE.MeshPhysicalMaterial({ map: faceTexture('0', ['#f7e2a8', '#d8b064', '#8d6a2b'], '#6b4f1d'), metalness: .85, roughness: .32, clearcoat: .6 });
-      const back = new THREE.MeshPhysicalMaterial({ map: faceTexture('1', ['#e7eef8', '#a9bcd6', '#56677f'], '#34445c'), metalness: .85, roughness: .3, clearcoat: .6 });
-      coin = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .12, 72), [side, front, back]);
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+    async function createCoin() {
+      const [model, hdr] = await Promise.all([
+        new GLTFLoader().loadAsync(new URL('../assets/models/coin-qubit.glb', import.meta.url).href),
+        new EXRLoader().loadAsync(new URL('../assets/models/ion-studio.exr', import.meta.url).href),
+      ]);
+      const pm = new THREE.PMREMGenerator(renderer);
+      scene.environment = pm.fromEquirectangular(hdr).texture;
+      pm.dispose();
+      hdr.dispose();
+      coinPivot = new THREE.Group();
+      coinPivot.position.x = COIN_X;
+      scene.add(coinPivot);
+      coin = new THREE.Group();
       coinPivot.add(coin);
-      const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35 }));
-      shadow.rotation.x = -Math.PI / 2; shadow.position.set(COIN_X, .002, 0); shadow.name = 'shadow'; scene.add(shadow);
+      const sets = [new Map(), new Map()];
+      model.scene.updateMatrixWorld();
+      model.scene.traverse((m) => {
+        if (!m.isMesh) return;
+        const bins = sets[+m.name.startsWith('Token')],
+          mat = m.material;
+        if (!bins.has(mat)) bins.set(mat, []);
+        let g = m.geometry.clone().applyMatrix4(m.matrixWorld);
+        if (g.index) g = g.toNonIndexed();
+        bins.get(mat).push(g);
+      });
+      sets.forEach((bins, i) => {
+        for (const [mat, parts] of bins) {
+          mat.envMapIntensity = i ? 0.78 : 1.1;
+          if (i && mat.metalness > 0.6) {
+            mat.roughness = 0.405;
+            mat.metalness = 0.72;
+          }
+          const mesh = new THREE.Mesh(mergeGeometries(parts), mat);
+          (i ? coin : scene).add(mesh);
+        }
+      });
+      const shadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.5, 3.5),
+        new THREE.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.95, depthWrite: false }),
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(COIN_X, 0.007, 0);
+      shadow.name = 'shadow';
+      scene.add(shadow);
     }
     function ring(radius, color, opacity, rotX = Math.PI / 2, y = 0) {
       const pts = Array.from({ length: 97 }, (_, i) => { const a = i / 96 * Math.PI * 2; return V(Math.cos(a) * radius, Math.sin(a) * radius, 0); });
@@ -318,49 +343,72 @@
     }
     function createGlobe() {
       globe = new THREE.Group(); globe.position.set(GLOBE_X, GLOBE_Y, 0); scene.add(globe);
-      globe.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), new THREE.MeshPhysicalMaterial({ color: '#9fb0cc', transparent: true, opacity: .07, roughness: .1, metalness: 0, clearcoat: 1, depthWrite: false })));
-      ring(R, '#f4f1ea', .55);                                                   // 적도
+      globe.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), new THREE.MeshPhysicalMaterial({ color:'#70829a', transparent: true, opacity: .142, roughness: .1, metalness: 0, clearcoat: .3, depthWrite: false })));
+      ring(R, '#ffe3ab', .84);                                                   // 적도
       for (const lat of [-60, -30, 30, 60]) { const a = lat * Math.PI / 180; ring(R * Math.cos(a), '#f4f1ea', .14, Math.PI / 2, R * Math.sin(a)); }
-      for (let k = 0; k < 6; k++) { const m = ring(R, '#f4f1ea', .12, 0); m.rotation.y = k * Math.PI / 6; }
-      const axis = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, R * 2.5, 8), new THREE.MeshBasicMaterial({ color: '#f4f1ea', transparent: true, opacity: .35 }));
+      for (let k = 0; k < 6; k++) { const m = ring(R, '#f4f1ea', .28, 0); m.rotation.y = k * Math.PI / 6; }
+      const axis = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, R * 2, 8), new THREE.MeshBasicMaterial({ color: '#f4f1ea', transparent: true, opacity: .35 }));
       globe.add(axis);
       const pole = (y, color) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.11, 24, 16), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .9 })); m.position.y = y; globe.add(m); return m; };
       poleN = pole(R, '#e2bd72'); poleS = pole(-R, '#8fb3e8');
       flashN = sprite('#ffd98a', 1.6); flashS = sprite('#a9c8ff', 1.6);
       // 화살표 (가운데에서 표면까지)
+
+      const guide = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, R, 0)]),
+        new THREE.LineDashedMaterial({ color: 0xffd384, dashSize: 0.064, gapSize: 0.045 }),
+      );
+      guide.computeLineDistances();
+      globe.add(guide);
+      angleArc = new THREE.Mesh(
+        new THREE.RingGeometry(0.475, 0.498, 120, 1, Math.PI / 2, Math.PI),
+        new THREE.MeshBasicMaterial({ color: 0xffca72, side: THREE.DoubleSide }),
+      );
+      angleArc.rotation.y = Math.PI;
+      globe.add(angleArc);
       arrow = new THREE.Group(); globe.add(arrow);
       const mat = new THREE.MeshStandardMaterial({ color: '#f4f1ea', emissive: '#f4f1ea', emissiveIntensity: .35, metalness: .2, roughness: .4 });
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, R - .22, 16), mat); shaft.position.y = (R - .22) / 2; arrow.add(shaft);
       const head = new THREE.Mesh(new THREE.ConeGeometry(.1, .24, 24), mat); head.position.y = R - .12; arrow.add(head);
       arrow.add(new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), mat));
-      arrowTip = sprite('#fff2cf', .7);
+      arrowTip = sprite('#fff2cf', .45);
     }
 
     // 동전 자세: stand 0 = 누움, 1 = 섬. up = 누웠을 때 위로 오는 면 (0 앞면 / 1 뒷면)
-    let spinA = 0, stand = 1, up = 0, standTarget = 1, flipPulse = 0;
-    let arrowTheta = Math.PI / 2, arrowPhi = 0, snap = null, snapK = 0;
+    let spinA = -.37, stand = 1, up = 0, standTarget = 1, flipPulse = 0;
+    let arrowTheta = Math.PI / 2, snap = null, snapK = 0;
     function updateCoin(dt, now) {
       stand += (standTarget - stand) * Math.min(1, dt * (standTarget ? 7 : 14));
-      if (stand > .2) spinA += dt * 17 * stand;
+      if (stand > 0.2 && standTarget) spinA = ((spinA + dt * 2.6 * stand + Math.PI) % (2 * Math.PI)) - Math.PI;
       const k = ease(clamp(stand, 0, 1));
       const flatX = up ? Math.PI : 0;
-      coin.rotation.set(flatX + (Math.PI / 2 - flatX) * k, 0, .07 * Math.sin(now * 3.1) * k);
-      coin.position.y = .06 + (1 - .06) * k + flipPulse * .25;
-      coinPivot.rotation.y = k > .02 ? spinA : coinPivot.rotation.y;
+      const tilt = flatX + (Math.PI / 2 - flatX) * k;
+      coin.rotation.set(tilt, 0, 0);
+      coin.position.y = 1.069 * Math.abs(Math.sin(tilt)) + 0.126 * Math.abs(Math.cos(tilt)) + flipPulse * 0.2;
+      coinPivot.rotation.y = spinA * k;
       flipPulse = Math.max(0, flipPulse - dt * 6);
-      const sh = scene.getObjectByName('shadow'); sh.scale.setScalar(.35 + .65 * (1 - k)); sh.material.opacity = .2 + .2 * (1 - k);
+      const sh = scene.getObjectByName('shadow');
+      sh.scale.set(1.15 - 0.5 * k, 1.15 - 0.87 * k, 1);
+      sh.material.opacity = 0.94;
     }
     function updateGlobe(dt, now) {
-      const targetTheta = mode === 'bit' ? (face ? Math.PI : 0) : angle * Math.PI / 180;
-      if (snap !== null) { arrowTheta = snap ? Math.PI : 0; snapK = Math.max(0, snapK - dt * 5); if (snapK <= 0) snap = null; }
-      else arrowTheta += (targetTheta - arrowTheta) * Math.min(1, dt * 10);
-      if (mode === 'qubit' && phase !== 'running') arrowPhi += dt * .5;          // 옆으로 천천히 돌아도 0·1 비율은 같음
-      const dir = V(Math.sin(arrowTheta) * Math.cos(arrowPhi), Math.cos(arrowTheta), Math.sin(arrowTheta) * Math.sin(arrowPhi));
+      const targetTheta = mode === 'bit' ? (face ? Math.PI : 0) : (angle * Math.PI) / 180;
+      if (snap !== null) {
+        arrowTheta = snap ? Math.PI : 0;
+        snapK = Math.max(0, snapK - dt * 5);
+        if (snapK <= 0) snap = null;
+      } else arrowTheta += (targetTheta - arrowTheta) * Math.min(1, dt * 10);
+      const dir = V(Math.sin(arrowTheta), Math.cos(arrowTheta), 0);
+      angleArc.geometry.setDrawRange(0, 6 * Math.round((120 * arrowTheta) / Math.PI));
       arrow.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
-      arrowTip.position.copy(dir.clone().multiplyScalar(R).add(globe.position)); arrowTip.material.opacity = .55;
-      flashN.position.set(GLOBE_X, GLOBE_Y + R, 0); flashS.position.set(GLOBE_X, GLOBE_Y - R, 0);
-      flashN.material.opacity = Math.max(0, flashN.material.opacity - dt * 3); flashS.material.opacity = Math.max(0, flashS.material.opacity - dt * 3);
-      poleN.scale.setScalar(1 + flashN.material.opacity * .6); poleS.scale.setScalar(1 + flashS.material.opacity * .6);
+      arrowTip.position.copy(dir.clone().multiplyScalar(R).add(globe.position));
+      arrowTip.material.opacity = 0.55;
+      flashN.position.set(GLOBE_X, GLOBE_Y + R, 0);
+      flashS.position.set(GLOBE_X, GLOBE_Y - R, 0);
+      flashN.material.opacity = Math.max(0, flashN.material.opacity - dt * 3);
+      flashS.material.opacity = Math.max(0, flashS.material.opacity - dt * 3);
+      poleN.scale.setScalar(1 + flashN.material.opacity * 0.6);
+      poleS.scale.setScalar(1 + flashS.material.opacity * 0.6);
     }
     // 측정 하나: 동전이 그 면으로 쓰러지고, 화살표가 그 극으로 순간 이동, 극이 반짝
     function measure(i) {
@@ -385,19 +433,36 @@
       if (mode === 'bit') { standTarget = 0; up = face; } else if (!results.length) standTarget = 1;
     }
 
-    const TAGS = [[COIN_X, -.55, 1.9], [GLOBE_X, -.6, 1.2], [GLOBE_X, GLOBE_Y + R + .55, 0], [GLOBE_X, GLOBE_Y - R - .25, 0]];
+
+    const TAGS = [
+      [COIN_X, -0.98, 1.1],
+      [GLOBE_X, -0.98, 1.1],
+      [GLOBE_X, GLOBE_Y + R, 0],
+      [GLOBE_X, GLOBE_Y - R, 0],
+    ];
     function placeTags() {
+      const z = mode === 'bit' ? (face ? 0 : 100) : Math.round(p0(angle) * 1000) / 10;
       [...$('tags').children].forEach((el, i) => {
         const v = V(...TAGS[i]).project(camera);
-        el.style.left = `${(v.x + 1) * canvas.clientWidth / 2}px`; el.style.top = `${(1 - v.y) * canvas.clientHeight / 2}px`;
+        el.style.left = ((v.x + 1) * canvas.clientWidth) / 2 + 'px';
+        el.style.top = ((1 - v.y) * canvas.clientHeight) / 2 + 'px';
+        if (i > 1) {
+          const dx = Math.min(canvas.clientWidth * 0.117, canvas.clientWidth - ((v.x + 1) * canvas.clientWidth) / 2 - 130);
+          el.style.setProperty('--gap', Math.max(15, dx) + 'px');
+          el.style.marginLeft = Math.max(15, dx) + 'px';
+          const label = (i === 2 ? '0 앞면 · ' + z : '1 뒷면 · ' + Math.round((100 - z) * 10) / 10) + '%';
+          if (el.textContent !== label) el.textContent = label;
+        }
       });
     }
     function placeCamera() {
-      const fit = Math.max(9.5, 11 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) * 1.1);
-      camera.position.set(0, 3.2, fit); controls.target.set(0, .7, 0);
-      controls.minDistance = fit * .65; controls.maxDistance = fit * 1.5; controls.update();
+      const fit = Math.max(8.65, (10.45 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect)) * 1.1);
+      camera.position.set(0, 3.84, fit);
+      controls.target.set(0, 1.34, 0);
+      controls.minDistance = fit * 0.915;
+      controls.maxDistance = fit * 1.5;
+      controls.update();
     }
-
     let last = 0;
     function tick(ms) {
       requestAnimationFrame(tick);
@@ -413,27 +478,27 @@
     async function main() {
       clearResult();
       try {
-        let OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, RoomEnvironment;
-        [THREE, { OrbitControls }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { RoomEnvironment }] = await Promise.all([
+        let OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass;
+        [THREE, { OrbitControls }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
           import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/postprocessing/EffectComposer.js'),
           import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'),
-          import('three/addons/postprocessing/OutputPass.js'), import('three/addons/environments/RoomEnvironment.js')]);
+          import('three/addons/postprocessing/OutputPass.js')]);
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
         renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
         scene = new THREE.Scene(); scene.background = backgroundTexture();
-        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
+
         camera = new THREE.PerspectiveCamera(40, 1, .05, 100);
         controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = false;
-        controls.minPolarAngle = .3; controls.maxPolarAngle = Math.PI / 2 - .05;
+        controls.minAzimuthAngle=-.46;controls.maxAzimuthAngle=.46;controls.minPolarAngle = .64; controls.maxPolarAngle = Math.PI / 2 - .05;
         scene.add(new THREE.AmbientLight('#dfe4ec', .4));
-        const key = new THREE.DirectionalLight('#ffffff', 1.4); key.position.set(3, 6, 6); scene.add(key);
+        const key = new THREE.DirectionalLight('#ffffff', 1.4); key.position.set(-3, 6, 4); scene.add(key);
         const rimL = new THREE.DirectionalLight('#9fb4ff', .5); rimL.position.set(-5, 2, -4); scene.add(rimL);
         glowTex = glowTexture();
-        createCoin(); createGlobe();
-        composer = new EffectComposer(renderer);
+        await createCoin(); createGlobe();
+        composer = new EffectComposer(renderer,new THREE.WebGLRenderTarget(canvas.clientWidth,canvas.clientHeight,{type:THREE.HalfFloatType,samples:4}));
         composer.addPass(new RenderPass(scene, camera));
-        composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), .55, .5, .9));
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), .16, .23, 2.2));
         composer.addPass(new OutputPass());
         resize(); new ResizeObserver(resize).observe(canvas.parentElement);
         requestAnimationFrame(ms => { last = ms / 1000; tick(ms); });
