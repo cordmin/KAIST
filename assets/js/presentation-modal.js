@@ -339,6 +339,7 @@ function openVirtualLabModal(lessonNum = 2) {
   virtualLabReturnFocus = document.activeElement;
   // 2·4 = OLED 2차시·4차시, 'q2'·'q3' = 양자 2·3차시
   const LABS = {
+    panel: ['oled/panel.html', 'LCD와 OLED 패널 비교'],
     2: ['oled/fluorescence-3d.html?v=20261215b', '형광빛의 원리 가상실험실'],
     4: ['oled/molecule-rescue.html?v=20261215e', '4차시 분자 가상실험실'],
     q2: ['quantum/coin-qubit.html?v=20261215d', '동전 팽이와 큐비트 중첩 가상실험실'],
