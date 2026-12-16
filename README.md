@@ -22,5 +22,5 @@ KAIST 계산 광동역학 연구실의 연구 주제를 교실에서 탐구합�
 양자컴퓨터는 정보를 어떻게 표현하고 계산할까요?
 
 - [2차시 · 동전 팽이와 큐비트 비교하기](https://cordmin.github.io/KAIST/quantum/coin-qubit.html)
-- [3차시 · 깃발로 계산하기](https://cordmin.github.io/KAIST/quantum/flag-computer.html)
+- [3차시 · 깃발로 계산하기](https://cordmin.github.io/KAIST/quantum/flag-computer.html?v=20261217a)
 - [4차시 · 이온을 가두는 장치 살펴보기](https://cordmin.github.io/KAIST/quantum/ion-processor.html)
