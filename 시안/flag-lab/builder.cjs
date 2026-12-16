@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'').replaceAll('\r',''
 const src=f=>read(dir+f);
 const b64=f=>fs.readFileSync(f).toString('base64');
 const png=n=>'data:image/png;base64,'+b64(dir+n+'.png');
-let doc=read('quantum/flag-computer.html');
+let doc=src('base.tpl');
 function cut(a,b,v){
  const start=doc.indexOf(a),end=doc.indexOf(b,start+1);if(start<0||end<0)throw Error(a+' / '+b);
  doc=doc.slice(0,start)+v+doc.slice(end)
