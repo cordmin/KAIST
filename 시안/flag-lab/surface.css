@@ -1,0 +1,24 @@
+    .start{position:absolute;z-index:3;width:clamp(130px,20.6vh,232px);aspect-ratio:1;border:0;padding:0;transform:translateX(-50%);border-radius:50%;background:var(--ignition) center/contain no-repeat;filter:drop-shadow(0 9px 13px #000b);transition:filter .1s}
+    .start:before{content:"";position:absolute;inset:17.22%;border-radius:100%;background:var(--ignition) center/152.54% no-repeat;transition:transform .075s}
+    .start:active:before{transform:translateY(2%) scale(.964);box-shadow:0 -4px 8px #0009}
+    .start:hover{filter:brightness(1.06) drop-shadow(0 9px 13px #000b)}
+    .start.running:after{content:"";position:absolute;width:8.6%;height:2.62%;top:31.24%;left:45.7%;background:#ff3026;border-radius:2px;box-shadow:0 0 7px #f72c1a}
+    .calc{position:absolute;transform:translate(-50%,-50%);width:330px;height:426px;padding:24px 22px 20px;z-index:2;background:var(--machine) center/100% 100% no-repeat;filter:drop-shadow(5px 16px 14px #0009)}
+    .calc .brand{height:18px;line-height:18px;margin:0 0 12px 8px;color:#f8f7f4;font-size:13px;font-weight:800;text-shadow:0 1px 2px #222}
+    .lcd{height:110px;padding:11px 17px;color:#22281e;text-align:right;overflow:hidden;font-variant-numeric:tabular-nums}
+    .lcd small{display:block;height:27px;font-size:19px;font-weight:700;white-space:nowrap}
+    .lcd strong{display:block;font-size:45px;line-height:1.21;font-weight:680;white-space:nowrap;letter-spacing:-1px}
+    .lcd strong:has(i){display:flex;justify-content:flex-end;align-items:center}
+    .lcd strong i{font-size:21px;font-style:normal;margin:0 .2em 0 .5em}
+    .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+    .keys button{background:transparent;border:0;border-radius:10px;height:56px;color:#181a1c;font:600 26px/1 Arial,sans-serif;padding:0 0 4px;transition:transform .065s;outline-offset:2px}
+    .keys .op,.keys .clr{color:#fff}.keys .op.on{outline:2px solid #f1d080}
+    .keys button:hover{background:#fff1}
+    .keys .eq{grid-column:span 3}
+    .keys button:active,.keys button.press{background:#0002;transform:translateY(2px);box-shadow:inset 1px 3px 4px #0008}
+    .calc .limit{color:#ddd9cd;font-size:13px;font-weight:700;text-align:center;margin-top:10px}
+    .person.click > .footlight{transition:fill .14s,stroke .14s;stroke:transparent;stroke-width:2.3}
+    .person.click:is(:hover,:focus-visible) > .footlight{fill:#e7bb5538;stroke:#efc66e}
+    .lab5{position:absolute;inset:94px 0 0;z-index:1;width:100%;height:calc(100% - 94px);border:0}
+    @media(max-height:800px){.lab5{top:86px;height:calc(100% - 86px)}}
+
