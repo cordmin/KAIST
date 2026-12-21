@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css?v=20261129">
   <link rel="stylesheet" href="assets/css/presentation-stage.css?v=20261209d">
-  <link rel="stylesheet" href="assets/css/platform-rebuild.css?v=20261214d">
+  <link rel="stylesheet" href="assets/css/platform-rebuild.css?v=20261221e">
   <link rel="stylesheet" href="assets/css/mobile.css?v=20261207a">
   <link rel="stylesheet" href="assets/css/home.css?v=20261209a">
   <!-- KaTeX CDN (수식 정밀 렌더링) -->
@@ -536,10 +536,9 @@
                 <img src="image/interview_soyeon_card.jpg?v=2" alt="" loading="lazy">
                 <span class="iv-card-text"><span class="iv-card-name">김소연<small>석박통합과정 연구원</small></span></span>
               </button>
-              <!-- 안영균은 진짜 사진이 생기기 전까지 실루엣 사진을 씀. 사진이 생기면 img 주소를 바꾸고 iv-card-soon 줄을 지움 -->
               <button type="button" class="iv-card" data-person="ahn">
-                <img src="image/interview_ahn_card.jpg" alt="" loading="lazy">
-                <span class="iv-card-text"><span class="iv-card-soon">이미지 준비 중</span><span class="iv-card-name">안영균<small>석박통합과정 연구원</small></span></span>
+                <img src="image/interview_ahn_card.jpg?v=5" alt="" loading="lazy">
+                <span class="iv-card-text"><span class="iv-card-name">안영균<small>석박통합과정 연구원</small></span></span>
               </button>
             </div>
           </div>
@@ -596,8 +595,7 @@
           </div>
 
           <!-- 김소원·김소연·안영균: 인터뷰 원고를 띄어쓰기만 다듬어 옮김(촬영 날짜를 몰라 서명에 날짜를 뺌).
-               2쪽 짜임: 1쪽 큰 사진 위에 제목, 2쪽은 글만. 글은 두 단으로 저절로 흘러감.
-               사진이 없는 자리(.ivm-empty)는 <img class="ivm-hero" ...>로 바꾸면 됨 -->
+               2쪽 짜임: 1쪽 큰 사진 위에 제목(안영균은 제목·머리글 모두 사진 안 아래쪽), 2쪽은 글만. 글은 두 단으로 저절로 흘러감. -->
           <div class="iv-person" data-person="sowon" hidden>
             <article class="iv-page ivm">
               <figure class="ivm-hero ivm-cover" style="--h: 72cqw;">
@@ -683,21 +681,21 @@
 
           <div class="iv-person" data-person="ahn" hidden>
             <article class="iv-page ivm">
-              <div class="ivm-hero ivm-empty" style="--h: 33cqw;">사진 준비 중</div>
-              <div class="ivm-top">
-                <h2 class="ivm-title">좋아하는 마음이<br>나의 길이 되기까지</h2>
-                <p class="ivm-name">KAIST 화학과 석박통합과정 연구원 안영균</p>
-              </div>
-              <div class="ivm-body">
-                <p class="ivm-lead">어려서부터 게임을 좋아하던 학생은 자연스레 프로그래밍에 관심이 갔고, 수학 문제를 더 간단하게 풀고 싶었던 학생은 어려서부터 자신만의 연구 노트를 만들었다. 화학과 게임 개발 사이에서 고민하던 시간을 지나 지금은 양자 컴퓨터를 연구하는 안영균 연구원. 궁금한 것을 이해하고 좋아하는 것을 더 깊이 알아가려는 마음이 그를 이곳으로 이끌었다.</p>
-                <div class="ivm-flow">
-                  <h3>어릴 때부터 연구자가 되고 싶었나요?</h3>
-                  <p>처음에는 프로그래머나 수학자가 되고 싶었습니다. 컴퓨터 게임을 좋아하던 저에게 부모님이 컴퓨터를 배울 기회를 주셨고, 선생님의 권유로 프로그래밍을 접했습니다. 이후 프로그래밍에 필요한 수학에도 관심이 생겼습니다. 연구자의 길로 이어지는 중요한 계기는 중학생 때 만난 선생님이었습니다. 반복되는 수학 문제를 더 간단하게 풀고 싶다고 말씀드렸더니, 직접 공식을 만들어 보라고 격려해 주셨습니다. 그렇게 만든 풀이와 질문을 연구 노트에 모으면서, 공부가 궁금한 것을 해결하기 위한 도구가 될 수 있다는 사실을 배웠습니다.</p>
-                  <h3>시간 가는 줄 모르고 빠져들었던 주제가 있었나요?</h3>
-                  <p>중학교 때 피보나치 수열에 깊이 빠졌습니다. 간단한 규칙에서 출발하는 수열인데, 자연수로 이루어진 수열의 일반항에 무리수가 등장한다는 점이 신기했습니다. 약 1년에서 1년 반 동안 관련 성질을 탐구하고 정리했고, 연구 노트의 절반이 피보나치 수 이야기로 채워졌습니다. 관련 책을 읽다가 수식 오류를 발견해 출판사에 정리해서 보낸 일도 있습니다. 스스로 재미를 느낀 주제를 오래 붙잡아 보는 경험이 탐구의 즐거움을 알려 주었습니다.</p>
-                  <h3>수학과 프로그래밍을 좋아했는데, 화학은 어떻게 선택했나요?</h3>
-                  <p>중학생 때 오비탈을 배우면서 의문이 생겼습니다. 전자를 입자라고 하면서 왜 구름처럼 표현하고 확률로 설명하는지 이해되지 않았습니다. 당시에는 충분히 이해하기 어렵다는 말을 듣고 오히려 언젠가는 꼭 알아내고 싶어졌습니다. 고등학교에서는 화학과 정보 올림피아드 일정이 겹쳐 둘 중 하나를 골라야 했는데, 둘 다 좋아해서 결국 동전 던지기로 화학을 선택했습니다. 지금은 화학과 컴퓨터 활용 능력이 함께 필요한 연구를 하고 있으니, 서로 다른 관심사가 한곳에서 만난 셈입니다.</p>
+              <figure class="ivm-hero ivm-cover ivm-full" style="--h: 60.4cqw;">
+                <img style="object-position: 50% 100%;" src="image/interview_ahn_1.jpg?v=4" alt="세미나실에서 양자 컴퓨터 계산 방법을 적은 화면을 띄워 놓고 발표하는 안영균 연구원">
+                <div class="ivm-top">
+                  <h2 class="ivm-title">좋아하는 마음이 나의 길이 되기까지</h2>
+                  <p class="ivm-name">KAIST 화학과 석박통합과정 연구원 안영균</p>
+                  <p class="ivm-lead">어려서부터 게임을 좋아하던 학생은 자연스레 프로그래밍에 관심이 갔고, 수학 문제를 더 간단하게 풀고 싶었던 학생은 어려서부터 자신만의 연구 노트를 만들었다. 화학과 게임 개발 사이에서 고민하던 시간을 지나 지금은 양자 컴퓨터를 연구하는 안영균 연구원. 궁금한 것을 이해하고 좋아하는 것을 더 깊이 알아가려는 마음이 그를 이곳으로 이끌었다.</p>
                 </div>
+              </figure>
+              <div class="ivm-flow">
+                <h3>어릴 때부터 연구자가 되고 싶었나요?</h3>
+                <p>처음에는 프로그래머나 수학자가 되고 싶었습니다. 컴퓨터 게임을 좋아하던 저에게 부모님이 컴퓨터를 배울 기회를 주셨고, 선생님의 권유로 프로그래밍을 접했습니다. 이후 프로그래밍에 필요한 수학에도 관심이 생겼습니다. 연구자의 길로 이어지는 중요한 계기는 중학생 때 만난 선생님이었습니다. 반복되는 수학 문제를 더 간단하게 풀고 싶다고 말씀드렸더니, 직접 공식을 만들어 보라고 격려해 주셨습니다. 그렇게 만든 풀이와 질문을 연구 노트에 모으면서, 공부가 궁금한 것을 해결하기 위한 도구가 될 수 있다는 사실을 배웠습니다.</p>
+                <h3>시간 가는 줄 모르고 빠져들었던 주제가 있었나요?</h3>
+                <p>중학교 때 피보나치 수열에 깊이 빠졌습니다. 간단한 규칙에서 출발하는 수열인데, 자연수로 이루어진 수열의 일반항에 무리수가 등장한다는 점이 신기했습니다. 약 1년에서 1년 반 동안 관련 성질을 탐구하고 정리했고, 연구 노트의 절반이 피보나치 수 이야기로 채워졌습니다. 관련 책을 읽다가 수식 오류를 발견해 출판사에 정리해서 보낸 일도 있습니다. 스스로 재미를 느낀 주제를 오래 붙잡아 보는 경험이 탐구의 즐거움을 알려 주었습니다.</p>
+                <h3>수학과 프로그래밍을 좋아했는데, 화학은 어떻게 선택했나요?</h3>
+                <p>중학생 때 오비탈을 배우면서 의문이 생겼습니다. 전자를 입자라고 하면서 왜 구름처럼 표현하고 확률로 설명하는지 이해되지 않았습니다. 당시에는 충분히 이해하기 어렵다는 말을 듣고 오히려 언젠가는 꼭 알아내고 싶어졌습니다. 고등학교에서는 화학과 정보 올림피아드 일정이 겹쳐 둘 중 하나를 골라야 했는데, 둘 다 좋아해서 결국 동전 던지기로 화학을 선택했습니다. 지금은 화학과 컴퓨터 활용 능력이 함께 필요한 연구를 하고 있으니, 서로 다른 관심사가 한곳에서 만난 셈입니다.</p>
               </div>
               <p class="ivm-foot">스타브릿지 2.0</p>
             </article>
