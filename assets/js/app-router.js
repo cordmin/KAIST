@@ -52,6 +52,7 @@ const viewTitles = {
   'cprl-intro': 'KAIST 화학과 CPRL 소개',
   'cprl-research': 'CPRL 주요 연구 내용',
   'cprl-interview': '화학과 연구원 인터뷰',
+  'cprl-lecture': '안영균 연구원 강의노트',
   'quantum-guide': '[0차시] 수업 전 읽기 자료'
 };
 
@@ -91,8 +92,8 @@ function syncRebuildSidebar() {
   } else if (currentView === 'cprl-research') {
     const el = document.getElementById('rb-nav-cprl-research');
     if (el) el.classList.add('active');
-  } else if (currentView === 'cprl-interview') {
-    const el = document.getElementById('rb-nav-cprl-interview');
+  } else if (currentView === 'cprl-interview' || currentView === 'cprl-lecture') {
+    const el = document.getElementById(`rb-nav-${currentView}`);
     if (el) el.classList.add('active');
   } else if (currentView === 'oled-guide') {
     const el = document.getElementById('rb-tree-oled-guide');
@@ -262,6 +263,7 @@ function renderView() {
   const targetEl = document.getElementById(targetViewId);
   if (targetEl) {
     targetEl.classList.add('active');
+    if (currentView === 'cprl-lecture') targetEl.querySelector('iframe').focus({preventScroll: true});
   }
 
   // Trigger redraw of canvas labs if active
@@ -360,9 +362,13 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 홈페이지에 처음 들어오면 주소 뒤에 무엇이 붙어 있든 늘 홈 화면부터 보여 줌
-  history.replaceState(null, '', location.pathname + location.search);
-  setAppState('oled', 'home');
+  // 강의노트 직접 링크 외에는 기존 홈 화면으로 시작한다.
+  if (location.hash === '#cprl-lecture') {
+    parseHash();
+  } else {
+    history.replaceState(null, '', location.pathname + location.search);
+    setAppState('oled', 'home');
+  }
   if (window.lucide) {
     try { lucide.createIcons(); } catch(e) {}
   }

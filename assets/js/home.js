@@ -10,13 +10,12 @@
   const lamp = { x: -999, y: -999, auto: true, t: 0 };
   let lastMove = 0;
 
-  // 컴퓨터 화면: 머리글 위쪽은 사이드바 로고 위쪽, 카드 아래 끝은 사이드바 마지막 메뉴 상자 아래 끝에 맞춤
+  // 컴퓨터 화면: 카드 아래 끝은 사이드바 마지막 메뉴 상자 아래 끝에 맞춤
   function alignToSidebar() {
-    const logo = document.querySelector('.site-home');
     const lastBox = document.getElementById('rb-pkg-box-quantum');
     const cards = document.querySelector('.home-journeys');
-    if (!logo || !lastBox || !cards || window.innerWidth <= 768 || !hero.offsetParent) return;
-    hero.style.setProperty('--home-top', Math.round(logo.getBoundingClientRect().top) + 'px');
+    if (!lastBox || !cards || window.innerWidth <= 768 || !hero.offsetParent) return;
+
     requestAnimationFrame(() => {
       // 작은 화면에서 메뉴가 사이드바 안에서 스크롤되면, 마지막 상자 대신 사이드바 아래 끝에 맞춤
       const bottom = Math.min(lastBox.getBoundingClientRect().bottom, document.querySelector('.sidebar').getBoundingClientRect().bottom);

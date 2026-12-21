@@ -56,8 +56,11 @@
 }
 @media (max-width: 768px) {
   /* 휴대폰: 제목을 메뉴 버튼 바로 아래에 둠 (화면 아래로 밀리지 않게) */
-  .home-hero { height: auto; min-height: 0; padding: 96px 0 0; }
-  .home-hero-text { position: static; margin: 0 24px; }
+  .home-hero { height: auto; min-height: 0; padding: 60px 0 0; }
+  .home-hero-text { position: static; margin: 0 24px; transform: none; }
+  .home-hero h1 { margin-top: 6px; font-size: min(8.65vw, 2rem); }
+  .home-sec { padding-top: 20px; }
+  .home-journeys { margin-top: 0; }
   .home-journey { min-height: 0; background: #0c1220; }
   .home-journey > img { position: static; aspect-ratio: 16 / 10; height: auto; }
   .home-journey::before { display: none; }
@@ -67,9 +70,9 @@
 /* 컴퓨터 화면: 홈 전체를 화면 한 장 높이에 맞춤 (사이드바 아래 끝과 나란히) */
 @media (min-width: 769px) {
   #view-home.active { height: 100vh; display: flex !important; flex-direction: column; overflow: hidden; }
-  /* 첫 화면은 글 높이만큼만: 머리글 위쪽을 사이드바 KAIST 로고 위쪽과 맞춤 (home.js가 --home-top을 잼) */
-  #view-home .home-hero { flex: none; height: auto; min-height: 0; padding: var(--home-top, 104px) 0 clamp(18px, 3vh, 40px); }
-  #view-home .home-hero-text { position: static; margin-left: var(--rebuild-side-gap); }
+  /* 홈과 각 본문은 왼쪽 메뉴의 상단에서 시작한다. */
+  #view-home .home-hero { flex: none; height: auto; min-height: 0; padding: var(--page-start) 0 clamp(18px, 3vh, 40px); }
+  #view-home .home-hero-text { position: static; transform: none; margin-left: var(--rebuild-side-gap); }
   #view-home .home-sec { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: clamp(10px, 2vh, 28px) 2.5rem clamp(18px, 3vh, 32px) var(--rebuild-side-gap); }
   #view-home .home-journeys { grid-template-columns: 1fr 1fr; }
   #view-home .home-sec h2 { font-size: clamp(1.4rem, 2.4vh, 2rem); }
@@ -88,7 +91,7 @@
 .app-layout,.main-content,.content-container { background:transparent !important; }
 .main-content { position:relative; z-index:1; }
 .content-view:not(#view-home) { background:transparent !important; }
-.site-home { position:fixed; top:var(--rebuild-top-gap,28px); left:var(--rebuild-shift,0px); width:var(--rebuild-sidebar-w); height:86px; box-sizing:border-box; z-index:1001; padding:1.25rem 1.15rem 1rem; border:1px solid var(--rebuild-sidebar-border); border-radius:18px; background:var(--rebuild-sidebar-bg); text-decoration:none; cursor:pointer; box-shadow:4px 0 24px rgba(0,0,0,.25); transition:transform .22s ease,background-color .22s ease,border-color .22s ease; }
+.site-home { position:fixed; top:var(--rebuild-top-gap,28px); left:var(--rebuild-shift,0px); width:var(--rebuild-sidebar-w); height:var(--home-button-height, 86px); box-sizing:border-box; z-index:1001; padding:1.25rem 1.15rem 1rem; border:1px solid var(--rebuild-sidebar-border); border-radius:18px; background:var(--rebuild-sidebar-bg); text-decoration:none; cursor:pointer; box-shadow:4px 0 24px rgba(0,0,0,.25); transition:transform .22s ease,background-color .22s ease,border-color .22s ease; }
 .site-home .rebuild-ws-identity { cursor:pointer; }
 .site-home:hover { transform:translateY(-3px); background-color:#141923; border-color:rgba(255,255,255,.24); }
 .site-home:active { transform:translateY(-1px); }
@@ -102,14 +105,66 @@
 .site-home-partner { position:relative; flex:1; max-width:126px; min-width:0; aspect-ratio:1040 / 150; overflow:hidden; }
 .site-home-partner img,.intro-partner-wordmark img { position:absolute; width:160.096%; max-width:none; height:auto; left:-46.154%; top:-113.333%; filter:url(#intro-logo-white); }
 @media(min-width:769px) {
-.sidebar {top:calc(var(--rebuild-top-gap) + 102px) !important;max-height:calc(100vh - var(--rebuild-top-gap) * 2 - 102px);}
+  :root {
+    --home-button-height: 86px;
+    --page-start: calc(var(--rebuild-top-gap) + var(--home-button-height) + 16px);
+  }
+  .sidebar {
+    top: var(--page-start) !important;
+    max-height: calc(100vh - var(--page-start) - var(--rebuild-top-gap));
+  }
+  .content-container:not(:has(#view-home.active)) { padding-top: var(--page-start) !important; }
+  .content-container > .content-view:not(#view-home) { padding-top: 0 !important; }
+  .content-view:is([id$="-lab"], [id$="-slides"]):not(#view-home) .mag-section:first-of-type {
+    margin-top: 0 !important;
+  }
 }
 @media(max-width:768px) {
-.site-home {display:none;left:0;top:64px;width:var(--rebuild-sidebar-w);}
-body.sidebar-open .site-home {display:flex;}
-body.sidebar-open .sidebar {top:166px !important;bottom:12px !important;max-height:calc(100dvh - 178px);border-radius:18px;}
+  .intro-pending .site-home { display: none; }
+  .site-home { display: flex; left: 0; top: 64px; }
+  .sidebar { top: 166px !important; bottom: 12px !important; max-height: calc(100dvh - 178px); border-radius: 18px; }
+  .site-home, .site-home:hover, .sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .32s cubic-bezier(.22,.8,.25,1), visibility 0s .32s;
+  }
+  body.sidebar-open :is(.site-home, .sidebar) {
+    transform: translateX(0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
 }
-@media(prefers-reduced-motion:reduce) {.site-home {transition:none;} .site-home:hover {transform:none;}}
+@media (prefers-reduced-motion: reduce) {
+  .site-home, .site-home:hover, .sidebar { transition: none; }
+  .site-home:hover { transform: none; }
+}
+/* 기준선에서 각 글꼴의 별 중심까지 거리를 em 단위로 지정한다. */
+.home-hero h1 { color: #efefed; }
+.home-star{font:inherit;letter-spacing:inherit;display:inline-block;position:relative}
+.home-star i{display:inline-block;position:relative;vertical-align:baseline;width:0;height:0;font:inherit}
+.home-star b{font:inherit;will-change:transform,opacity;position:absolute;pointer-events:none;top:var(--y);left:var(--x);width:var(--size);height:var(--size);opacity:0;animation:home-twinkle var(--period) var(--offset) infinite}
+.home-star b:before,.home-star b:after{content:"";position:absolute;inset:0}
+.home-star b:before{background:radial-gradient(circle,#fff 0 5%,#ffffffcb 9%,#ffffff70 17%,#ffffff22 35%,transparent 68%);transform:scale(1.22)}
+.home-star b:after{background:white;transform:scale(.7);clip-path:polygon(50% 0,52% 33%,56% 42%,63% 47%,100% 50%,63% 53%,56% 58%,52% 67%,50% 100%,48% 67%,44% 58%,37% 53%,0 50%,37% 47%,44% 42%,48% 33%)}
+@keyframes home-twinkle{
+ 0%,38%,100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.28);animation-timing-function:cubic-bezier(.42,0,.48,1)}
+ 15%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.04);animation-timing-function:cubic-bezier(.4,0,.31,1)}
+}
+@media(prefers-reduced-motion:reduce){.home-star b{animation:none}}
+
+/* 강의노트는 읽기 자료의 본문 폭을 그대로 사용한다. */
+.content-container:has(#view-cprl-lecture.active) { padding-bottom: 0 !important; }
+#view-cprl-lecture { padding-inline: .25rem; }
+#view-cprl-lecture iframe {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - var(--page-start) - var(--rebuild-top-gap));
+  border: 0;
+}
+@media (max-width: 768px) {
+  .content-container:has(#view-cprl-lecture.active) { padding-top: 56px !important; }
+  #view-cprl-lecture iframe { height: calc(100dvh - 56px); }
+}
 @media print {#home-canvas,.site-home {display:none !important;}}
 
 /* 첫 접속 인트로: 클릭 후 중앙 로고가 홈 로고의 실측 위치로 이동한다. */
